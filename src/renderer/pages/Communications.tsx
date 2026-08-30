@@ -5,6 +5,7 @@ import { SectionCard } from '../components/ui/SectionCard'
 import { EmptyState, Button } from '../components/ui'
 import { LoadingState } from '../components/ui/LoadingState'
 import { ThemeCheckbox, ThemeInput, ThemeSelect, ThemeTextarea } from '../components/ui/FormFields'
+import { useToast } from '../components/ui/Toast'
 
 interface ConnectionProfile {
   id: string
@@ -30,6 +31,7 @@ interface CommsTarget {
 }
 
 export function Communications() {
+  const { success, warning: showWarning, info: showInfo } = useToast()
   const [commsProfiles, setCommsProfiles] = useState<CommsProfile[]>([])
   const [targets, setTargets] = useState<CommsTarget[]>([])
   const [connectionProfiles, setConnectionProfiles] = useState<ConnectionProfile[]>([])
@@ -177,16 +179,16 @@ export function Communications() {
 
     if (sendResult.success && sendResult.data) {
       if (sendResult.data.status === 'blocked_allowlist') {
-        alert(sendResult.data.message)
+        showWarning('发送被拦截', sendResult.data.message || '目标不在允许列表中')
         return
       }
 
       if (sendResult.data.status === 'pending_approval') {
-        alert(`测试消息已进入审批流程，审批 ID: ${sendResult.data.approvalId}`)
+        showInfo('进入审批流程', `审批 ID: ${sendResult.data.approvalId}`)
         return
       }
 
-      alert('测试消息已发送')
+      success('发送成功', '测试消息已发送')
     }
   }
 

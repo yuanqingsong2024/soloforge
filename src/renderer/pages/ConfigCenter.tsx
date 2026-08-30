@@ -8,6 +8,7 @@ import { EmptyState } from '../components/ui/EmptyState'
 import { PendingApprovalNotice } from '../components/ui/PendingApprovalNotice'
 import { FormField, FormHint, FormLabel, ThemeCheckbox, ThemeInput, ThemeSelect, ThemeTextarea } from '../components/ui/FormFields'
 import { readLocalStorage } from '../lib/storage'
+import { ConfirmDialog } from '../components/ui/Dialog'
 
 interface ConnectionProfile {
   id: string
@@ -68,6 +69,7 @@ export function ConfigCenter() {
   const [pendingApproval, setPendingApproval] = useState<PendingApprovalState | null>(null)
   const [expandedSnapshotId, setExpandedSnapshotId] = useState<string | null>(null)
   const [countdown, setCountdown] = useState<number>(0)
+  const [rollbackSnapshotId, setRollbackSnapshotId] = useState<string | null>(null)
   // Form state
   const [formDefaultModel, setFormDefaultModel] = useState('')
   const [formFallbacks, setFormFallbacks] = useState('')
@@ -284,8 +286,14 @@ export function ConfigCenter() {
     }
   }
 
-  const handleRollback = async (snapshotId: string) => {
-    if (!selectedProfileId || !confirm(t('config:confirm.rollback'))) return
+  const handleRollbackClick = (snapshotId: string) => {
+    setRollbackSnapshotId(snapshotId)
+  }
+
+  const handleRollback = async () => {
+    const snapshotId = rollbackSnapshotId
+    if (!selectedProfileId || !snapshotId) return
+    setRollbackSnapshotId(null)
     setApplying(true)
     setApplyStatus(null)
     setPendingApproval(null)
@@ -335,6 +343,7 @@ export function ConfigCenter() {
   }
 
   return (
+    <>
     <div className="space-y-6 p-6">
       <div className="rounded-lg border border-[hsl(var(--border)_/_0.82)] bg-[hsl(var(--card)_/_0.76)] px-6 py-5 shadow-sm backdrop-blur">
         <h1 className="text-2xl font-semibold tracking-tight text-[hsl(var(--foreground))]">{t('config:pageTitle')}</h1>
@@ -647,7 +656,7 @@ export function ConfigCenter() {
                               {expandedSnapshotId === snapshot.id ? t('config:actions.collapse') : t('config:actions.view')}
                             </button>
                             <button
-                              onClick={() => handleRollback(snapshot.id)}
+                              onClick={() => handleRollbackClick(snapshot.id)}
                               disabled={applying}
                               className="rounded-full border border-[hsl(var(--google-yellow)_/_0.24)] bg-[hsl(var(--google-yellow)_/_0.14)] px-3 py-1.5 text-[hsl(var(--foreground))] hover:bg-[hsl(var(--google-yellow)_/_0.22)] disabled:opacity-50"
                             >
@@ -674,5 +683,17 @@ export function ConfigCenter() {
         </>
       )}
     </div>
+
+    <ConfirmDialog
+      open={rollbackSnapshotId !== null}
+      onClose={() => setRollbackSnapshotId(null)}
+      onConfirm={handleRollback}
+      title={t('config:confirm.rollbackTitle')}
+      description={t('config:confirm.rollback')}
+      confirmText="确认回滚"
+      variant="warning"
+      loading={applying}
+    />
+    </>
   )
 }

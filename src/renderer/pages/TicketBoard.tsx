@@ -8,6 +8,10 @@ import { apiFetch } from '../lib/api'
 import { TicketCard } from '../components/TicketCard'
 import { PageHeader } from '../components/ui/PageHeader'
 import { LoadingState } from '../components/ui/LoadingState'
+import { Dialog } from '../components/ui/Dialog'
+import { Button } from '../components/ui'
+import { useToast } from '../components/ui/Toast'
+import { ThemeInput } from '../components/ui/FormFields'
 
 const getStatuses = (t: (key: string) => string) => [
   { id: 'INBOX', label: t('tickets:status.inbox'), color: 'bg-[hsl(var(--muted))]' },
@@ -32,6 +36,11 @@ export function TicketBoard() {
   const [activeId, setActiveId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const navigate = useNavigate()
+  const { error: showError } = useToast()
+  
+  const [createDialogOpen, setCreateDialogOpen] = useState(false)
+  const [newTicketTitle, setNewTicketTitle] = useState('')
+  const [creating, setCreating] = useState(false)
   
   const STATUSES = getStatuses(t)
   useEffect(() => {
@@ -43,8 +52,8 @@ export function TicketBoard() {
     try {
       const data = await apiFetch<Ticket[]>('/api/tickets')
       setTickets(data)
-    } catch (error) {
-      console.error('Failed to fetch tickets:', error)
+    } catch (err) {
+      console.error('Failed to fetch tickets:', err)
     } finally {
       setLoading(false)
     }
@@ -58,37 +67,41 @@ export function TicketBoard() {
     if (!over) return
     const ticketId = active.id as string
     const newStatus = over.id as string
-    // 如果拖到同一列，不做处理
     const ticket = tickets.find(t => t.id === ticketId)
     if (ticket?.status === newStatus) return
-    // 乐观更新
     setTickets(prev =>
       prev.map(t => (t.id === ticketId ? { ...t, status: newStatus } : t))
     )
-    // 更新服务器
     try {
       await apiFetch(`/api/tickets/${ticketId}`, {
         method: 'PUT',
         body: JSON.stringify({ status: newStatus })
       })
-    } catch (error) {
-      console.error('Failed to update ticket:', error)
-      // 回滚
+    } catch (err) {
       if (ticket) {
         setTickets(prev =>
           prev.map(t => (t.id === ticketId ? ticket : t))
         )
+        showError('更新失败', '工单状态更新失败，请重试')
       }
     }
   }
+  const handleOpenCreateDialog = () => {
+    setNewTicketTitle('')
+    setCreateDialogOpen(true)
+  }
+  const handleCloseCreateDialog = () => {
+    setCreateDialogOpen(false)
+    setNewTicketTitle('')
+  }
   const handleCreateTicket = async () => {
-    const title = prompt(t('tickets:board.enterTitle'))
-    if (!title) return
+    if (!newTicketTitle.trim()) return
+    setCreating(true)
     try {
       const newTicket = await apiFetch<Ticket>('/api/tickets', {
         method: 'POST',
         body: JSON.stringify({
-          title,
+          title: newTicketTitle.trim(),
           source: 'manual',
           status: 'INBOX',
           priority: 'MEDIUM',
@@ -96,8 +109,11 @@ export function TicketBoard() {
         })
       })
       setTickets(prev => [...prev, newTicket])
-    } catch (error) {
-      console.error('Failed to create ticket:', error)
+      handleCloseCreateDialog()
+    } catch (err) {
+      showError('创建失败', '工单创建失败，请重试')
+    } finally {
+      setCreating(false)
     }
   }
   const ticketsByStatus = STATUSES.reduce((acc, status) => {
@@ -115,10 +131,8 @@ export function TicketBoard() {
         description={t('tickets:board.description')}
         actions={
           <button
-            onClick={handleCreateTicket}
-            className="px-4 py-2 bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]
-                     rounded-md hover:opacity-90 transition-opacity
-                     font-medium text-sm shadow-sm"
+            onClick={handleOpenCreateDialog}
+            className="px-4 py-2 bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] rounded-md hover:opacity-90 transition-opacity font-medium text-sm shadow-sm"
           >
             {t('tickets:board.createTicket')}
           </button>
@@ -138,8 +152,7 @@ export function TicketBoard() {
                 items={ticketsByStatus[status.id]?.map(t => t.id) || []}
                 strategy={verticalListSortingStrategy}
               >
-                <div className={`${status.color} rounded-md p-4 min-h-[500px] w-64
-                               border border-[hsl(var(--border))]`}>
+                <div className={`${status.color} rounded-md p-4 min-h-[500px] w-64 border border-[hsl(var(--border))]`}>
                   <div className="flex justify-between items-center mb-4">
                     <h2 className="font-semibold text-[hsl(var(--foreground))]">{status.label}</h2>
                     <span className="text-sm text-[hsl(var(--muted-foreground))] font-mono">
@@ -164,6 +177,37 @@ export function TicketBoard() {
           {activeTicket ? <TicketCard ticket={activeTicket} isDragging /> : null}
         </DragOverlay>
       </DndContext>
+      <Dialog
+        open={createDialogOpen}
+        onClose={handleCloseCreateDialog}
+        title={t('tickets:board.createTicket')}
+        description="输入工单标题创建新的工单"
+        size="md"
+        footer={
+          <>
+            <Button variant="outline" onClick={handleCloseCreateDialog} disabled={creating}>
+              取消
+            </Button>
+            <Button onClick={handleCreateTicket} disabled={!newTicketTitle.trim() || creating} loading={creating}>
+              创建工单
+            </Button>
+          </>
+        }
+      >
+        <div className="py-4">
+          <ThemeInput
+            value={newTicketTitle}
+            onChange={e => setNewTicketTitle(e.target.value)}
+            placeholder="输入工单标题..."
+            onKeyDown={e => {
+              if (e.key === 'Enter' && newTicketTitle.trim()) {
+                void handleCreateTicket()
+              }
+            }}
+            autoFocus
+          />
+        </div>
+      </Dialog>
     </div>
   )
 }

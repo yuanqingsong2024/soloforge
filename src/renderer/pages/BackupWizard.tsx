@@ -10,6 +10,7 @@ import { Button } from '../components/ui'
 import { apiFetch, ApiResponse } from '../lib/api'
 import { useTranslation } from 'react-i18next'
 import { readWorkspaceId } from '../lib/storage'
+import { useToast } from '../components/ui/Toast'
 
 interface BackupPack {
   version: string
@@ -56,6 +57,7 @@ const IMPORT_STEPS = [
  */
 export function ExportWizard({ onComplete: _onComplete }: { onComplete?: () => void }) {
   const { t } = useTranslation()
+  const { error: showError, info: showInfo } = useToast()
   const workspaceId = readWorkspaceId()
 
   const [currentStep, setCurrentStep] = useState(0)
@@ -83,18 +85,18 @@ export function ExportWizard({ onComplete: _onComplete }: { onComplete?: () => v
       setCurrentStep(2) // 跳转到下载步骤
     } catch (error) {
       console.error('Export failed:', error)
-      alert(`导出失败：${error instanceof Error ? error.message : String(error)}`)
+      showError('导出失败', error instanceof Error ? error.message : String(error))
     } finally {
       setLoading(false)
     }
-  }, [workspaceId, includeChangeRequests, includeSnapshots])
+  }, [workspaceId, includeChangeRequests, includeSnapshots, showError])
 
   const handleCopyToClipboard = useCallback(async () => {
     if (exportedPack) {
       await navigator.clipboard.writeText(JSON.stringify(exportedPack, null, 2))
-      alert('已复制到剪贴板')
+      showInfo('已复制', '备份包已复制到剪贴板')
     }
-  }, [exportedPack])
+  }, [exportedPack, showInfo])
 
   const handleDownload = useCallback(() => {
     if (exportedPack) {
@@ -230,6 +232,7 @@ export function ExportWizard({ onComplete: _onComplete }: { onComplete?: () => v
  */
 export function ImportWizard({ onComplete }: { onComplete?: () => void }) {
   const { t } = useTranslation()
+  const { error: showError } = useToast()
 
   const [currentStep, setCurrentStep] = useState(0)
   const [importData, setImportData] = useState<BackupPack | null>(null)
@@ -246,11 +249,11 @@ export function ImportWizard({ onComplete }: { onComplete?: () => void }) {
         const data = JSON.parse(e.target?.result as string)
         setImportData(data)
       } catch {
-        alert('无效的 JSON 文件')
+        showError('文件错误', '无效的 JSON 文件')
       }
     }
     reader.readAsText(file)
-  }, [])
+  }, [showError])
 
   const handleImport = useCallback(async () => {
     if (!importData) return
@@ -283,11 +286,11 @@ export function ImportWizard({ onComplete }: { onComplete?: () => void }) {
       setCurrentStep(3) // 跳转到完成步骤
     } catch (error) {
       console.error('Import failed:', error)
-      alert(`导入失败：${error instanceof Error ? error.message : String(error)}`)
+      showError('导入失败', error instanceof Error ? error.message : String(error))
     } finally {
       setLoading(false)
     }
-  }, [importData, createNewWorkspace, targetWorkspaceId])
+  }, [importData, createNewWorkspace, targetWorkspaceId, showError])
 
   const previewData = useMemo(() => {
     if (!importData) return []

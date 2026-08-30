@@ -11,6 +11,8 @@ import { useEnumTranslation } from '../lib/i18n-helpers'
 import { getToneByStatus } from '../lib/status-badge'
 import { ThemeInput, ThemeSelect } from '../components/ui/FormFields'
 import { readWorkspaceId } from '../lib/storage'
+import { useToast } from '../components/ui/Toast'
+import { ConfirmDialog } from '../components/ui/Dialog'
 
 interface DeploymentTarget {
   id: string
@@ -95,7 +97,7 @@ interface BootstrapInstallJobResponse {
 export function Deployments() {
   const { t } = useTranslation(['deployment', 'common'])
   const translateType = useEnumTranslation('deploymentTypeMap')
-  
+  const { success, error: showError, warning: showWarning } = useToast()
   const [targets, setTargets] = useState<DeploymentTarget[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -114,6 +116,9 @@ export function Deployments() {
   const [installJobMessage, setInstallJobMessage] = useState<string | null>(null)
   const [installJobLoading, setInstallJobLoading] = useState(false)
   const navigate = useNavigate()
+  
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null)
+  const [deleting, setDeleting] = useState(false)
 
   useEffect(() => {
     void fetchTargets()
@@ -132,9 +137,16 @@ export function Deployments() {
     }
   }
 
-  const handleDelete = async (id: string, name: string) => {
-    if (!confirm(t('deployment:confirmDelete', { name }))) return
+  const handleDeleteClick = (id: string, name: string) => {
+    setDeleteTarget({ id, name })
+  }
 
+  const handleDeleteConfirm = async () => {
+    if (!deleteTarget) return
+    const { id, name } = deleteTarget
+    setDeleteTarget(null)
+    setDeleting(true)
+    
     try {
       const result = await apiFetch<ApiResponse<unknown>>(`/api/deployment-targets/${id}`, {
         method: 'DELETE'
@@ -145,10 +157,11 @@ export function Deployments() {
       }
 
       setTargets(prev => prev.filter(t => t.id !== id))
-      alert(t('deployment:deleteSuccess'))
+      success('删除成功', `部署目标 "${name}" 已删除`)
     } catch (err) {
-      console.error('Failed to delete target:', err)
-      alert(err instanceof Error ? err.message : t('deployment:errors.deleteFailed'))
+      showError('删除失败', err instanceof Error ? err.message : t('deployment:errors.deleteFailed'))
+    } finally {
+      setDeleting(false)
     }
   }
 
@@ -157,16 +170,14 @@ export function Deployments() {
       const result = await apiFetch<{ healthy: boolean; message?: string }>(`/api/deployment-targets/${id}/health`)
       
       if (result.healthy) {
-        alert(t('deployment:healthCheckPassed', { message: result.message || t('deployment:serviceRunningNormally') }))
+        success('健康检查通过', result.message || t('deployment:serviceRunningNormally'))
       } else {
-        alert(t('deployment:healthCheckFailed', { message: result.message || t('deployment:serviceUnreachable') }))
+        showWarning('健康检查失败', result.message || t('deployment:serviceUnreachable'))
       }
 
-      // 刷新列表
       await fetchTargets()
     } catch (err) {
-      console.error('Health check failed:', err)
-      alert(t('deployment:errors.healthCheckFailed'))
+      showError('健康检查失败', t('deployment:errors.healthCheckFailed'))
     }
   }
 
@@ -266,6 +277,7 @@ export function Deployments() {
   }
 
   return (
+    <>
     <div className="space-y-6">
       <PageHeader
         title={t('deployment:title')}
@@ -490,7 +502,7 @@ export function Deployments() {
                     <button
                       onClick={(e) => {
                         e.stopPropagation()
-                        handleDelete(target.id, target.name)
+                        handleDeleteClick(target.id, target.name)
                       }}
                        className="rounded-full border border-[hsl(var(--google-red)_/_0.2)] px-3 py-1.5 text-xs text-[hsl(var(--destructive))] transition-colors duration-200 hover:bg-[hsl(var(--google-red)_/_0.08)]"
                     >
@@ -506,5 +518,17 @@ export function Deployments() {
         </div>
       )}
     </div>
+
+    <ConfirmDialog
+      open={deleteTarget !== null}
+      onClose={() => setDeleteTarget(null)}
+      onConfirm={handleDeleteConfirm}
+      title="确认删除部署目标"
+      description={deleteTarget ? `确定要删除部署目标 "${deleteTarget.name}" 吗？此操作不可撤销。` : ''}
+      confirmText="确认删除"
+      variant="danger"
+      loading={deleting}
+    />
+    </>
   )
 }

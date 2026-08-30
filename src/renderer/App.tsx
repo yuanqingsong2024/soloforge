@@ -9,6 +9,7 @@ import { PluginProvider } from './components/plugin'
 import { KeyboardShortcutsHelp, useKeyboardShortcuts } from './hooks/useKeyboardShortcuts'
 import { LoadingState } from './components/ui/LoadingState'
 import { ErrorBoundary } from './components/ui/ErrorBoundary'
+import { ToastProvider } from './components/ui/Toast'
 
 const Dashboard = lazy(() => import('./pages/Dashboard').then((module) => ({ default: module.Dashboard })))
 const TicketBoard = lazy(() => import('./pages/TicketBoard').then((module) => ({ default: module.TicketBoard })))
@@ -82,6 +83,7 @@ function App() {
   useRoutePrefetch()
 
   return (
+    <ToastProvider>
     <ThemeProvider>
       <LanguageProvider>
         <PluginProvider>
@@ -137,12 +139,12 @@ function App() {
               </Suspense>
             </ErrorBoundary>
           </Layout>
-          {/* 全局快捷键帮助弹窗 */}
           <KeyboardShortcutsHelp isOpen={showHelp} onClose={() => setShowHelp(false)} />
         </HashRouter>
         </PluginProvider>
       </LanguageProvider>
     </ThemeProvider>
+    </ToastProvider>
   )
 }
 

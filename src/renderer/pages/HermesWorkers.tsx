@@ -11,6 +11,8 @@
 import { useState, useEffect, useCallback } from 'react'
 import { apiFetch } from '../lib/api'
 import { LoadingState } from '../components/ui'
+import { useToast } from '../components/ui/Toast'
+import { ConfirmDialog } from '../components/ui/Dialog'
 
 // ============================================
 // 类型定义
@@ -64,12 +66,16 @@ interface WorkerStats {
 // ============================================
 
 export default function HermesWorkersPage() {
+  const { success, error: showError, warning: showWarning } = useToast()
   const [activeTab, setActiveTab] = useState<'workers' | 'tasks' | 'dispatch'>('workers')
   const [workers, setWorkers] = useState<HermesWorker[]>([])
   const [tasks, setTasks] = useState<HermesTask[]>([])
   const [stats, setStats] = useState<WorkerStats | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+
+  const [confirmDeleteWorker, setConfirmDeleteWorker] = useState<string | null>(null)
+  const [confirmCancelTask, setConfirmCancelTask] = useState<string | null>(null)
 
   // Worker 表单状态
   const [showWorkerModal, setShowWorkerModal] = useState(false)
@@ -143,13 +149,13 @@ export default function HermesWorkersPage() {
         { method: 'POST' }
       )
       if (result.success) {
-        alert(`健康检查成功！延迟: ${result.latency}ms`)
+        success('健康检查成功', `延迟: ${result.latency}ms`)
       } else {
-        alert(`健康检查失败: ${result.error}`)
+        showError('健康检查失败', result.error || 'Worker 无响应')
       }
       void loadData()
     } catch (err) {
-      alert(`健康检查失败: ${err instanceof Error ? err.message : '未知错误'}`)
+      showError('健康检查失败', err instanceof Error ? err.message : '未知错误')
     }
   }
 
@@ -172,25 +178,32 @@ export default function HermesWorkersPage() {
       resetWorkerForm()
       void loadData()
     } catch (err) {
-      alert(`保存失败: ${err instanceof Error ? err.message : '未知错误'}`)
+      showError('保存失败', err instanceof Error ? err.message : '未知错误')
     }
   }
 
   // 删除 Worker
-  const handleDeleteWorker = async (workerId: string) => {
-    if (!confirm('确定要删除这个 Worker 吗？')) return
+  const handleDeleteWorkerClick = (workerId: string) => {
+    setConfirmDeleteWorker(workerId)
+  }
+
+  const handleDeleteWorker = async () => {
+    const workerId = confirmDeleteWorker
+    if (!workerId) return
+    setConfirmDeleteWorker(null)
     try {
       await apiFetch(`/api/hermes/workers/${workerId}`, { method: 'DELETE' })
+      success('删除成功', 'Worker 已删除')
       void loadData()
     } catch (err) {
-      alert(`删除失败: ${err instanceof Error ? err.message : '未知错误'}`)
+      showError('删除失败', err instanceof Error ? err.message : '未知错误')
     }
   }
 
   // 派发任务
   const handleDispatch = async () => {
     if (!dispatchForm.prompt.trim()) {
-      alert('请输入任务描述')
+      showWarning('输入错误', '请输入任务描述')
       return
     }
     try {
@@ -207,24 +220,31 @@ export default function HermesWorkersPage() {
         })
       })
       if (result.success) {
-        alert(`任务已派发到 ${result.data.workerName}，任务ID: ${result.data.taskId}`)
+        success('任务已派发', `派发到 ${result.data.workerName}，任务ID: ${result.data.taskId}`)
         setDispatchForm({ taskType: 'general', prompt: '', preferredWorkerId: '', requireApproval: false })
         setActiveTab('tasks')
         void loadData()
       }
     } catch (err) {
-      alert(`派发失败: ${err instanceof Error ? err.message : '未知错误'}`)
+      showError('派发失败', err instanceof Error ? err.message : '未知错误')
     }
   }
 
   // 取消任务
-  const handleCancelTask = async (taskId: string) => {
-    if (!confirm('确定要取消这个任务吗？')) return
+  const handleCancelTaskClick = (taskId: string) => {
+    setConfirmCancelTask(taskId)
+  }
+
+  const handleCancelTask = async () => {
+    const taskId = confirmCancelTask
+    if (!taskId) return
+    setConfirmCancelTask(null)
     try {
       await apiFetch(`/api/hermes/tasks/${taskId}/cancel`, { method: 'POST' })
+      success('任务已取消')
       void loadData()
     } catch (err) {
-      alert(`取消失败: ${err instanceof Error ? err.message : '未知错误'}`)
+      showError('取消失败', err instanceof Error ? err.message : '未知错误')
     }
   }
 
@@ -307,6 +327,7 @@ export default function HermesWorkersPage() {
   }
 
   return (
+    <>
     <div className="p-6">
       {/* 页面标题 */}
       <div className="flex items-center justify-between mb-6">
@@ -447,7 +468,7 @@ export default function HermesWorkersPage() {
                           编辑
                         </button>
                         <button
-                          onClick={() => void handleDeleteWorker(worker.id)}
+                          onClick={() => handleDeleteWorkerClick(worker.id)}
                           className="text-red-600 hover:text-red-800"
                         >
                           删除
@@ -511,7 +532,7 @@ export default function HermesWorkersPage() {
                       <td className="px-6 py-4 whitespace-nowrap text-right">
                         {(task.status === 'PENDING' || task.status === 'RUNNING') && (
                           <button
-                            onClick={() => void handleCancelTask(task.id)}
+                            onClick={() => handleCancelTaskClick(task.id)}
                             className="text-red-600 hover:text-red-800"
                           >
                             取消
@@ -701,5 +722,26 @@ export default function HermesWorkersPage() {
         </div>
       )}
     </div>
+
+    <ConfirmDialog
+      open={confirmDeleteWorker !== null}
+      onClose={() => setConfirmDeleteWorker(null)}
+      onConfirm={handleDeleteWorker}
+      title="确认删除 Worker"
+      description="确定要删除这个 Worker 吗？此操作不可撤销。"
+      confirmText="确认删除"
+      variant="danger"
+    />
+
+    <ConfirmDialog
+      open={confirmCancelTask !== null}
+      onClose={() => setConfirmCancelTask(null)}
+      onConfirm={handleCancelTask}
+      title="确认取消任务"
+      description="确定要取消这个任务吗？"
+      confirmText="确认取消"
+      variant="warning"
+    />
+    </>
   )
 }

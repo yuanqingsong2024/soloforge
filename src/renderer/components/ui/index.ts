@@ -88,3 +88,9 @@ export { Drawer } from './Drawer'
 export { PageHeader } from './PageHeader'
 export { PendingApprovalNotice } from './PendingApprovalNotice'
 export { SectionCard } from './SectionCard'
+
+// Toast 通知组件
+export { ToastProvider, useToast, type Toast, type ToastType } from './Toast'
+
+// Dialog 对话框组件
+export { Dialog, ConfirmDialog, type DialogProps, type ConfirmDialogProps } from './Dialog'

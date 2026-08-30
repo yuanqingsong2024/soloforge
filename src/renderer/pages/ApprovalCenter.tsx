@@ -10,6 +10,8 @@ import { EmptyState } from '../components/ui/EmptyState'
 import { StatusBadge } from '../components/ui/StatusBadge'
 import { getToneByStatus } from '../lib/status-badge'
 import { useEnumTranslation } from '../lib/i18n-helpers'
+import { useToast } from '../components/ui/Toast'
+import { ConfirmDialog } from '../components/ui/Dialog'
 
 interface Approval {
   id: string
@@ -28,6 +30,7 @@ export function ApprovalCenter() {
   const { t } = useTranslation(['approval', 'common'])
   const translateStatus = useEnumTranslation('approvalStatusMap')
   const translateActionType = useEnumTranslation('approvalTypeMap')
+  const { success, error: showError } = useToast()
   const location = useLocation()
   const initialFilter = useMemo(() => {
     const params = new URLSearchParams(location.search)
@@ -41,6 +44,9 @@ export function ApprovalCenter() {
   const [approvals, setApprovals] = useState<Approval[]>([])
   const [filter, setFilter] = useState<'all' | 'PENDING' | 'APPROVED' | 'REJECTED'>(initialFilter)
   const [loading, setLoading] = useState(true)
+  
+  const [pendingApprovalAction, setPendingApprovalAction] = useState<{ id: string; action: 'approve' | 'reject' } | null>(null)
+  
   useEffect(() => {
     setFilter(initialFilter)
   }, [initialFilter])
@@ -57,44 +63,41 @@ export function ApprovalCenter() {
       
       const data = await apiFetch<Approval[]>(url)
       setApprovals(data)
-    } catch (error) {
-      console.error('Failed to fetch approvals:', error)
+    } catch (err) {
+      showError('加载失败', '审批列表加载失败')
     } finally {
       setLoading(false)
     }
   }
 
-  const handleApprove = async (approvalId: string) => {
-    if (!confirm(t('approval:actions.confirmApprove'))) return
-
-    try {
-      await apiFetch(`/api/approvals/${approvalId}`, {
-        method: 'PUT',
-        body: JSON.stringify({
-          status: 'APPROVED',
-          approvedBy: 'admin'
-        })
-      })
-      void fetchApprovals()
-    } catch (error) {
-      console.error('Failed to approve:', error)
-    }
+  const handleApproveClick = (approvalId: string) => {
+    setPendingApprovalAction({ id: approvalId, action: 'approve' })
   }
 
-  const handleReject = async (approvalId: string) => {
-    if (!confirm(t('approval:actions.confirmReject'))) return
+  const handleRejectClick = (approvalId: string) => {
+    setPendingApprovalAction({ id: approvalId, action: 'reject' })
+  }
 
+  const handleConfirm = async () => {
+    if (!pendingApprovalAction) return
+    const { id, action } = pendingApprovalAction
+    setPendingApprovalAction(null)
+    
     try {
-      await apiFetch(`/api/approvals/${approvalId}`, {
+      await apiFetch(`/api/approvals/${id}`, {
         method: 'PUT',
         body: JSON.stringify({
-          status: 'REJECTED',
+          status: action === 'approve' ? 'APPROVED' : 'REJECTED',
           approvedBy: 'admin'
         })
       })
+      success(
+        action === 'approve' ? '审批已通过' : '审批已拒绝',
+        '审批状态已更新'
+      )
       void fetchApprovals()
-    } catch (error) {
-      console.error('Failed to reject:', error)
+    } catch (err) {
+      showError('操作失败', action === 'approve' ? '审批通过失败' : '审批拒绝失败')
     }
   }
 
@@ -155,9 +158,9 @@ export function ApprovalCenter() {
                       {t('approval:detail.relatedTicket')}: {approval.ticket.title}
                     </p>
                   )}
-                  <div className="mt-4 rounded-lg border border-[hsl(var(--border)_/_0.8)] bg-[hsl(var(--muted)_/_0.56)] p-4">
+                  <div className="mt-4 rounded-lg border border-[hsl(var(--border))_/_0.8] bg-[hsl(var(--muted)_/_0.56)] p-4">
                     <p className="text-sm font-medium text-[hsl(var(--foreground))] mb-2">{t('approval:requestContent')}:</p>
-                    <pre data-testid={`approval-payload-${approval.id}`} className="text-xs text-[hsl(var(--muted-foreground))] whitespace-pre-wrap font-mono">
+                    <pre data-testid={`approval-payload-${approval.id}`} className="text-xs text-[hsl(var(--muted-foreground))] whitespace-pre-wrap font-mono max-h-48 overflow-auto">
                       {JSON.stringify(JSON.parse(approval.payload), null, 2)}
                     </pre>
                   </div>
@@ -177,7 +180,7 @@ export function ApprovalCenter() {
                   <div className="ml-4 flex gap-2">
                     <Button
                       data-testid={`approval-approve-${approval.id}`}
-                      onClick={() => handleApprove(approval.id)}
+                      onClick={() => handleApproveClick(approval.id)}
                       variant="outline"
                       size="sm"
                     >
@@ -185,7 +188,7 @@ export function ApprovalCenter() {
                     </Button>
                     <Button
                       data-testid={`approval-reject-${approval.id}`}
-                      onClick={() => handleReject(approval.id)}
+                      onClick={() => handleRejectClick(approval.id)}
                       variant="destructive"
                       size="sm"
                     >
@@ -198,6 +201,26 @@ export function ApprovalCenter() {
           ))
         )}
       </div>
+
+      <ConfirmDialog
+        open={pendingApprovalAction?.action === 'approve'}
+        onClose={() => setPendingApprovalAction(null)}
+        onConfirm={handleConfirm}
+        title="确认通过审批"
+        description="确定要通过此审批吗？此操作将执行相关操作。"
+        confirmText="确认通过"
+        variant="default"
+      />
+
+      <ConfirmDialog
+        open={pendingApprovalAction?.action === 'reject'}
+        onClose={() => setPendingApprovalAction(null)}
+        onConfirm={handleConfirm}
+        title="确认拒绝审批"
+        description="确定要拒绝此审批吗？"
+        confirmText="确认拒绝"
+        variant="warning"
+      />
     </div>
   )
 }

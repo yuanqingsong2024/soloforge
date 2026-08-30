@@ -5,6 +5,8 @@ import { useEnumTranslation } from '../lib/i18n-helpers'
 import { EmptyState, Button, LoadingState } from '../components/ui'
 import { FormField, FormLabel, FormHint, ThemeInput, ThemeSelect } from '../components/ui/FormFields'
 import { StatusBadge } from '../components/ui/StatusBadge'
+import { useToast } from '../components/ui/Toast'
+import { ConfirmDialog } from '../components/ui/Dialog'
 
 interface ConnectionProfile {
   id: string
@@ -50,6 +52,7 @@ const PAGE_SIZE = 6
 export function ConnectionSettings() {
   const { t } = useTranslation(['config', 'common'])
   const translateStatus = useEnumTranslation('commonStatusMap')
+  const { success, error: showError } = useToast()
   
   const [profiles, setProfiles] = useState<ConnectionProfile[]>([])
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -64,6 +67,8 @@ export function ConnectionSettings() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [currentPage, setCurrentPage] = useState(1)
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+  const [deleting, setDeleting] = useState(false)
 
   const totalPages = Math.max(1, Math.ceil(profiles.length / PAGE_SIZE))
   const paginatedProfiles = profiles.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
@@ -179,8 +184,14 @@ export function ConnectionSettings() {
     }
   }
 
+  const handleDeleteClick = () => {
+    setShowDeleteConfirm(true)
+  }
+
   const handleDelete = async () => {
-    if (!selectedId || !confirm(t('config:connection.confirmDelete'))) return
+    if (!selectedId) return
+    setShowDeleteConfirm(false)
+    setDeleting(true)
 
     try {
       await apiFetch(`/api/profiles/${selectedId}`, {
@@ -190,9 +201,12 @@ export function ConnectionSettings() {
       setCredentials(null)
       setFormData({ ...emptyForm })
       await fetchProfiles()
+      success('删除成功', '连接档案已删除')
     } catch (err) {
       console.error('Failed to delete profile:', err)
-      setError(t('common:errors.deleteFailed'))
+      showError('删除失败', t('common:errors.deleteFailed'))
+    } finally {
+      setDeleting(false)
     }
   }
 
@@ -256,6 +270,7 @@ export function ConnectionSettings() {
   }
 
   return (
+    <>
     <div className="space-y-6 p-6">
       <div className="rounded-lg border border-[hsl(var(--border)_/_0.82)] bg-[hsl(var(--card)_/_0.76)] px-6 py-5 shadow-sm backdrop-blur">
         <h1 className="text-2xl font-semibold tracking-tight text-[hsl(var(--foreground))]">{t('config:connection.pageTitle')}</h1>
@@ -429,7 +444,7 @@ export function ConnectionSettings() {
                     </Button>
                   </div>
                   {selectedId && !isCreating && (
-                    <Button variant="destructive" onClick={handleDelete}>
+                    <Button variant="destructive" onClick={handleDeleteClick}>
                       {t('common:buttons.delete')}
                     </Button>
                   )}
@@ -525,5 +540,17 @@ export function ConnectionSettings() {
         </div>
       </div>
     </div>
+
+    <ConfirmDialog
+      open={showDeleteConfirm}
+      onClose={() => setShowDeleteConfirm(false)}
+      onConfirm={handleDelete}
+      title="确认删除连接档案"
+      description={t('config:connection.confirmDelete')}
+      confirmText="确认删除"
+      variant="danger"
+      loading={deleting}
+    />
+    </>
   )
 }

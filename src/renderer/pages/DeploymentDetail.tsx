@@ -11,6 +11,7 @@ import { PendingApprovalNotice } from '../components/ui/PendingApprovalNotice'
 import { useEventDrivenRefresh } from '../hooks/useEventDrivenRefresh'
 import { translateEnum } from '../lib/i18n-helpers'
 import { ThemeCheckbox } from '../components/ui/FormFields'
+import { useToast } from '../components/ui/Toast'
 
 interface DeploymentTarget {
   id: string
@@ -126,6 +127,7 @@ export function DeploymentDetail() {
   const [autoRefreshLogs, setAutoRefreshLogs] = useState(false)
   const [autoRefreshJobs, setAutoRefreshJobs] = useState(true)
   const [lastJobsRefreshAt, setLastJobsRefreshAt] = useState<string | null>(null)
+  const { success, error: showError, warning: showWarning } = useToast()
   
   useEffect(() => {
     if (id) {
@@ -226,13 +228,13 @@ export function DeploymentDetail() {
         return
       }
 
-      alert(`${action} 操作成功`)
+      success(`${action} 操作成功`)
       if (id) {
         await Promise.all([fetchTarget(id), fetchJobs(id)])
       }
     } catch (err) {
       console.error(`Failed to ${action}:`, err)
-      alert(err instanceof Error ? err.message : `${action} 操作失败`)
+      showError(`${action} 操作失败`, err instanceof Error ? err.message : undefined)
     } finally {
       setActionLoading(null)
     }
@@ -246,9 +248,9 @@ export function DeploymentDetail() {
       const result = await apiFetch<HealthCheckResult>(`/api/deployment-targets/${id}/health`)
 
       if (result.healthy) {
-        alert(`健康检查通过\n\n${result.message || '服务运行正常'}`)
+        success('健康检查通过', result.message || '服务运行正常')
       } else {
-        alert(`健康检查失败\n\n${result.message || '服务不可达'}`)
+        showWarning('健康检查失败', result.message || '服务不可达')
       }
 
       if (id) {
@@ -256,7 +258,7 @@ export function DeploymentDetail() {
       }
     } catch (err) {
       console.error('Health check failed:', err)
-      alert('健康检查失败')
+      showError('健康检查失败', '无法执行健康检查')
     } finally {
       setActionLoading(null)
     }

@@ -6,6 +6,8 @@ import { apiFetch, ApiResponse } from '../lib/api'
 import { EmptyState, Button } from '../components/ui'
 import { ThemeCheckbox, ThemeInput, ThemeTextarea } from '../components/ui/FormFields'
 import { readWorkspaceId } from '../lib/storage'
+import { useToast } from '../components/ui/Toast'
+import { ConfirmDialog } from '../components/ui/Dialog'
 
 interface BackupPack {
   version: string
@@ -44,6 +46,7 @@ interface BackupHistoryItem {
 }
 
 export function BackupRestore() {
+  const { success, error: showError, info: showInfo } = useToast()
   const [exporting, setExporting] = useState(false)
   const [importing, setImporting] = useState(false)
   const [exportedPackText, setExportedPackText] = useState('')
@@ -53,6 +56,8 @@ export function BackupRestore() {
   const [createNewWorkspace, setCreateNewWorkspace] = useState(true)
   const [targetWorkspaceId, setTargetWorkspaceId] = useState('')
   const [history, setHistory] = useState<BackupHistoryItem[]>([])
+  const [showExportConfirm, setShowExportConfirm] = useState(false)
+  const [showImportConfirm, setShowImportConfirm] = useState(false)
 
   const workspaceId = useMemo(() => readWorkspaceId(), [])
 
@@ -63,8 +68,8 @@ export function BackupRestore() {
         throw new Error(result.error)
       }
       setHistory(result.data ?? [])
-    } catch (error) {
-      console.error('Fetch backup history failed:', error)
+    } catch (err) {
+      console.error('Fetch backup history failed:', err)
     }
   }
 
@@ -72,9 +77,12 @@ export function BackupRestore() {
     void fetchHistory()
   }, [workspaceId])
 
-  const handleExport = async () => {
-    if (!confirm('确定要导出当前 Workspace 的备份包吗？')) return
+  const handleExportClick = () => {
+    setShowExportConfirm(true)
+  }
 
+  const handleExport = async () => {
+    setShowExportConfirm(false)
     setExporting(true)
     try {
       const result = await apiFetch<ApiResponse<BackupPack>>('/api/backup/export', {
@@ -96,10 +104,9 @@ export function BackupRestore() {
 
       setExportedPackText(JSON.stringify(result.data, null, 2))
       await fetchHistory()
-      alert(`导出成功：Workspace「${result.data.workspaceName}」备份包已生成`)
-    } catch (error) {
-      console.error('Export failed:', error)
-      alert(`导出失败：${error instanceof Error ? error.message : String(error)}`)
+      success('导出成功', `Workspace「${result.data.workspaceName}」备份包已生成`)
+    } catch (err) {
+      showError('导出失败', err instanceof Error ? err.message : String(err))
     } finally {
       setExporting(false)
     }
@@ -108,17 +115,19 @@ export function BackupRestore() {
   const handleCopyExport = async () => {
     if (!exportedPackText) return
     await navigator.clipboard.writeText(exportedPackText)
-    alert('备份包 JSON 已复制到剪贴板')
+    showInfo('已复制', '备份包 JSON 已复制到剪贴板')
+  }
+
+  const handleImportClick = () => {
+    if (!importPackText.trim()) {
+      showError('输入错误', '请粘贴备份包 JSON')
+      return
+    }
+    setShowImportConfirm(true)
   }
 
   const handleImport = async () => {
-    if (!importPackText.trim()) {
-      alert('请粘贴备份包 JSON')
-      return
-    }
-
-    if (!confirm('警告：导入会写入 Workspace 数据，确定继续吗？')) return
-
+    setShowImportConfirm(false)
     setImporting(true)
     try {
       const backupPack = JSON.parse(importPackText) as BackupPack
@@ -139,17 +148,20 @@ export function BackupRestore() {
         throw new Error('导入结果为空')
       }
 
-      const summary = [
-        `导入成功`,
-        result.data.workspaceId ? `Workspace ID：${result.data.workspaceId}` : null,
-        result.data.warnings.length > 0 ? `警告：${result.data.warnings.join('；')}` : null,
-        result.data.credentialsNeeded.length > 0 ? `需重新填写凭证：${result.data.credentialsNeeded.join('、')}` : null
-      ].filter(Boolean).join('\n')
-
-      alert(summary)
-    } catch (error) {
-      console.error('Import failed:', error)
-      alert(`导入失败：${error instanceof Error ? error.message : String(error)}`)
+      const warnings = result.data.warnings.length > 0 ? result.data.warnings.join('；') : null
+      const credentials = result.data.credentialsNeeded.length > 0 ? result.data.credentialsNeeded.join('、') : null
+      
+      if (warnings || credentials) {
+        const parts = ['导入成功']
+        if (result.data.workspaceId) parts.push(`Workspace ID：${result.data.workspaceId}`)
+        if (warnings) parts.push(`警告：${warnings}`)
+        if (credentials) parts.push(`需重新填写凭证：${credentials}`)
+        showInfo('导入完成', parts.join('；'))
+      } else {
+        success('导入成功', result.data.workspaceId ? `Workspace ID：${result.data.workspaceId}` : '备份包已导入')
+      }
+    } catch (err) {
+      showError('导入失败', err instanceof Error ? err.message : String(err))
     } finally {
       setImporting(false)
     }
@@ -177,7 +189,7 @@ export function BackupRestore() {
             </label>
 
             <div className="flex gap-3">
-              <Button onClick={handleExport} loading={exporting}>
+              <Button onClick={handleExportClick} loading={exporting}>
                 生成备份包
               </Button>
 
@@ -189,7 +201,7 @@ export function BackupRestore() {
             <ThemeTextarea
               value={exportedPackText}
               onChange={e => setExportedPackText(e.target.value)}
-              placeholder="点击“生成备份包”后，这里会出现可复制的备份 JSON。"
+              placeholder={'点击"生成备份包"后，这里会出现可复制的备份 JSON。'}
               rows={18}
               className="text-xs font-mono"
             />
@@ -229,7 +241,7 @@ export function BackupRestore() {
               className="text-xs font-mono"
             />
 
-            <Button className="w-full" onClick={handleImport} loading={importing} disabled={!importPackText.trim()}>
+            <Button className="w-full" onClick={handleImportClick} loading={importing} disabled={!importPackText.trim()}>
               导入备份包
             </Button>
 
@@ -267,6 +279,28 @@ export function BackupRestore() {
           )}
         </div>
       </SectionCard>
+
+      <ConfirmDialog
+        open={showExportConfirm}
+        onClose={() => setShowExportConfirm(false)}
+        onConfirm={handleExport}
+        title="确认导出备份"
+        description="确定要导出当前 Workspace 的备份包吗？"
+        confirmText="确认导出"
+        variant="default"
+        loading={exporting}
+      />
+
+      <ConfirmDialog
+        open={showImportConfirm}
+        onClose={() => setShowImportConfirm(false)}
+        onConfirm={handleImport}
+        title="确认导入备份"
+        description="警告：导入会写入 Workspace 数据，确定继续吗？"
+        confirmText="确认导入"
+        variant="warning"
+        loading={importing}
+      />
     </div>
   )
 }
