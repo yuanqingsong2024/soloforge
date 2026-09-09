@@ -18,7 +18,8 @@ jobs:
           - workflow
           - operations
           - reliability
-    
+          - agents
+     
     steps:
       - uses: actions/checkout@v4
       
@@ -53,6 +54,7 @@ jobs:
             'workflow' { npx playwright test tests/e2e/approval-flow.spec.ts tests/e2e/ticket-board.spec.ts tests/e2e/team-management.spec.ts tests/e2e/team-hiring.spec.ts tests/e2e/contact-binding.spec.ts tests/e2e/template-rendering.spec.ts }
             'operations' { npx playwright test tests/e2e/config-center.spec.ts tests/e2e/deployments.spec.ts tests/e2e/doctor-page.spec.ts tests/e2e/openclaw-bootstrap.spec.ts tests/e2e/legacy-module-smoke.spec.ts tests/e2e/change-and-backup-flows.spec.ts }
             'reliability' { npx playwright test tests/e2e/retry-mechanism.spec.ts tests/e2e/idempotency.spec.ts }
+            'agents' { npx playwright test tests/e2e/host-agent.spec.ts tests/e2e/jobs-operations.spec.ts tests/e2e/releases-upgrade.spec.ts }
           }
         env:
           CI: true

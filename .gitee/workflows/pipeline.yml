@@ -1,0 +1,159 @@
+# Gitee Go CI/CD 流水线配置
+# Gitee Go Pipeline Configuration
+
+name: SoloForge CI
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+    branches:
+      - main
+      - develop
+  tag:
+    pattern: v*
+    type:
+      - tags
+
+stages:
+  - install
+  - lint
+  - test
+  - build
+  - e2e
+
+variables:
+  NODE_VERSION: '20'
+
+install:
+  stage: install
+  image: node:20-alpine
+  script:
+    - npm ci
+  cache:
+    key: npm-cache-${{ runner.os }}
+    paths:
+      - node_modules/
+      - .npm/
+
+lint:
+  stage: lint
+  image: node:20-alpine
+  needs:
+    - install
+  script:
+    - npx tsc --noEmit
+    - npm audit --audit-level=high || true
+
+unit-test:
+  stage: test
+  image: node:20-alpine
+  needs:
+    - install
+  script:
+    - npm run test:unit
+
+integration-test:
+  stage: test
+  image: node:20-alpine
+  needs:
+    - install
+  script:
+    - npx prisma generate
+    - npx prisma migrate deploy
+    - npx prisma db seed
+    - npm run test:integration
+
+renderer-test:
+  stage: test
+  image: node:20-alpine
+  needs:
+    - install
+  script:
+    - npm run test:renderer
+
+build:
+  stage: build
+  image: node:20-alpine
+  needs:
+    - unit-test
+    - integration-test
+    - renderer-test
+  script:
+    - npm run build
+  artifacts:
+    paths:
+      - dist/
+      - dist-electron/
+      - release/
+    expire_in: 1 day
+
+# E2E Tests (可选，需要 Playwright)
+e2e-dashboard:
+  stage: e2e
+  image: mcr.microsoft.com/windows/servercore:ltsc2022
+  needs:
+    - build
+  only:
+    - develop
+    - main
+  script:
+    - npx playwright install --with-deps chromium
+    - npm run test:e2e -- tests/e2e/app-launch.spec.ts tests/e2e/dashboard-*.spec.ts tests/e2e/workspace-switch.spec.ts tests/e2e/theme-toggle.spec.ts
+
+e2e-workflow:
+  stage: e2e
+  image: mcr.microsoft.com/windows/servercore:ltsc2022
+  needs:
+    - build
+  only:
+    - develop
+    - main
+  script:
+    - npx playwright install --with-deps chromium
+    - npm run test:e2e -- tests/e2e/approval-flow.spec.ts tests/e2e/ticket-board.spec.ts tests/e2e/team-management.spec.ts
+
+e2e-operations:
+  stage: e2e
+  image: mcr.microsoft.com/windows/servercore:ltsc2022
+  needs:
+    - build
+  only:
+    - develop
+    - main
+  script:
+    - npx playwright install --with-deps chromium
+    - npm run test:e2e -- tests/e2e/config-center.spec.ts tests/e2e/deployments.spec.ts tests/e2e/doctor-page.spec.ts
+
+e2e-agents:
+  stage: e2e
+  image: mcr.microsoft.com/windows/servercore:ltsc2022
+  needs:
+    - build
+  only:
+    - develop
+    - main
+  script:
+    - npx playwright install --with-deps chromium
+    - npm run test:e2e -- tests/e2e/host-agent.spec.ts tests/e2e/jobs-operations.spec.ts tests/e2e/releases-upgrade.spec.ts
+
+# Release 构建（仅在 tag 时触发）
+release-build:
+  stage: build
+  image: node:20-alpine
+  needs:
+    - unit-test
+    - integration-test
+  only:
+    - tags
+  script:
+    - npm run build
+    - npm run release:check
+    - npm run release:generate-checksums
+    - npm run release:verify-checksums
+  artifacts:
+    paths:
+      - release/
+    expire_in: 30 days
