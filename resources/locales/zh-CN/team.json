@@ -1,10 +1,47 @@
 {
   "pageTitle": "团队管理",
+  "description": "岗位、员工、工具与授权矩阵",
   "tabs": {
     "roles": "岗位",
     "agents": "员工",
     "tools": "工具",
     "authorization": "授权矩阵"
+  },
+  "section": {
+    "hire": {
+      "title": "一键招聘员工",
+      "description": "基于既有 Connection Profile 生成默认岗位、员工与低/中风险工具授权。",
+      "profile": "连接配置",
+      "template": "招聘模板",
+      "templateCoreTeam": "核心团队（Support/PM/Dev/QA/Ops）",
+      "templateSupportPod": "支持小队（Support/QA）",
+      "button": "一键招聘",
+      "warning": "默认不会自动授予 CRITICAL 工具，避免越权。"
+    },
+    "roles": "岗位",
+    "agents": "员工",
+    "tools": "工具",
+    "authMatrix": "授权矩阵"
+  },
+  "unboundRole": "未绑定岗位",
+  "action": {
+    "enable": "启用",
+    "disable": "禁用",
+    "sync": "同步到 OpenClaw"
+  },
+  "syncStatus": {
+    "pending": "等待审批",
+    "pendingLink": "前往审批中心",
+    "success": "同步成功",
+    "error": "同步失败"
+  },
+  "table": {
+    "header": "员工 \\ 工具"
+  },
+  "message": {
+    "hireSuccess": "已基于 {profileName} 完成 {count} 名员工招聘：{agents}",
+    "hireError": "一键招聘失败",
+    "syncError": "同步到 Claude Code 失败"
   },
   "roles": {
     "title": "岗位管理",

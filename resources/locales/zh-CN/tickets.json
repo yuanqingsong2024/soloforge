@@ -39,7 +39,20 @@
     "tags": "标签",
     "noContact": "无联系人",
     "noTarget": "无目标",
-    "noAssignee": "未分配"
+    "noAssignee": "未分配",
+    "status": "状态",
+    "priority": "优先级",
+    "source": "来源",
+    "noTags": "无标签",
+    "addTag": "添加标签",
+    "selectTag": "选择标签",
+    "removeTag": "移除标签",
+    "backToBoard": "返回看板",
+    "notFound": "工单不存在",
+    "loading": "加载工单详情中",
+    "outboundMessages": "外发消息",
+    "noArtifacts": "暂无交付物",
+    "generateDraft": "用此交付物生成外发草稿"
   },
   "artifacts": {
     "types": {
@@ -55,7 +68,10 @@
     "create": "创建交付物",
     "edit": "编辑交付物",
     "delete": "删除交付物",
-    "version": "版本"
+    "version": "版本",
+    "noArtifacts": "暂无交付物",
+    "addArtifact": "添加交付物",
+    "generateDraft": "用此交付物生成外发草稿"
   },
   "compose": {
     "title": "撰写与发送",
@@ -65,16 +81,29 @@
     "channel": "渠道",
     "to": "收件人",
     "subject": "主题",
+    "subjectOptional": "主题（可选）",
     "body": "正文",
     "variables": "变量",
     "generateDraft": "生成草稿",
+    "preview": "模板预览",
     "send": "发送",
+    "createApproval": "创建审批",
     "noTemplates": "暂无可用模板",
     "noContacts": "暂无可用联系人",
-    "noTargets": "暂无可用目标"
+    "noTargets": "暂无可用目标",
+    "confirmSend": "发送前请确认目标无误",
+    "noContactBound": "当前工单未绑定联系人",
+    "confirmContinue": "是否继续",
+    "outboundMessageCreated": "外发消息已创建并进入审批",
+    "outboundSuccess": "外发消息发送成功",
+    "optional": "可选",
+    "sendWillCreateApproval": "发送会创建审批",
+    "targetMustAllow": "目标允许发送"
   },
   "pipeline": {
     "title": "流水线",
+    "panel": "面板",
+    "flow": "流程",
     "currentStep": "当前步骤",
     "nextStep": "下一步",
     "progress": "进度",
@@ -82,10 +111,22 @@
     "advanceFailed": "推进流水线失败",
     "needsApproval": "需要审批，审批 ID: {{ids}}",
     "rollbackSuccess": "流水线已回滚到上一步",
-    "rollbackFailed": "回滚流水线失败"
+    "rollbackFailed": "回滚流水线失败",
+    "advanceToNext": "推进到下一步",
+    "rollbackToPrev": "回退到上一步",
+    "approvalRecord": "审批记录",
+    "noApprovals": "暂无审批记录",
+    "applicant": "申请人",
+    "approver": "审批人"
   },
   "jobs": {
     "retrySuccess": "作业重试已提交",
-    "retryFailed": "重试作业失败"
+    "retryFailed": "重试作业失败",
+    "list": "列表",
+    "executionRecord": "执行记录",
+    "noJobs": "暂无作业记录",
+    "viewLog": "查看日志",
+    "hideLog": "隐藏日志",
+    "retry": "重试"
   }
 }

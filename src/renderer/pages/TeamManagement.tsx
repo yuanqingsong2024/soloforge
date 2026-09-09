@@ -133,12 +133,16 @@ export function TeamManagement() {
         body: JSON.stringify({ profileId: hireProfileId, template: hireTemplate, workspaceId: readWorkspaceId() })
       })
       if (!result.success || !result.data) {
-        throw new Error(result.error || '一键招聘失败')
+        throw new Error(result.error || t('team:message.hireError'))
       }
-      setHireMessage(`已基于 ${result.data.profileName} 完成 ${result.data.hired.length} 名员工招聘：${result.data.hired.map(item => item.agentName).join('、')}`)
+      setHireMessage(t('team:message.hireSuccess', {
+        profileName: result.data.profileName,
+        count: result.data.hired.length,
+        agents: result.data.hired.map(item => item.agentName).join('、')
+      }))
       await fetchAll()
     } catch (error) {
-      setHireMessage(error instanceof Error ? error.message : '一键招聘失败')
+      setHireMessage(error instanceof Error ? error.message : t('team:message.hireError'))
     } finally {
       setHireLoading(false)
     }
@@ -167,7 +171,7 @@ export function TeamManagement() {
       }
 
       if (!result.success) {
-        throw new Error(result.error || '同步到 Claude Code 失败')
+        throw new Error(result.error || t('team:message.syncError'))
       }
 
       setSyncStatus('success')
@@ -180,14 +184,14 @@ export function TeamManagement() {
 
   return (
     <div>
-      <PageHeader title="团队管理" description="岗位、员工、工具与授权矩阵" />
+      <PageHeader title={t('team:pageTitle')} description={t('team:description')} />
 
-      <SectionCard title="一键招聘员工" description="基于既有 Connection Profile 生成默认岗位、员工与低/中风险工具授权。" className="mb-6">
+      <SectionCard title={t('team:section.hire.title')} description={t('team:section.hire.description')} className="mb-6">
         <div className="flex flex-col gap-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <label className="block text-sm font-medium text-[hsl(var(--foreground))]">
-                连接配置
+                {t('team:section.hire.profile')}
               </label>
               <ThemeSelect value={hireProfileId} onChange={e => setHireProfileId(e.target.value)} fieldTone="primary" className="transition-colors">
                 {profiles.map(profile => (
@@ -198,21 +202,21 @@ export function TeamManagement() {
             
             <div className="space-y-2">
               <label className="block text-sm font-medium text-[hsl(var(--foreground))]">
-                招聘模板
+                {t('team:section.hire.template')}
               </label>
               <ThemeSelect value={hireTemplate} onChange={e => setHireTemplate(e.target.value as 'core-team' | 'support-pod')} fieldTone="primary" className="transition-colors">
-                <option value="core-team">核心团队（Support/PM/Dev/QA/Ops）</option>
-                <option value="support-pod">支持小队（Support/QA）</option>
+                <option value="core-team">{t('team:section.hire.templateCoreTeam')}</option>
+                <option value="support-pod">{t('team:section.hire.templateSupportPod')}</option>
               </ThemeSelect>
             </div>
           </div>
 
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 pt-2 border-t border-[hsl(var(--border))]">
             <Button onClick={handleHire} loading={hireLoading} disabled={!hireProfileId}>
-              一键招聘
+              {t('team:section.hire.button')}
             </Button>
             <p className="text-xs text-[hsl(var(--muted-foreground))] leading-relaxed">
-              默认不会自动授予 CRITICAL 工具，避免越权。
+              {t('team:section.hire.warning')}
             </p>
           </div>
         </div>
@@ -225,7 +229,7 @@ export function TeamManagement() {
       </SectionCard>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-        <SectionCard title={`岗位 (${roles.length})`}>
+        <SectionCard title={t('team:section.roles') + ` (${roles.length})`}>
           <div className="space-y-2">
             {roles.map(role => (
               <div key={role.id} className="p-2 border border-[hsl(var(--border))] rounded-md">
@@ -236,16 +240,16 @@ export function TeamManagement() {
           </div>
         </SectionCard>
 
-        <SectionCard title={`员工 (${agents.length})`}>
+        <SectionCard title={t('team:section.agents') + ` (${agents.length})`}>
           <div className="space-y-2">
             {agents.map(agent => (
               <div key={agent.id} className="flex items-center justify-between gap-3 p-2 border border-[hsl(var(--border))] rounded-md">
                 <div className="min-w-0">
                   <p className="font-medium">{agent.name}</p>
-                  <p className="text-xs text-[hsl(var(--muted-foreground))]">{agent.role?.name || '未绑定岗位'} / {agent.model}</p>
+                  <p className="text-xs text-[hsl(var(--muted-foreground))]">{agent.role?.name || t('team:unboundRole')} / {agent.model}</p>
                 </div>
                 <Button variant="secondary" size="sm" onClick={() => toggleAgent(agent)}>
-                  {agent.enabled ? '禁用' : '启用'}
+                  {agent.enabled ? t('team:action.disable') : t('team:action.enable')}
                 </Button>
               </div>
             ))}
@@ -253,23 +257,23 @@ export function TeamManagement() {
 
           <div className="mt-6 flex items-center gap-4">
             <Button onClick={handleSyncToOpenClaw} loading={syncStatus === 'syncing'}>
-              同步到 OpenClaw
+              {t('team:action.sync')}
             </Button>
 
             {syncStatus === 'pending_approval' && (
               <div className="flex items-center gap-2">
-                <span className="text-[hsl(var(--warning-foreground))]">⏳ 等待审批</span>
+                <span className="text-[hsl(var(--warning-foreground))]">⏳ {t('team:syncStatus.pending')}</span>
                 <a
                   href={`/approvals?highlight=${approvalId}`}
                   className="text-[hsl(var(--primary))] underline hover:opacity-80"
                 >
-                  前往审批中心
+                  {t('team:syncStatus.pendingLink')}
                 </a>
               </div>
             )}
 
             {syncStatus === 'success' && (
-              <span className="text-[hsl(var(--success))]">✓ 同步成功</span>
+              <span className="text-[hsl(var(--success))]">✓ {t('team:syncStatus.success')}</span>
             )}
 
             {syncStatus === 'error' && (
@@ -278,7 +282,7 @@ export function TeamManagement() {
           </div>
         </SectionCard>
 
-        <SectionCard title={`工具 (${tools.length})`}>
+        <SectionCard title={t('team:section.tools') + ` (${tools.length})`}>
           <div className="space-y-2">
             {tools.map(tool => (
               <div key={tool.id} className="p-2 border border-[hsl(var(--border))] rounded-md">
@@ -290,12 +294,12 @@ export function TeamManagement() {
         </SectionCard>
       </div>
 
-      <SectionCard title="授权矩阵">
+      <SectionCard title={t('team:section.authMatrix')}>
         <div className="overflow-x-auto">
           <table className="min-w-full text-sm">
             <thead>
               <tr>
-                <th className="text-left p-2">员工 \ 工具</th>
+                <th className="text-left p-2">{t('team:table.header')}</th>
                 {tools.map(tool => (
                   <th key={tool.id} className="p-2 text-center">{tool.name}</th>
                 ))}

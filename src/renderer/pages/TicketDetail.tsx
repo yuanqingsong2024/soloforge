@@ -340,7 +340,7 @@ export function TicketDetail() {
   }
 
   const handleCreateOutboundDraftFromArtifact = (artifact: Artifact) => {
-    const defaultSubject = `Ticket ${ticket?.id || ''} 外发消息`
+    const defaultSubject = t('tickets:detail.outboundMessages') + ` Ticket ${ticket?.id || ''}`
     setOutboundDraft({
       channel: 'slack',
       to: '',
@@ -425,7 +425,7 @@ export function TicketDetail() {
     if (!ticket || !outboundDraft.to.trim() || !outboundDraft.body.trim()) return
 
     if (!ticket.contactId) {
-      const confirmed = window.confirm('当前工单未绑定联系人，发送前请确认目标无误。是否继续？')
+      const confirmed = window.confirm(t('tickets:compose.noContactBound') + '\n' + t('tickets:compose.confirmSend') + '\n' + t('tickets:compose.confirmContinue'))
       if (!confirmed) return
     }
 
@@ -456,9 +456,9 @@ export function TicketDetail() {
         return
       }
       if (sendResult.status === 'pending_approval') {
-        alert(`外发消息已创建并进入审批，审批 ID: ${sendResult.approvalId}`)
+        alert(`${t('tickets:compose.outboundMessageCreated')}，${t('tickets:detail.approvals')} ID: ${sendResult.approvalId}`)
       } else if (sendResult.status === 'sent') {
-        alert('外发消息发送成功')
+        alert(t('tickets:compose.outboundSuccess'))
       }
 
       setOutboundDraft(prev => ({ ...prev, to: '' }))
@@ -472,19 +472,19 @@ export function TicketDetail() {
   }
   if (loading) {
     return (
-      <LoadingState message="加载工单详情中..." />
+      <LoadingState message={t('tickets:detail.loading')} />
     )
   }
   if (!ticket) {
     return (
       <div>
-        <EmptyState message="工单不存在" className="mb-4" />
+        <EmptyState message={t('tickets:detail.notFound')} className="mb-4" />
         <div className="text-center">
           <button
             onClick={() => navigate('/tickets')}
             className="text-[hsl(var(--primary))] hover:underline"
           >
-            返回看板
+            {t('tickets:detail.backToBoard')}
           </button>
         </div>
       </div>
@@ -494,40 +494,40 @@ export function TicketDetail() {
     <div>
       <PageHeader
         title={ticket.title}
-        description={`工单 ID: ${ticket.id}`}
+        description={`${t('tickets:pageTitle')} ID: ${ticket.id}`}
         actions={
           <button
             onClick={() => navigate('/tickets')}
             className="rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--card))] px-4 py-2.5 text-sm font-medium text-[hsl(var(--muted-foreground))]
                      hover:bg-[hsl(var(--accent))] hover:text-[hsl(var(--foreground))] transition-colors"
           >
-            ← 返回看板
+            ← {t('tickets:detail.backToBoard')}
           </button>
         }
       />
-      {/* 工单基本信息 */}
+      {/* {t('tickets:detail.basicInfo')} */}
       <SectionCard className="mb-6" testId="ticket-basic-info-panel">
         <div className="grid grid-cols-1 gap-4 text-sm md:grid-cols-2">
           <div className="rounded-lg border border-[hsl(var(--border)_/_0.8)] bg-[hsl(var(--muted)_/_0.52)] p-4">
-            <span className="text-[hsl(var(--muted-foreground))]">状态：</span>
+            <span className="text-[hsl(var(--muted-foreground))]">{t('tickets:detail.status')}：</span>
             <StatusBadge label={ticket.status} tone={getToneByStatus(ticket.status, { DONE: 'success', DELIVERY: 'success', TEST: 'info', SPEC: 'info', DEV: 'warning' })} className="ml-2 px-2.5 py-1" />
           </div>
           <div className="rounded-lg border border-[hsl(var(--border)_/_0.8)] bg-[hsl(var(--muted)_/_0.52)] p-4">
-            <span className="text-[hsl(var(--muted-foreground))]">优先级：</span>
+            <span className="text-[hsl(var(--muted-foreground))]">{t('tickets:detail.priority')}：</span>
             <StatusBadge label={ticket.priority} tone={getToneByStatus(ticket.priority, { HIGH: 'danger', MEDIUM: 'warning', LOW: 'muted' })} className="ml-2 px-2.5 py-1" />
           </div>
           <div className="rounded-lg border border-[hsl(var(--border)_/_0.8)] bg-[hsl(var(--card))] p-4 shadow-sm">
-            <span className="text-[hsl(var(--muted-foreground))]">来源：</span>
+            <span className="text-[hsl(var(--muted-foreground))]">{t('tickets:detail.source')}：</span>
             <span className="ml-2 font-medium text-[hsl(var(--foreground))]">{ticket.source}</span>
           </div>
           <div className="rounded-lg border border-[hsl(var(--border)_/_0.8)] bg-[hsl(var(--card))] p-4 shadow-sm">
-            <span className="text-[hsl(var(--muted-foreground))]">负责人：</span>
-            <span className="ml-2 font-medium text-[hsl(var(--foreground))]">{ticket.assignee?.name || '未分配'}</span>
+            <span className="text-[hsl(var(--muted-foreground))]">{t('tickets:detail.assignee')}：</span>
+            <span className="ml-2 font-medium text-[hsl(var(--foreground))]">{ticket.assignee?.name || t('tickets:detail.noAssignee')}</span>
           </div>
         </div>
-        {/* 标签显示 */}
+        {/* {t('tickets:detail.tags')} */}
         <div className="mt-6 border-t border-[hsl(var(--border))] pt-6">
-          <span className="text-[hsl(var(--muted-foreground))] text-sm font-medium">标签：</span>
+          <span className="text-[hsl(var(--muted-foreground))] text-sm font-medium">{t('tickets:detail.tags')}：</span>
           <div className="flex flex-wrap gap-2 mt-3">
             {ticket.tags && ticket.tags.length > 0 ? (
               ticket.tags.map(tt => (
@@ -540,20 +540,19 @@ export function TicketDetail() {
                   <button
                     onClick={() => handleRemoveTag(tt.tag.id)}
                     className="hover:opacity-70 transition-opacity"
-                    aria-label={`移除标签 ${tt.tag.name}`}
+                    aria-label={`${t('tickets:detail.removeTag')} ${tt.tag.name}`}
                   >
                     ×
                   </button>
                 </span>
               ))
             ) : (
-              <span className="text-[hsl(var(--muted-foreground))] text-sm">无标签</span>
+              <span className="text-[hsl(var(--muted-foreground))] text-sm">{t('tickets:detail.noTags')}</span>
             )}
           </div>
         </div>
-        {/* 添加标签 */}
         <div className="mt-4 pt-4 border-t border-[hsl(var(--border))]">
-          <h3 className="font-medium mb-3 text-sm text-[hsl(var(--foreground))]">添加标签</h3>
+          <h3 className="font-medium mb-3 text-sm text-[hsl(var(--foreground))]">{t('tickets:detail.addTag')}</h3>
           <div className="flex gap-2">
             <ThemeSelect
               value={selectedTagId}
@@ -562,7 +561,7 @@ export function TicketDetail() {
               fieldShape="pill"
               className="flex-1"
             >
-              <option value="">选择标签...</option>
+              <option value="">{t('tickets:detail.selectTag')}...</option>
               {availableTags
                 .filter(tag => !ticket.tags?.some(tt => tt.tag.id === tag.id))
                 .map(tag => (
@@ -578,15 +577,13 @@ export function TicketDetail() {
                         hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed
                         text-sm font-medium transition-opacity"
             >
-              添加
+              {t('tickets:detail.addTag')}
             </button>
           </div>
         </div>
       </SectionCard>
-      {/* 双栏布局：交付物 + 审批记录 */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* 交付物 */}
-        <SectionCard title="交付物" testId="ticket-artifacts-panel">
+        <SectionCard title={t('tickets:detail.artifacts')} testId="ticket-artifacts-panel">
           <div className="space-y-3 mb-6">
             {ticket.artifacts?.map(artifact => (
               <div key={artifact.id} className="rounded-lg border border-[hsl(var(--border)_/_0.82)] bg-[hsl(var(--card))] p-4 shadow-sm">
@@ -602,7 +599,7 @@ export function TicketDetail() {
                     onClick={() => handleCreateOutboundDraftFromArtifact(artifact)}
                     className="mt-3 rounded-full bg-[hsl(var(--primary))] px-3 py-1.5 text-xs font-medium text-[hsl(var(--primary-foreground))] hover:opacity-90"
                   >
-                    用此交付物生成外发草稿
+                    {t('tickets:detail.generateDraft')}
                   </button>
                 )}
                 <p className="text-xs text-[hsl(var(--muted-foreground))] mt-3">
@@ -611,11 +608,11 @@ export function TicketDetail() {
               </div>
             ))}
             {(!ticket.artifacts || ticket.artifacts.length === 0) && (
-              <EmptyState message="暂无交付物" />
+              <EmptyState message={t('tickets:detail.noArtifacts')} />
             )}
           </div>
           <div className="pt-4 border-t border-[hsl(var(--border))]">
-            <h3 className="font-medium mb-3 text-sm text-[hsl(var(--foreground))]">添加交付物</h3>
+            <h3 className="font-medium mb-3 text-sm text-[hsl(var(--foreground))]">{t('tickets:artifacts.create')}</h3>
             <ThemeSelect
               value={newArtifactType}
               onChange={e => setNewArtifactType(e.target.value)}
@@ -623,28 +620,28 @@ export function TicketDetail() {
               fieldShape="pill"
               className="mb-3 w-full"
             >
-              <option value="PRD">PRD</option>
-              <option value="PLAN">方案</option>
-              <option value="CODE_CHANGE">代码改动</option>
-              <option value="TEST_CASES">测试用例</option>
-              <option value="DEPLOY">部署</option>
-              <option value="ROLLBACK">回滚</option>
-              <option value="DELIVERY_LIST">交付清单</option>
-              <option value="CLIENT_MSG">客户沟通</option>
+              <option value="PRD">{t('tickets:artifacts.types.prd')}</option>
+              <option value="PLAN">{t('tickets:artifacts.types.plan')}</option>
+              <option value="CODE_CHANGE">{t('tickets:artifacts.types.codeChange')}</option>
+              <option value="TEST_CASES">{t('tickets:artifacts.types.testCases')}</option>
+              <option value="DEPLOY">{t('tickets:artifacts.types.deploy')}</option>
+              <option value="ROLLBACK">{t('tickets:artifacts.types.rollback')}</option>
+              <option value="DELIVERY_LIST">{t('tickets:artifacts.types.deliveryList')}</option>
+              <option value="CLIENT_MSG">{t('tickets:artifacts.types.clientMsg')}</option>
             </ThemeSelect>
-            <ThemeTextarea value={newArtifactContent} onChange={e => setNewArtifactContent(e.target.value)} placeholder="内容（支持 Markdown）" fieldSize="lg" fieldShape="soft" className="mb-3 w-full" rows={4} />
+            <ThemeTextarea value={newArtifactContent} onChange={e => setNewArtifactContent(e.target.value)} placeholder={t('tickets:compose.body')} fieldSize="lg" fieldShape="soft" className="mb-3 w-full" rows={4} />
             <button
               onClick={handleAddArtifact}
                className="w-full rounded-full px-4 py-2.5 bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]
                         hover:opacity-90 transition-opacity
                         text-sm font-medium"
             >
-              添加
+              {t('tickets:detail.addTag')}
             </button>
           </div>
 
           <div className="pt-4 border-t border-[hsl(var(--border))] mt-4">
-            <h3 className="font-medium mb-3 text-sm text-[hsl(var(--foreground))]">Compose & Send（模板外发）</h3>
+            <h3 className="font-medium mb-3 text-sm text-[hsl(var(--foreground))]">{t('tickets:compose.title')}</h3>
             <div className="grid grid-cols-1 gap-3 mb-3">
               <ThemeSelect
                 value={selectedContactId}
@@ -658,7 +655,7 @@ export function TicketDetail() {
                 fieldSize="lg"
                 fieldShape="pill"
               >
-                <option value="">选择联系人（可选）</option>
+                <option value="">{t('tickets:compose.selectContact')}（{t('tickets:compose.optional')}）</option>
                 {contacts.map(contact => (
                   <option key={contact.id} value={contact.id}>
                     {contact.name}{contact.company ? ` / ${contact.company}` : ''}
@@ -679,7 +676,7 @@ export function TicketDetail() {
                 fieldSize="lg"
                 fieldShape="pill"
               >
-                <option value="">选择联系人目标（可选）</option>
+                <option value="">{t('tickets:compose.selectTarget')}（{t('tickets:compose.optional')}）</option>
                 {(selectedContact?.contactTargets || []).map(target => (
                   <option key={target.id} value={target.commsTargetId}>
                     {target.displayName} / {target.channel} / {target.toMasked}
@@ -696,7 +693,7 @@ export function TicketDetail() {
                 fieldSize="lg"
                 fieldShape="pill"
               >
-                <option value="">选择模板</option>
+                <option value="">{t('tickets:compose.selectTemplate')}</option>
                 {templates.map(template => (
                   <option key={template.id} value={template.id}>
                     {template.name} / {template.scenario}
@@ -725,13 +722,13 @@ export function TicketDetail() {
                 disabled={!selectedTemplateId}
                 className="rounded-full px-4 py-2.5 bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:opacity-90 disabled:opacity-50"
               >
-                生成草稿（DRAFT）
+                {t('tickets:compose.generateDraft')}（DRAFT）
               </button>
 
                {composePreview && (
                   <div data-testid="ticket-template-preview" className="rounded-lg border border-[hsl(var(--border)_/_0.82)] bg-[hsl(var(--muted)_/_0.56)] p-3 shadow-sm">
-                   <p className="text-xs text-[hsl(var(--muted-foreground))] mb-2">模板预览</p>
-                   <p className="text-sm font-medium mb-2">主题：{composePreview.subject || '（无）'}</p>
+                   <p className="text-xs text-[hsl(var(--muted-foreground))] mb-2">{t('tickets:compose.preview')}</p>
+                   <p className="text-sm font-medium mb-2">{t('tickets:compose.subject')}：{composePreview.subject || `（${t('tickets:compose.subjectOptional')}）`}</p>
                    <p className="text-sm whitespace-pre-wrap">{composePreview.body}</p>
                 </div>
               )}
@@ -755,7 +752,7 @@ export function TicketDetail() {
                 data-testid="ticket-outbound-to-input"
                 value={outboundDraft.to}
                 onChange={e => setOutboundDraft(prev => ({ ...prev, to: e.target.value }))}
-                placeholder="收件人 / 频道 ID"
+                placeholder={t('tickets:compose.to')}
                 fieldSize="lg"
                 fieldShape="pill"
               />
@@ -763,11 +760,11 @@ export function TicketDetail() {
                 data-testid="ticket-outbound-subject-input"
                 value={outboundDraft.subject}
                 onChange={e => setOutboundDraft(prev => ({ ...prev, subject: e.target.value }))}
-                placeholder="主题（可选）"
+                placeholder={t('tickets:compose.subjectOptional')}
                 fieldSize="lg"
                 fieldShape="pill"
               />
-              <ThemeTextarea data-testid="ticket-outbound-body-input" value={outboundDraft.body} onChange={e => setOutboundDraft(prev => ({ ...prev, body: e.target.value }))} placeholder="外发正文（支持 Markdown）" rows={6} fieldSize="lg" fieldShape="soft" />
+              <ThemeTextarea data-testid="ticket-outbound-body-input" value={outboundDraft.body} onChange={e => setOutboundDraft(prev => ({ ...prev, body: e.target.value }))} placeholder={t('tickets:compose.body')} rows={6} fieldSize="lg" fieldShape="soft" />
             </div>
             <Button
               data-testid="ticket-send-outbound"
@@ -776,16 +773,16 @@ export function TicketDetail() {
               loading={sendingOutbound}
               disabled={!outboundDraft.to.trim() || !outboundDraft.body.trim()}
             >
-              发送（创建审批）
+              {t('tickets:compose.send')}（{t('tickets:compose.createApproval')}）
             </Button>
-            <p className="text-xs text-[hsl(var(--muted-foreground))] mt-2">仅 allowlist 目标允许发送；发送会创建 SEND_EXTERNAL 审批。</p>
+            <p className="text-xs text-[hsl(var(--muted-foreground))] mt-2">{t('tickets:compose.targetMustAllow')}；{t('tickets:compose.sendWillCreateApproval')}。</p>
           </div>
         </SectionCard>
-        {/* 审批记录 */}
+        {/* {t('tickets:detail.approvals')} */}
         {renderListSection({
-          title: '审批记录',
+          title: t('tickets:detail.approvals'),
           items: ticket.approvals || [],
-          emptyMessage: '暂无审批记录',
+          emptyMessage: t('tickets:jobs.noJobs'),
           testId: 'ticket-approvals-panel',
           renderItem: (approval) => (
             <div key={approval.id} className="rounded-lg border border-[hsl(var(--border)_/_0.82)] bg-[hsl(var(--card))] p-4 shadow-sm">
@@ -794,11 +791,11 @@ export function TicketDetail() {
                 <StatusBadge label={approval.status} tone={getToneByStatus(approval.status, { APPROVED: 'success', REJECTED: 'danger', PENDING: 'warning' })} className="px-2.5 py-1" />
               </div>
               <p className="text-sm text-[hsl(var(--muted-foreground))]">
-                申请人：{approval.requestedBy}
+                {t('tickets:pipeline.applicant')}：{approval.requestedBy}
               </p>
               {approval.approvedBy && (
                 <p className="text-sm text-[hsl(var(--muted-foreground))]">
-                  审批人：{approval.approvedBy}
+                  {t('tickets:pipeline.approver')}：{approval.approvedBy}
                 </p>
               )}
               <p className="text-xs text-[hsl(var(--muted-foreground))] mt-3">
@@ -807,17 +804,17 @@ export function TicketDetail() {
             </div>
           )
         })}
-        {/* Pipeline 面板 */}
+        {/* {t('tickets:pipeline.panel')} */}
         {pipelineState && (
-          <SectionCard title="Pipeline 流程" testId="ticket-pipeline-panel">
+          <SectionCard title={t('tickets:pipeline.title')} testId="ticket-pipeline-panel">
             <div className="space-y-4">
               <div className="flex items-center justify-between rounded-lg border border-[hsl(var(--border)_/_0.82)] bg-[hsl(var(--muted)_/_0.52)] p-4">
                 <div>
                   <p className="text-sm font-medium text-[hsl(var(--foreground))]">
-                    当前步骤：{pipelineState.currentStepOrder}/{pipelineState.pipeline.steps.length} - {pipelineState.pipeline.steps.find(s => s.order === pipelineState.currentStepOrder)?.roleName}
+                    {t('tickets:pipeline.currentStep')}：{pipelineState.currentStepOrder}/{pipelineState.pipeline.steps.length} - {pipelineState.pipeline.steps.find(s => s.order === pipelineState.currentStepOrder)?.roleName}
                   </p>
                   <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">
-                    Pipeline: {pipelineState.pipeline.name}
+                    {t('tickets:pipeline.title')}: {pipelineState.pipeline.name}
                   </p>
                 </div>
                 <StatusBadge label={pipelineState.status} tone={getToneByStatus(pipelineState.status, { RUNNING: 'info', PAUSED: 'warning', COMPLETED: 'success', FAILED: 'danger' })} className="px-2.5 py-1" />
@@ -828,24 +825,23 @@ export function TicketDetail() {
                   disabled={pipelineState.status !== 'RUNNING'}
                   className="rounded-full px-4 py-2.5 bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:opacity-90 disabled:opacity-50"
                 >
-                  推进到下一步
+                  {t('tickets:pipeline.advanceToNext')}
                 </button>
                 <button
                   onClick={handleRollbackPipeline}
                   disabled={pipelineState.currentStepOrder <= 1}
                   className="rounded-full px-4 py-2.5 bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] hover:opacity-90 disabled:opacity-50"
                 >
-                  回退到上一步
+                  {t('tickets:pipeline.rollbackToPrev')}
                 </button>
               </div>
             </div>
           </SectionCard>
         )}
-        {/* Jobs 列表 */}
         {renderListSection({
-          title: 'Jobs 执行记录',
+          title: t('tickets:jobs.executionRecord'),
           items: jobs,
-          emptyMessage: '暂无作业记录',
+          emptyMessage: t('tickets:jobs.noJobs'),
           renderItem: (job) => (
             <div key={job.id} className="rounded-lg border border-[hsl(var(--border)_/_0.82)] bg-[hsl(var(--card))] p-4 shadow-sm">
               <div className="flex justify-between items-start mb-2">
@@ -863,7 +859,7 @@ export function TicketDetail() {
                     onClick={() => setExpandedJobId(expandedJobId === job.id ? null : job.id)}
                     className="text-xs text-[hsl(var(--primary))] hover:underline"
                   >
-                    {expandedJobId === job.id ? '隐藏日志' : '查看日志'}
+                    {expandedJobId === job.id ? t('tickets:jobs.hideLog') : t('tickets:jobs.viewLog')}
                   </button>
                   {expandedJobId === job.id && (
                     <pre className="mt-2 overflow-x-auto rounded-lg border border-[hsl(var(--border)_/_0.8)] bg-[hsl(var(--muted)_/_0.56)] p-3 text-xs">
@@ -877,7 +873,7 @@ export function TicketDetail() {
                   onClick={() => handleRetryJob(job.id)}
                   className="mt-2 rounded-full px-3 py-1.5 text-xs font-medium bg-[hsl(var(--warning))] text-[hsl(var(--warning-foreground))] hover:opacity-90"
                 >
-                  重试
+                  {t('tickets:jobs.retry')}
                 </button>
               )}
             </div>

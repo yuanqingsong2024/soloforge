@@ -6,6 +6,42 @@
     "tools": "Tools",
     "authorization": "Authorization Matrix"
   },
+  "section": {
+    "hire": {
+      "title": "One-Click Hire",
+      "description": "Generate default roles, agents, and low/medium risk tool authorizations based on existing Connection Profile.",
+      "profile": "Connection Profile",
+      "template": "Hiring Template",
+      "templateCoreTeam": "Core Team (Support/PM/Dev/QA/Ops)",
+      "templateSupportPod": "Support Pod (Support/QA)",
+      "button": "Hire",
+      "warning": "CRITICAL tools are not granted by default to prevent privilege escalation."
+    },
+    "roles": "Roles",
+    "agents": "Agents",
+    "tools": "Tools",
+    "authMatrix": "Authorization Matrix"
+  },
+  "unboundRole": "Unbound Role",
+  "action": {
+    "enable": "Enable",
+    "disable": "Disable",
+    "sync": "Sync to OpenClaw"
+  },
+  "syncStatus": {
+    "pending": "Awaiting Approval",
+    "pendingLink": "Go to Approval Center",
+    "success": "Sync Successful",
+    "error": "Sync Failed"
+  },
+  "table": {
+    "header": "Agent \\ Tool"
+  },
+  "message": {
+    "hireSuccess": "Hired {count} agent(s) based on {profileName}: {agents}",
+    "hireError": "Hiring failed",
+    "syncError": "Sync to Claude Code failed"
+  },
   "roles": {
     "title": "Role Management",
     "create": "Create Role",

@@ -39,7 +39,20 @@
     "tags": "Tags",
     "noContact": "No Contact",
     "noTarget": "No Target",
-    "noAssignee": "Unassigned"
+    "noAssignee": "Unassigned",
+    "status": "Status",
+    "priority": "Priority",
+    "source": "Source",
+    "noTags": "No Tags",
+    "addTag": "Add Tag",
+    "selectTag": "Select Tag",
+    "removeTag": "Remove Tag",
+    "backToBoard": "Back to Board",
+    "notFound": "Ticket not found",
+    "loading": "Loading ticket details...",
+    "outboundMessages": "Outbound Messages",
+    "noArtifacts": "No artifacts yet",
+    "generateDraft": "Generate draft from this artifact"
   },
   "artifacts": {
     "types": {
@@ -55,7 +68,10 @@
     "create": "Create Artifact",
     "edit": "Edit Artifact",
     "delete": "Delete Artifact",
-    "version": "Version"
+    "version": "Version",
+    "noArtifacts": "No artifacts yet",
+    "addArtifact": "Add Artifact",
+    "generateDraft": "Generate draft from this artifact"
   },
   "compose": {
     "title": "Compose & Send",
@@ -65,16 +81,29 @@
     "channel": "Channel",
     "to": "To",
     "subject": "Subject",
+    "subjectOptional": "Subject (optional)",
     "body": "Body",
     "variables": "Variables",
     "generateDraft": "Generate Draft",
+    "preview": "Template Preview",
     "send": "Send",
+    "createApproval": "Create Approval",
     "noTemplates": "No templates available",
     "noContacts": "No contacts available",
-    "noTargets": "No targets available"
+    "noTargets": "No targets available",
+    "confirmSend": "Please confirm the target is correct before sending",
+    "noContactBound": "Current ticket has no contact bound",
+    "confirmContinue": "Continue anyway?",
+    "outboundMessageCreated": "Outbound message created and pending approval",
+    "outboundSuccess": "Outbound message sent successfully",
+    "optional": "Optional",
+    "sendWillCreateApproval": "Sending will create an approval",
+    "targetMustAllow": "Target must allow sending"
   },
   "pipeline": {
     "title": "Pipeline",
+    "panel": "Panel",
+    "flow": "Flow",
     "currentStep": "Current Step",
     "nextStep": "Next Step",
     "progress": "Progress",
@@ -82,10 +111,22 @@
     "advanceFailed": "Failed to advance pipeline",
     "needsApproval": "Approval required, IDs: {{ids}}",
     "rollbackSuccess": "Pipeline rolled back to previous step",
-    "rollbackFailed": "Failed to rollback pipeline"
+    "rollbackFailed": "Failed to rollback pipeline",
+    "advanceToNext": "Advance to Next Step",
+    "rollbackToPrev": "Rollback to Previous Step",
+    "approvalRecord": "Approval Record",
+    "noApprovals": "No approval records",
+    "applicant": "Applicant",
+    "approver": "Approver"
   },
   "jobs": {
     "retrySuccess": "Job retry submitted",
-    "retryFailed": "Failed to retry job"
+    "retryFailed": "Failed to retry job",
+    "list": "List",
+    "executionRecord": "Execution Record",
+    "noJobs": "No job records",
+    "viewLog": "View Log",
+    "hideLog": "Hide Log",
+    "retry": "Retry"
   }
 }
