@@ -64,7 +64,7 @@ export function ApprovalCenter() {
       const data = await apiFetch<Approval[]>(url)
       setApprovals(data)
     } catch (err) {
-      showError('加载失败', '审批列表加载失败')
+      showError(t('errors.loadFailed'), t('errors.approvalListLoadFailed'))
     } finally {
       setLoading(false)
     }
@@ -92,12 +92,12 @@ export function ApprovalCenter() {
         })
       })
       success(
-        action === 'approve' ? '审批已通过' : '审批已拒绝',
-        '审批状态已更新'
+        action === 'approve' ? t('actions.approved') : t('actions.rejected'),
+        t('actions.statusUpdated')
       )
       void fetchApprovals()
     } catch (err) {
-      showError('操作失败', action === 'approve' ? '审批通过失败' : '审批拒绝失败')
+      showError(t('errors.operationFailed'), action === 'approve' ? t('actions.approveFailed') : t('actions.rejectFailed'))
     }
   }
 
@@ -206,9 +206,9 @@ export function ApprovalCenter() {
         open={pendingApprovalAction?.action === 'approve'}
         onClose={() => setPendingApprovalAction(null)}
         onConfirm={handleConfirm}
-        title="确认通过审批"
-        description="确定要通过此审批吗？此操作将执行相关操作。"
-        confirmText="确认通过"
+        title={t('approval:confirm.approveTitle')}
+        description={t('approval:confirm.approveDescription')}
+        confirmText={t('common:buttons.confirm')}
         variant="default"
       />
 
@@ -216,9 +216,9 @@ export function ApprovalCenter() {
         open={pendingApprovalAction?.action === 'reject'}
         onClose={() => setPendingApprovalAction(null)}
         onConfirm={handleConfirm}
-        title="确认拒绝审批"
-        description="确定要拒绝此审批吗？"
-        confirmText="确认拒绝"
+        title={t('approval:confirm.rejectTitle')}
+        description={t('approval:confirm.rejectDescription')}
+        confirmText={t('common:buttons.confirm')}
         variant="warning"
       />
     </div>

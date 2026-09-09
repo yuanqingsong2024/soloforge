@@ -39,7 +39,12 @@
     "cancel": "取消",
     "viewDetails": "查看详情",
     "confirmApprove": "确定批准该审批？",
-    "confirmReject": "确定拒绝该审批？"
+    "confirmReject": "确定拒绝该审批？",
+    "approved": "审批已通过",
+    "rejected": "审批已拒绝",
+    "statusUpdated": "审批状态已更新",
+    "approveFailed": "审批通过失败",
+    "rejectFailed": "审批拒绝失败"
   },
   "filters": {
     "all": "全部",
@@ -49,5 +54,16 @@
   },
   "loading": "加载审批中...",
   "noRecords": "暂无审批记录",
-  "requestContent": "请求内容"
+  "requestContent": "请求内容",
+  "errors": {
+    "loadFailed": "加载失败",
+    "approvalListLoadFailed": "审批列表加载失败",
+    "operationFailed": "操作失败"
+  },
+  "confirm": {
+    "approveTitle": "确认通过审批",
+    "approveDescription": "确定要通过此审批吗？此操作将执行相关操作。",
+    "rejectTitle": "确认拒绝审批",
+    "rejectDescription": "确定要拒绝此审批吗？"
+  }
 }

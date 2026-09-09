@@ -39,7 +39,12 @@
     "cancel": "Cancel",
     "viewDetails": "View Details",
     "confirmApprove": "Are you sure to approve this request?",
-    "confirmReject": "Are you sure to reject this request?"
+    "confirmReject": "Are you sure to reject this request?",
+    "approved": "Approval Approved",
+    "rejected": "Approval Rejected",
+    "statusUpdated": "Approval status updated",
+    "approveFailed": "Failed to approve",
+    "rejectFailed": "Failed to reject"
   },
   "filters": {
     "all": "All",
@@ -49,5 +54,16 @@
   },
   "loading": "Loading approvals...",
   "noRecords": "No approval records",
-  "requestContent": "Request Content"
+  "requestContent": "Request Content",
+  "errors": {
+    "loadFailed": "Load Failed",
+    "approvalListLoadFailed": "Failed to load approval list",
+    "operationFailed": "Operation Failed"
+  },
+  "confirm": {
+    "approveTitle": "Confirm Approval",
+    "approveDescription": "Are you sure you want to approve this request? This will execute the related action.",
+    "rejectTitle": "Confirm Rejection",
+    "rejectDescription": "Are you sure you want to reject this request?"
+  }
 }
