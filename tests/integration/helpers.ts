@@ -79,6 +79,7 @@ export async function cleanupTestData(): Promise<void> {
     'model_test_results',
     'model_catalog',
     'config_drafts',
+    'config_snapshots',
     'diagnostic_reports',
     'message_templates',
     'comms_targets',

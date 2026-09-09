@@ -98,6 +98,13 @@ describe('Config Management API', () => {
         }
       })
 
+      // 确保该 profile 没有旧快照
+      await testPrisma.$executeRawUnsafe(
+        `DELETE FROM config_snapshots WHERE profile_id = '${profile.id}'`
+      )
+
+      // 创建旧快照（延迟 10ms 确保 createdAt 不同）
+      await new Promise(r => setTimeout(r, 10))
       await testPrisma.configSnapshot.create({
         data: {
           profileId: profile.id,
@@ -106,6 +113,8 @@ describe('Config Management API', () => {
         }
       })
 
+      // 创建新快照
+      await new Promise(r => setTimeout(r, 10))
       await testPrisma.configSnapshot.create({
         data: {
           profileId: profile.id,

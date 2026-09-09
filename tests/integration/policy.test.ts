@@ -45,31 +45,12 @@ describe('Policy API', () => {
             approval_policy: {
               required_actions: ['DEPLOY_PROD']
             }
-          }),
-          isDraft: false
+          })
         }
       })
 
       expect(policy.id).toBeDefined()
       expect(policy.version).toBe(1)
-      expect(policy.isDraft).toBe(false)
-    })
-
-    it('应该能够创建草稿策略', async () => {
-      const policy = await testPrisma.workspacePolicy.create({
-        data: {
-          workspaceId: DEFAULT_WORKSPACE_ID,
-          version: 1,
-          policyJson: JSON.stringify({
-            tools_policy: {
-              deny: ['execute_shell']
-            }
-          }),
-          isDraft: true
-        }
-      })
-
-      expect(policy.isDraft).toBe(true)
     })
   })
 
@@ -82,8 +63,7 @@ describe('Policy API', () => {
           version: 1,
           policyJson: JSON.stringify({
             tools_policy: { deny: ['execute_shell'] }
-          }),
-          isDraft: false
+          })
         }
       })
 
@@ -94,8 +74,7 @@ describe('Policy API', () => {
           version: 2,
           policyJson: JSON.stringify({
             tools_policy: { deny: ['execute_shell', 'delete_database'] }
-          }),
-          isDraft: false
+          })
         }
       })
 
@@ -109,14 +88,12 @@ describe('Policy API', () => {
           {
             workspaceId: DEFAULT_WORKSPACE_ID,
             version: 1,
-            policyJson: JSON.stringify({ tools_policy: { deny: ['shell'] } }),
-            isDraft: false
+            policyJson: JSON.stringify({ tools_policy: { deny: ['shell'] } })
           },
           {
             workspaceId: DEFAULT_WORKSPACE_ID,
             version: 2,
-            policyJson: JSON.stringify({ tools_policy: { deny: ['shell', 'delete'] } }),
-            isDraft: false
+            policyJson: JSON.stringify({ tools_policy: { deny: ['shell', 'delete'] } })
           }
         ]
       })
@@ -309,6 +286,7 @@ describe('Policy API', () => {
     })
 
     it('工作区策略应该扩展默认审批列表', () => {
+      const defaultHighRiskActions = ['DEPLOY_PROD', 'SEND_EXTERNAL', 'MERGE_MAIN', 'EXPORT_DATA', 'CHANGE_CONFIG', 'ROTATE_TOKEN']
       const workspaceRequiredActions = ['RUN_SCRIPT', 'MODIFY_TICKET']
 
       const checkApprovalRequired = (
@@ -342,10 +320,11 @@ describe('Policy API', () => {
         }
       }
 
-      // 模拟查找策略
+      // 模拟查找策略（取最新版本）
       const findPolicy = async (workspaceId: string) => {
         const policy = await testPrisma.workspacePolicy.findFirst({
-          where: { workspaceId, isDraft: false }
+          where: { workspaceId },
+          orderBy: { version: 'desc' }
         })
         return policy || null
       }
