@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import electron from 'vite-plugin-electron'
 import renderer from 'vite-plugin-electron-renderer'
 import path from 'path'
+import compression from 'vite-plugin-compression'
 
 export default defineConfig({
   plugins: [
@@ -48,7 +49,19 @@ export default defineConfig({
         }
       }
     ]),
-    renderer()
+    renderer(),
+    compression({
+      algorithm: 'gzip',
+      threshold: 5120,
+      ext: '.gz',
+      filter: /\.(js|css|html|svg|json|woff|woff2)$/
+    }),
+    compression({
+      algorithm: 'brotliCompress',
+      threshold: 5120,
+      ext: '.br',
+      filter: /\.(js|css|html|svg|json|woff|woff2)$/
+    })
   ],
   resolve: {
     alias: {
@@ -66,6 +79,10 @@ export default defineConfig({
           // React 核心库
           if (id.includes('node_modules/react') || id.includes('node_modules/react-dom')) {
             return 'react-vendor'
+          }
+          // React Scheduler
+          if (id.includes('node_modules/scheduler')) {
+            return 'react-scheduler'
           }
           // 路由库
           if (id.includes('node_modules/react-router')) {
