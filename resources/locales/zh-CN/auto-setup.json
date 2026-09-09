@@ -1,0 +1,150 @@
+{
+  "page": {
+    "title": "Auto Setup Wizard",
+    "description": "7 步引导式 OpenClaw 自动配置向导，适合快速完成本地接入。",
+    "manualConfig": "手动配置",
+    "backHome": "返回首页"
+  },
+  "progress": {
+    "title": "向导进度",
+    "description": "按检测、决策、执行、完成四个阶段推进。",
+    "step1": "1. 自动检测",
+    "step2": "2. 选择模式",
+    "step3": "3. 执行引导",
+    "step4": "4. 完成接入"
+  },
+  "trail": {
+    "title": "7 步执行轨迹",
+    "description": "前端会实时显示当前阶段，执行完成后同步后端返回的每一步状态。",
+    "completed": "已完成 {{count}} / {{total}} 步",
+    "detectionId": "检测记录：{{id}}",
+    "profileId": "连接档案：{{id}}"
+  },
+  "stepItems": {
+    "detect": {
+      "title": "检测本地 OpenClaw",
+      "description": "检查 18789 端口与本地运行状态"
+    },
+    "check_image": {
+      "title": "检查 Docker 镜像",
+      "description": "确认本地存在可用于启动的 Gateway 镜像"
+    },
+    "deploy": {
+      "title": "自动部署 Gateway",
+      "description": "在本机拉起 openclaw-gateway 服务"
+    },
+    "health_check": {
+      "title": "执行健康检查",
+      "description": "等待服务就绪并确认 health 可访问"
+    },
+    "create_profile": {
+      "title": "创建连接配置",
+      "description": "生成 Local OpenClaw 连接档案"
+    },
+    "bind_workspace": {
+      "title": "绑定当前 Workspace",
+      "description": "将连接配置关联到当前工作区"
+    },
+    "test_connection": {
+      "title": "测试最终连接",
+      "description": "验证连接可用并完成自动引导"
+    }
+  },
+  "status": {
+    "running": "进行中",
+    "completed": "已完成",
+    "failed": "失败",
+    "skipped": "已跳过",
+    "pending": "等待中"
+  },
+  "detectSection": {
+    "title": "检测与模式选择",
+    "description": "先检测本地环境，再决定是自动部署、手动配置，还是跳过部署直接绑定现有实例。",
+    "detecting": "检测中...",
+    "startDetect": "开始自动检测",
+    "reset": "重置向导",
+    "runParams": "运行参数",
+    "workspaceIdLabel": "Workspace ID",
+    "workspaceIdPlaceholder": "输入当前工作区 ID",
+    "dockerImageLabel": "Docker 镜像",
+    "detectResult": "检测结果",
+    "noDetection": "尚未执行检测。点击“开始自动检测”后，这里会显示端口与 Docker 环境情况。",
+    "status": "状态",
+    "detectInfo": "检测信息",
+    "foundStatus": "发现状态：",
+    "detected": "已检测到可用 OpenClaw",
+    "installTraceNoService": "已发现 OpenClaw 安装痕迹，但服务未启动",
+    "notFound": "未发现 OpenClaw 安装痕迹",
+    "method": "检测方式：",
+    "portStatus": "端口检测：",
+    "portAvailable": "18789 可访问",
+    "portUnavailable": "不可访问",
+    "dockerStatus": "Docker 检测：",
+    "containerRunning": "容器已运行",
+    "imageUnknown": "镜像未知",
+    "containerStopped": "容器已停止",
+    "stopped": "已停止",
+    "noContainer": "未发现 openclaw-gateway 容器",
+    "installTrace": "安装痕迹：",
+    "foundPath": "已找到 {{path}}",
+    "foundTrace": "已找到安装痕迹",
+    "noTrace": "未找到安装痕迹",
+    "actions": "操作",
+    "startControl": "启动控制",
+    "startDocker": "启动 Docker 容器",
+    "startNative": "启动本机进程"
+  },
+  "modes": {
+    "auto": {
+      "title": "自动部署并绑定",
+      "description": "适用于本机尚未运行 OpenClaw，需要完整执行 7 步引导。"
+    },
+    "manual": {
+      "title": "切换到手动配置",
+      "description": "适用于需要自定义地址、认证方式或远程连接参数。"
+    },
+    "skip": {
+      "title": "跳过部署直接绑定",
+      "description": "适用于本机已经有可用实例，只需创建连接并绑定工作区。"
+    }
+  },
+  "currentMode": "当前模式",
+  "bootstrap": {
+    "running": "执行中...",
+    "goManual": "前往手动向导",
+    "skipAndBind": "跳过部署并完成绑定",
+    "startAuto": "开始自动引导",
+    "retry": "重试自动引导"
+  },
+  "runningHint": {
+    "title": "当前 OpenClaw 已运行",
+    "collapse": "点击收起提示",
+    "expand": "点击查看说明",
+    "detail": "若需要重新启动，请先点击“重置向导”并重新检测。"
+  },
+  "complete": {
+    "title": "完成状态",
+    "description": "成功后可直接进入首页或配置中心继续操作。",
+    "done": "✓ 自动配置完成",
+    "bound": "连接档案已创建并绑定到当前 Workspace。",
+    "defaultAddress": "默认地址：http://127.0.0.1:18789 / ws://127.0.0.1:18789",
+    "execMode": "执行模式：{{mode}}",
+    "skipMode": "跳过部署，直接绑定现有实例",
+    "autoMode": "自动部署并完成绑定",
+    "goHome": "进入首页",
+    "openConfig": "打开配置中心",
+    "incomplete": "自动引导未完成，请查看上方失败步骤并重试。",
+    "pending": "完成结果会在这里展示。当前你可以先执行自动检测，再选择合适的引导模式。"
+  },
+  "errors": {
+    "detectFailed": "自动检测失败，请检查本地服务状态",
+    "detectFailedShort": "自动检测失败",
+    "bootstrapFailed": "自动引导失败，请根据步骤信息排查",
+    "bootstrapFailedShort": "自动引导失败",
+    "missingDetection": "缺少检测记录，无法启动 Claude Code",
+    "startFailed": "启动 Claude Code 失败",
+    "startSubmitted": "启动命令已提交，正在重新检测状态...",
+    "startSuccess": "Claude Code 已启动，状态已刷新。",
+    "startOpenClawFailed": "启动 OpenClaw 失败"
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "pageTitle": "Hermes Worker Management",
+  "description": "Task Dispatch & Worker Management",
+  "subtitle": "Manage Hermes Agent Workers and task dispatch",
+  "status": {
+    "pending": "Pending",
+    "running": "Running",
+    "completed": "Completed",
+    "failed": "Failed",
+    "cancelled": "Cancelled"
+  },
+  "action": {
+    "create": "Create",
+    "update": "Update",
+    "delete": "Delete",
+    "dispatch": "Dispatch Task",
+    "cancel": "Cancel Task",
+    "save": "Save",
+    "reset": "Reset Form",
+    "refresh": "Refresh",
+    "check": "Check",
+    "edit": "Edit"
+  },
+  "form": {
+    "taskDescription": "Task Description",
+    "inputError": "Input Error",
+    "name": "Name",
+    "description": "Description",
+    "baseUrl": "API URL",
+    "wsUrl": "WebSocket URL (optional)",
+    "authToken": "Auth Token (optional)",
+    "capability": "Capabilities",
+    "taskType": "Task Type",
+    "preferredWorker": "Preferred Worker (optional)",
+    "autoSelect": "Auto Select",
+    "requireApproval": "Require Approval",
+    "leaveBlank": "Leave blank to keep unchanged",
+    "promptPlaceholder": "Describe the task you want to complete...",
+    "cancel": "Cancel"
+  },
+  "message": {
+    "loading": "Loading data",
+    "loadFailed": "Failed to load data",
+    "saveSuccess": "Saved successfully",
+    "saveFailed": "Failed to save",
+    "deleteSuccess": "Deleted successfully",
+    "deleteFailed": "Failed to delete",
+    "dispatchSuccess": "Task dispatched",
+    "dispatchFailed": "Failed to dispatch",
+    "cancelSuccess": "Task cancelled",
+    "cancelFailed": "Failed to cancel",
+    "unknownError": "Unknown error",
+    "deleted": "Deleted",
+    "healthCheckSuccess": "Health check passed",
+    "healthCheckFailed": "Health check failed",
+    "healthCheckNoResponse": "No response",
+    "healthCheckUnknownError": "Unknown error",
+    "dispatchedTo": "Dispatched to",
+    "dispatchDetail": "{{workerName}}, Task ID: {{taskId}}"
+  },
+  "health": {
+    "title": "Health Check",
+    "success": "Health check passed",
+    "failed": "Health check failed",
+    "noResponse": "No response",
+    "unknownError": "Unknown error"
+  },
+  "stats": {
+    "total": "Total",
+    "healthy": "Healthy",
+    "running": "Running",
+    "failed": "Failed",
+    "degraded": "Degraded",
+    "offline": "Offline",
+    "totalWorkers": "Total Workers"
+  },
+  "task": {
+    "title": "Task",
+    "dispatchForm": "Task Dispatch Form",
+    "dispatched": "Task dispatched",
+    "dispatchTo": "Dispatch to",
+    "history": "Task History",
+    "dispatchNew": "Dispatch New Task",
+    "cancel": "Cancel"
+  },
+  "table": {
+    "edit": "Open Edit",
+    "renderStatusBadge": "Render Status Badge",
+    "renderTaskStatus": "Render Task Status",
+    "name": "Name",
+    "url": "URL",
+    "status": "Status",
+    "capability": "Capabilities",
+    "lastCheck": "Last Check",
+    "actions": "Actions",
+    "id": "ID",
+    "type": "Type",
+    "description": "Description",
+    "worker": "Worker",
+    "time": "Time",
+    "emptyWorkers": "No workers yet, click the button above to add one",
+    "emptyTasks": "No tasks",
+    "disabled": "Disabled"
+  },
+  "modal": {
+    "title": "Modal"
+  },
+  "worker": {
+    "management": "Management",
+    "list": "Worker List",
+    "add": "Add Worker",
+    "edit": "Edit Worker"
+  },
+  "option": {
+    "code": "Code Development",
+    "analysis": "Data Analysis",
+    "general": "General Task"
+  },
+  "dialog": {
+    "deleteTitle": "Confirm Delete Worker",
+    "deleteDescription": "Are you sure you want to delete this Worker? This action cannot be undone.",
+    "deleteConfirm": "Confirm Delete",
+    "cancelTitle": "Confirm Cancel Task",
+    "cancelDescription": "Are you sure you want to cancel this task?",
+    "cancelConfirm": "Confirm Cancel"
+  },
+  "typeDefinition": "Type Definition",
+  "retry": "Retry"
+}

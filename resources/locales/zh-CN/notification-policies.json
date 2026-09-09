@@ -1,0 +1,75 @@
+{
+  "title": "通知策略",
+  "description": "管理事件驱动的通知规则，支持过滤、去重、静默时段",
+  "descriptionShort": "管理事件驱动的通知规则",
+  "loading": "加载通知策略中...",
+  "listTitle": "策略列表",
+  "empty": "暂无策略，点击\"新建策略\"创建第一个通知策略",
+  "actions": {
+    "createPolicy": "新建策略",
+    "test": "测试",
+    "disable": "禁用",
+    "enable": "启用",
+    "edit": "编辑"
+  },
+  "form": {
+    "titleCreate": "新建策略",
+    "titleEdit": "编辑策略",
+    "name": "策略名称",
+    "description": "描述",
+    "enabled": "启用策略",
+    "eventFilters": "事件过滤器 (JSON)",
+    "eventFiltersHint": "例: {{example}}",
+    "targetFilters": "目标过滤器 (JSON)",
+    "targetFiltersHint": "例: {{example}}",
+    "deliveryTargets": "投递目标 (JSON)",
+    "deliveryTargetsHint": "例: {{example}}",
+    "quietHours": "静默时段 (JSON, 可选)",
+    "quietHoursHint": "例: {{example}}",
+    "cooldownSeconds": "冷却时间 (秒)",
+    "dedupeWindowSeconds": "去重窗口 (秒)",
+    "messageTemplate": "消息模板",
+    "messageTemplateHint": "支持变量: {{variables}}",
+    "save": "保存",
+    "create": "创建",
+    "cancel": "取消"
+  },
+  "fieldLabels": {
+    "eventFilters": "事件过滤器",
+    "targetFilters": "目标过滤器",
+    "deliveryTargets": "投递目标",
+    "quietHours": "静默时段"
+  },
+  "errors": {
+    "invalidJson": "{{label}} 不是合法的 JSON",
+    "formatError": "{{label}} 格式错误",
+    "unknown": "未知错误",
+    "fixJsonFirst": "请先修正 JSON 字段格式错误后再提交",
+    "saveFailed": "保存失败：{{error}}",
+    "submitFailed": "提交失败：{{error}}",
+    "toggleFailed": "切换策略状态失败：{{error}}"
+  },
+  "status": {
+    "enabled": "已启用",
+    "disabled": "已禁用"
+  },
+  "card": {
+    "metaLine": "冷却: {{cooldown}}s | 去重窗口: {{dedupe}}s",
+    "createdAt": "创建于: {{time}}",
+    "viewDetails": "查看配置详情"
+  },
+  "details": {
+    "eventFilters": "事件过滤器:",
+    "targetFilters": "目标过滤器:",
+    "deliveryTargets": "投递目标:",
+    "quietHours": "静默时段:",
+    "messageTemplate": "消息模板:"
+  },
+  "test": {
+    "sampleTitle": "测试事件：部署失败",
+    "sampleSummary": "这是一个测试事件，用于验证通知策略",
+    "failed": "测试失败: {{error}}",
+    "matched": "✅ 策略匹配成功！\n\n渲染消息:\n{{message}}",
+    "notMatched": "❌ 策略不匹配\n\n原因: {{reason}}"
+  }
+}

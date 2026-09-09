@@ -1,0 +1,79 @@
+{
+  "page": {
+    "title": "快速配置向导",
+    "description": "按步骤完成 OpenClaw 连接配置",
+    "configureLater": "稍后配置"
+  },
+  "steps": {
+    "connection": "连接配置",
+    "credentials": "凭证配置",
+    "testBind": "测试与绑定"
+  },
+  "step1": {
+    "title": "连接配置",
+    "description": "配置 OpenClaw 连接信息",
+    "useLocalTemplate": "使用本地模板",
+    "nameLabel": "连接名称",
+    "namePlaceholder": "例如：Local OpenClaw",
+    "baseUrlLabel": "OpenClaw 地址",
+    "wsUrlLabel": "WebSocket 地址",
+    "authModeLabel": "认证模式"
+  },
+  "step2": {
+    "title": "凭证配置",
+    "description": "配置认证凭证",
+    "tokenPlaceholder": "输入 Token",
+    "generateToken": "生成 Token",
+    "passwordPlaceholder": "输入 Password",
+    "edgeTokenLabel": "X-Edge-Token（可选）",
+    "edgeTokenPlaceholder": "留空表示不设置"
+  },
+  "step3": {
+    "title": "测试与绑定",
+    "description": "自动测试连接并绑定到当前 Workspace",
+    "testing": "正在测试连接...",
+    "testSuccess": "✓ 连接测试成功",
+    "testFailed": "✗ 连接测试失败",
+    "possibleCauses": "可能原因：",
+    "causeServiceDown": "OpenClaw 服务未启动（检查 {{baseUrl}}）",
+    "causeCredentialError": "凭证错误（检查 token/password）",
+    "causeNetworkError": "网络不可达（检查防火墙/代理）",
+    "backToConfig": "返回修改连接配置",
+    "backToCredentials": "返回修改凭证",
+    "bindSuccess": "✓ Workspace 绑定成功",
+    "completeTitle": "✓ 配置完成！",
+    "completeName": "连接名称：",
+    "completeBaseUrl": "连接地址：",
+    "completeAuthMode": "认证模式：",
+    "statusLabel": "连接状态：",
+    "healthy": "健康",
+    "goDashboard": "进入工单看板",
+    "goConfigCenter": "进入配置中心"
+  },
+  "nav": {
+    "back": "上一步",
+    "next": "下一步",
+    "processing": "处理中..."
+  },
+  "logs": {
+    "healthCheckStart": "[SetupWizard] 开始健康检查",
+    "healthCheckAttempt": "[SetupWizard] 健康检查尝试 {{attempt}}/3",
+    "healthCheckResponse": "[SetupWizard] 健康检查响应:",
+    "healthCheckSuccess": "[SetupWizard] 健康检查成功",
+    "healthCheckFailed": "[SetupWizard] 健康检查失败 (尝试 {{attempt}}/3):",
+    "pingStart": "[SetupWizard] 开始 Claude Code ping 测试",
+    "pingResult": "[SetupWizard] Ping 结果:",
+    "error": "[SetupWizard] 错误:"
+  },
+  "errors": {
+    "nameRequired": "连接名称不能为空",
+    "baseUrlRequired": "Claude Code 地址不能为空",
+    "wsUrlRequired": "WebSocket 地址不能为空",
+    "tokenRequired": "Token 不能为空",
+    "passwordRequired": "Password 不能为空",
+    "missingProfileId": "缺少必要参数：profileId={{profileId}}",
+    "localApiUnresponsive": "本地 API 服务器未响应。最后错误: {{error}}",
+    "pingFailed": "连接测试失败：{{error}}",
+    "unknown": "未知错误"
+  }
+}

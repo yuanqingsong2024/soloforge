@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { PageHeader } from '../components/ui/PageHeader'
 import { SectionCard } from '../components/ui/SectionCard'
 import { apiFetch } from '../lib/api'
@@ -63,65 +64,31 @@ interface BootstrapResponse {
   profileId?: string
 }
 
-interface WizardStepItem {
-  key: StepKey
-  title: string
-  description: string
-}
-
 const DEFAULT_WORKSPACE_ID = '00000000-0000-0000-0000-000000000001'
 const DEFAULT_IMAGE_NAME = 'openclaw/gateway:latest'
 
-const WIZARD_STEPS: WizardStepItem[] = [
-  {
-    key: 'detect',
-    title: '检测本地 OpenClaw',
-    description: '检查 18789 端口与本地运行状态'
-  },
-  {
-    key: 'check_image',
-    title: '检查 Docker 镜像',
-    description: '确认本地存在可用于启动的 Gateway 镜像'
-  },
-  {
-    key: 'deploy',
-    title: '自动部署 Gateway',
-    description: '在本机拉起 openclaw-gateway 服务'
-  },
-  {
-    key: 'health_check',
-    title: '执行健康检查',
-    description: '等待服务就绪并确认 health 可访问'
-  },
-  {
-    key: 'create_profile',
-    title: '创建连接配置',
-    description: '生成 Local OpenClaw 连接档案'
-  },
-  {
-    key: 'bind_workspace',
-    title: '绑定当前 Workspace',
-    description: '将连接配置关联到当前工作区'
-  },
-  {
-    key: 'test_connection',
-    title: '测试最终连接',
-    description: '验证连接可用并完成自动引导'
-  }
+const WIZARD_STEPS: StepKey[] = [
+  'detect',
+  'check_image',
+  'deploy',
+  'health_check',
+  'create_profile',
+  'bind_workspace',
+  'test_connection'
 ]
 
-function getStatusText(status: StepStatus) {
+function getStatusText(status: StepStatus, t: (key: string) => string) {
   switch (status) {
     case 'running':
-      return '进行中'
+      return t('auto-setup:status.running')
     case 'completed':
-      return '已完成'
+      return t('auto-setup:status.completed')
     case 'failed':
-      return '失败'
+      return t('auto-setup:status.failed')
     case 'skipped':
-      return '已跳过'
+      return t('auto-setup:status.skipped')
     default:
-      return '等待中'
+      return t('auto-setup:status.pending')
   }
 }
 
@@ -228,6 +195,7 @@ function PlayIcon() {
 
 export function AutoSetupWizard() {
   const navigate = useNavigate()
+  const { t } = useTranslation(['auto-setup'])
   const [phase, setPhase] = useState<WizardPhase>('detect')
   const [workspaceId, setWorkspaceId] = useState(DEFAULT_WORKSPACE_ID)
   const [imageName, setImageName] = useState(DEFAULT_IMAGE_NAME)
@@ -251,12 +219,12 @@ export function AutoSetupWizard() {
   }, [])
 
   const activeStepCount = useMemo(() => {
-    return WIZARD_STEPS.filter((item) => stepStatuses[item.key] !== 'skipped').length
+    return WIZARD_STEPS.filter((item) => stepStatuses[item] !== 'skipped').length
   }, [stepStatuses])
 
   const completedStepCount = useMemo(() => {
     return WIZARD_STEPS.filter((item) => {
-      const status = stepStatuses[item.key]
+      const status = stepStatuses[item]
       return status === 'completed' || status === 'skipped'
     }).length
   }, [stepStatuses])
@@ -299,7 +267,7 @@ export function AutoSetupWizard() {
       })
 
       if (!data.success) {
-        throw new Error('自动检测失败，请检查本地服务状态')
+        throw new Error(t('auto-setup:errors.detectFailed'))
       }
 
       setDetection(data.detection)
@@ -311,7 +279,7 @@ export function AutoSetupWizard() {
         detect: 'completed'
       }))
     } catch (requestError) {
-      const message = requestError instanceof Error ? requestError.message : '自动检测失败'
+      const message = requestError instanceof Error ? requestError.message : t('auto-setup:errors.detectFailedShort')
       setError(message)
       setStepStatuses((previous) => ({
         ...previous,
@@ -358,12 +326,12 @@ export function AutoSetupWizard() {
       setBootstrapResult(data)
 
       if (!data.success) {
-        throw new Error(data.message || '自动引导失败，请根据步骤信息排查')
+        throw new Error(data.message || t('auto-setup:errors.bootstrapFailed'))
       }
 
       setPhase('complete')
     } catch (requestError) {
-      const message = requestError instanceof Error ? requestError.message : '自动引导失败'
+      const message = requestError instanceof Error ? requestError.message : t('auto-setup:errors.bootstrapFailedShort')
       setError(message)
     } finally {
       setIsBootstrapping(false)
@@ -372,7 +340,7 @@ export function AutoSetupWizard() {
 
   const handleStartOpenClaw = async (mode: 'docker' | 'native') => {
     if (!detectionId) {
-      setError('缺少检测记录，无法启动 Claude Code')
+      setError(t('auto-setup:errors.missingDetection'))
       return
     }
 
@@ -392,15 +360,15 @@ export function AutoSetupWizard() {
       })
 
       if (!data.success) {
-        throw new Error(data.message || '启动 Claude Code 失败')
+        throw new Error(data.message || t('auto-setup:errors.startFailed'))
       }
 
-      setStartMessage('启动命令已提交，正在重新检测状态...')
+      setStartMessage(t('auto-setup:errors.startSubmitted'))
       await handleDetect()
-      setStartMessage('Claude Code 已启动，状态已刷新。')
+      setStartMessage(t('auto-setup:errors.startSuccess'))
       setShowRunningHint(true)
     } catch (requestError) {
-      const message = requestError instanceof Error ? requestError.message : '启动 OpenClaw 失败'
+      const message = requestError instanceof Error ? requestError.message : t('auto-setup:errors.startOpenClawFailed')
       setError(message)
     } finally {
       setIsStarting(false)
@@ -424,33 +392,33 @@ export function AutoSetupWizard() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Auto Setup Wizard"
-        description="7 步引导式 OpenClaw 自动配置向导，适合快速完成本地接入。"
+        title={t('auto-setup:page.title')}
+        description={t('auto-setup:page.description')}
         actions={
           <div className="flex gap-3">
             <button
               onClick={() => navigate('/setup/wizard')}
               className="rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--muted)_/_0.62)] px-4 py-2.5 text-sm font-medium text-[hsl(var(--foreground))] transition-colors hover:bg-[hsl(var(--accent))]"
             >
-              手动配置
+              {t('auto-setup:page.manualConfig')}
             </button>
             <button
               onClick={() => navigate('/')}
               className="rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--muted)_/_0.62)] px-4 py-2.5 text-sm font-medium text-[hsl(var(--foreground))] transition-colors hover:bg-[hsl(var(--accent))]"
             >
-              返回首页
+              {t('auto-setup:page.backHome')}
             </button>
           </div>
         }
       />
 
-      <SectionCard title="向导进度" description="按检测、决策、执行、完成四个阶段推进。">
+      <SectionCard title={t('auto-setup:progress.title')} description={t('auto-setup:progress.description')}>
         <div className="grid gap-3 md:grid-cols-4">
           {[
-            { key: 'detect', label: '1. 自动检测', active: phase === 'detect' },
-            { key: 'mode', label: '2. 选择模式', active: phase === 'mode' },
-            { key: 'bootstrap', label: '3. 执行引导', active: phase === 'bootstrap' },
-            { key: 'complete', label: '4. 完成接入', active: phase === 'complete' }
+            { key: 'detect', label: t('auto-setup:progress.step1'), active: phase === 'detect' },
+            { key: 'mode', label: t('auto-setup:progress.step2'), active: phase === 'mode' },
+            { key: 'bootstrap', label: t('auto-setup:progress.step3'), active: phase === 'bootstrap' },
+            { key: 'complete', label: t('auto-setup:progress.step4'), active: phase === 'complete' }
           ].map((item) => (
             <div
               key={item.key}
@@ -472,22 +440,22 @@ export function AutoSetupWizard() {
         </div>
       )}
 
-      <SectionCard title="7 步执行轨迹" description="前端会实时显示当前阶段，执行完成后同步后端返回的每一步状态。">
+      <SectionCard title={t('auto-setup:trail.title')} description={t('auto-setup:trail.description')}>
         <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-[hsl(var(--muted-foreground))]">
-          <span>已完成 {completedStepCount} / {activeStepCount} 步</span>
-          {detectionId && <span>检测记录：{detectionId}</span>}
-          {bootstrapResult?.profileId && <span>连接档案：{bootstrapResult.profileId}</span>}
+          <span>{t('auto-setup:trail.completed', { count: completedStepCount, total: activeStepCount })}</span>
+          {detectionId && <span>{t('auto-setup:trail.detectionId', { id: detectionId })}</span>}
+          {bootstrapResult?.profileId && <span>{t('auto-setup:trail.profileId', { id: bootstrapResult.profileId })}</span>}
         </div>
 
         <div className="space-y-3">
           {WIZARD_STEPS.map((item, index) => {
-            const status = stepStatuses[item.key]
-            const backendStep = bootstrapResult?.steps.find((step) => step.step === item.key)
+            const status = stepStatuses[item]
+            const backendStep = bootstrapResult?.steps.find((step) => step.step === item)
             const detailText = backendStep?.error || backendStep?.message
 
             return (
               <div
-                key={item.key}
+                key={item}
                 className="rounded-lg border border-[hsl(var(--border)_/_0.82)] bg-[hsl(var(--card))] p-4 shadow-sm"
               >
                 <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
@@ -497,8 +465,8 @@ export function AutoSetupWizard() {
                         {index + 1}
                       </span>
                       <div>
-                        <h3 className="text-sm font-semibold text-[hsl(var(--foreground))]">{item.title}</h3>
-                        <p className="text-sm text-[hsl(var(--muted-foreground))]">{item.description}</p>
+                        <h3 className="text-sm font-semibold text-[hsl(var(--foreground))]">{t(`auto-setup:stepItems.${item}.title`)}</h3>
+                        <p className="text-sm text-[hsl(var(--muted-foreground))]">{t(`auto-setup:stepItems.${item}.description`)}</p>
                       </div>
                     </div>
                     {detailText && (
@@ -506,7 +474,7 @@ export function AutoSetupWizard() {
                     )}
                   </div>
                   <span className={`inline-flex rounded-full border px-3 py-1 text-xs font-medium ${getStatusClassName(status)}`}>
-                    {getStatusText(status)}
+                    {getStatusText(status, t)}
                   </span>
                 </div>
               </div>
@@ -515,7 +483,7 @@ export function AutoSetupWizard() {
         </div>
       </SectionCard>
 
-      <SectionCard title="检测与模式选择" description="先检测本地环境，再决定是自动部署、手动配置，还是跳过部署直接绑定现有实例。">
+      <SectionCard title={t('auto-setup:detectSection.title')} description={t('auto-setup:detectSection.description')}>
         <div className="space-y-6">
           <div className="flex flex-wrap gap-3">
             <button
@@ -523,20 +491,20 @@ export function AutoSetupWizard() {
               disabled={isDetecting || isBootstrapping}
               className="rounded-full bg-[hsl(var(--primary))] px-6 py-2.5 text-sm font-medium text-[hsl(var(--primary-foreground))] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {isDetecting ? '检测中...' : '开始自动检测'}
+              {isDetecting ? t('auto-setup:detectSection.detecting') : t('auto-setup:detectSection.startDetect')}
             </button>
             <button
               onClick={handleRestart}
               disabled={isDetecting || isBootstrapping}
               className="rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--muted)_/_0.62)] px-4 py-2.5 text-sm font-medium text-[hsl(var(--foreground))] transition-colors hover:bg-[hsl(var(--accent))] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              重置向导
+              {t('auto-setup:detectSection.reset')}
             </button>
           </div>
 
           <div className="grid gap-4 lg:grid-cols-2">
             <div className="rounded-lg border border-[hsl(var(--border)_/_0.82)] bg-[hsl(var(--background))] p-4">
-              <p className="mb-3 text-sm font-medium text-[hsl(var(--foreground))]">运行参数</p>
+              <p className="mb-3 text-sm font-medium text-[hsl(var(--foreground))]">{t('auto-setup:detectSection.runParams')}</p>
               <div className="space-y-4">
                 <div>
                   <label className="mb-1 block text-sm font-medium text-[hsl(var(--foreground))]">
@@ -547,12 +515,12 @@ export function AutoSetupWizard() {
                     value={workspaceId}
                     onChange={(event) => setWorkspaceId(event.target.value)}
                     className="w-full rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--card))] px-4 py-2.5 text-sm text-[hsl(var(--foreground))] focus:border-[hsl(var(--google-blue)_/_0.35)] focus:outline-none focus:ring-4 focus:ring-[hsl(var(--google-blue)_/_0.14)]"
-                    placeholder="输入当前工作区 ID"
+                    placeholder={t('auto-setup:detectSection.workspaceIdPlaceholder')}
                   />
                 </div>
                 <div>
                   <label className="mb-1 block text-sm font-medium text-[hsl(var(--foreground))]">
-                    Docker 镜像
+                    {t('auto-setup:detectSection.dockerImageLabel')}
                   </label>
                   <input
                     type="text"
@@ -566,56 +534,56 @@ export function AutoSetupWizard() {
             </div>
 
             <div className="rounded-lg border border-[hsl(var(--border)_/_0.82)] bg-[hsl(var(--background))] p-4">
-              <p className="mb-3 text-sm font-medium text-[hsl(var(--foreground))]">检测结果</p>
+              <p className="mb-3 text-sm font-medium text-[hsl(var(--foreground))]">{t('auto-setup:detectSection.detectResult')}</p>
               {!detection ? (
-                <p className="text-sm text-[hsl(var(--muted-foreground))]">尚未执行检测。点击“开始自动检测”后，这里会显示端口与 Docker 环境情况。</p>
+                <p className="text-sm text-[hsl(var(--muted-foreground))]">{t('auto-setup:detectSection.noDetection')}</p>
               ) : (
                 <div className="grid gap-4 lg:grid-cols-2">
                   <div className="rounded-md border border-[hsl(var(--border)_/_0.82)] bg-[hsl(var(--background))] p-3 text-sm text-[hsl(var(--muted-foreground))]">
                     <div className="mb-3 flex items-center justify-between gap-3 border-b border-[hsl(var(--border)_/_0.6)] pb-2">
-                      <p className="text-sm font-semibold text-[hsl(var(--foreground))]">状态</p>
-                      <span className="rounded-full bg-[hsl(var(--muted))] px-2 py-0.5 text-xs text-[hsl(var(--muted-foreground))]">检测信息</span>
+                      <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{t('auto-setup:detectSection.status')}</p>
+                      <span className="rounded-full bg-[hsl(var(--muted))] px-2 py-0.5 text-xs text-[hsl(var(--muted-foreground))]">{t('auto-setup:detectSection.detectInfo')}</span>
                     </div>
                     <div className="grid gap-3 sm:grid-cols-2">
                       <p>
-                        <span className="font-medium text-[hsl(var(--foreground))]">发现状态：</span>
+                        <span className="font-medium text-[hsl(var(--foreground))]">{t('auto-setup:detectSection.foundStatus')}</span>
                         {detection.detected
-                          ? '已检测到可用 OpenClaw'
+                          ? t('auto-setup:detectSection.detected')
                           : detection.details.installation?.available
-                            ? '已发现 OpenClaw 安装痕迹，但服务未启动'
-                            : '未发现 OpenClaw 安装痕迹'}
+                            ? t('auto-setup:detectSection.installTraceNoService')
+                            : t('auto-setup:detectSection.notFound')}
                       </p>
                       <p>
-                        <span className="font-medium text-[hsl(var(--foreground))]">检测方式：</span>
+                        <span className="font-medium text-[hsl(var(--foreground))]">{t('auto-setup:detectSection.method')}</span>
                         {detection.method}
                       </p>
                       <p>
-                        <span className="font-medium text-[hsl(var(--foreground))]">端口检测：</span>
-                        {detection.details.port?.available ? '18789 可访问' : detection.details.port?.error || '不可访问'}
+                        <span className="font-medium text-[hsl(var(--foreground))]">{t('auto-setup:detectSection.portStatus')}</span>
+                        {detection.details.port?.available ? t('auto-setup:detectSection.portAvailable') : detection.details.port?.error || t('auto-setup:detectSection.portUnavailable')}
                       </p>
                       <p>
-                        <span className="font-medium text-[hsl(var(--foreground))]">Docker 检测：</span>
+                        <span className="font-medium text-[hsl(var(--foreground))]">{t('auto-setup:detectSection.dockerStatus')}</span>
                         {detection.details.docker?.available
                           ? detection.details.docker.running
-                            ? `${detection.details.docker.containerName || '容器已运行'} · ${detection.details.docker.image || '镜像未知'}`
-                            : `${detection.details.docker.containerName || '容器已停止'} · ${detection.details.docker.status || '已停止'}`
-                          : detection.details.docker?.error || '未发现 openclaw-gateway 容器'}
+                            ? `${detection.details.docker.containerName || t('auto-setup:detectSection.containerRunning')} · ${detection.details.docker.image || t('auto-setup:detectSection.imageUnknown')}`
+                            : `${detection.details.docker.containerName || t('auto-setup:detectSection.containerStopped')} · ${detection.details.docker.status || t('auto-setup:detectSection.stopped')}`
+                          : detection.details.docker?.error || t('auto-setup:detectSection.noContainer')}
                       </p>
                     </div>
                     <p className="mt-3">
-                      <span className="font-medium text-[hsl(var(--foreground))]">安装痕迹：</span>
+                      <span className="font-medium text-[hsl(var(--foreground))]">{t('auto-setup:detectSection.installTrace')}</span>
                       {detection.details.installation?.available
                         ? detection.details.installation.executablePath
-                          ? `已找到 ${detection.details.installation.executablePath}`
-                          : '已找到安装痕迹'
-                        : detection.details.installation?.error || '未找到安装痕迹'}
+                          ? t('auto-setup:detectSection.foundPath', { path: detection.details.installation.executablePath })
+                          : t('auto-setup:detectSection.foundTrace')
+                        : detection.details.installation?.error || t('auto-setup:detectSection.noTrace')}
                     </p>
                   </div>
 
                   <div className="rounded-md border border-[hsl(var(--border)_/_0.82)] bg-[hsl(var(--background))] p-3 space-y-2 lg:min-w-0 lg:justify-self-end">
                     <div className="flex items-center justify-between gap-3 border-b border-[hsl(var(--border)_/_0.6)] pb-2">
-                      <p className="text-sm font-semibold text-[hsl(var(--foreground))]">操作</p>
-                      <span className="rounded-full bg-[hsl(var(--muted))] px-2 py-0.5 text-xs text-[hsl(var(--muted-foreground))]">启动控制</span>
+                      <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{t('auto-setup:detectSection.actions')}</p>
+                      <span className="rounded-full bg-[hsl(var(--muted))] px-2 py-0.5 text-xs text-[hsl(var(--muted-foreground))]">{t('auto-setup:detectSection.startControl')}</span>
                     </div>
                     {(canStartDocker || canStartNative) && (
                       <div className="flex flex-wrap gap-2">
@@ -623,8 +591,8 @@ export function AutoSetupWizard() {
                           <button
                             onClick={() => handleStartOpenClaw('docker')}
                             disabled={isStarting || isDetecting || isBootstrapping}
-                            aria-label="启动 Docker 容器"
-                            title="启动 Docker 容器"
+                            aria-label={t('auto-setup:detectSection.startDocker')}
+                            title={t('auto-setup:detectSection.startDocker')}
                             className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--muted)_/_0.62)] text-[hsl(var(--foreground))] transition-colors hover:bg-[hsl(var(--accent))] disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             {isStarting ? <span className="text-xs">…</span> : <DockerIcon />}
@@ -634,8 +602,8 @@ export function AutoSetupWizard() {
                           <button
                             onClick={() => handleStartOpenClaw('native')}
                             disabled={isStarting || isDetecting || isBootstrapping}
-                            aria-label="启动本机进程"
-                            title="启动本机进程"
+                            aria-label={t('auto-setup:detectSection.startNative')}
+                            title={t('auto-setup:detectSection.startNative')}
                             className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--muted)_/_0.62)] text-[hsl(var(--foreground))] transition-colors hover:bg-[hsl(var(--accent))] disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             {isStarting ? <span className="text-xs">…</span> : <PlayIcon />}
@@ -658,18 +626,18 @@ export function AutoSetupWizard() {
             {[
               {
                 mode: 'auto' as SetupMode,
-                title: '自动部署并绑定',
-                description: '适用于本机尚未运行 OpenClaw，需要完整执行 7 步引导。'
+                title: t('auto-setup:modes.auto.title'),
+                description: t('auto-setup:modes.auto.description')
               },
               {
                 mode: 'manual' as SetupMode,
-                title: '切换到手动配置',
-                description: '适用于需要自定义地址、认证方式或远程连接参数。'
+                title: t('auto-setup:modes.manual.title'),
+                description: t('auto-setup:modes.manual.description')
               },
               {
                 mode: 'skip' as SetupMode,
-                title: '跳过部署直接绑定',
-                description: '适用于本机已经有可用实例，只需创建连接并绑定工作区。'
+                title: t('auto-setup:modes.skip.title'),
+                description: t('auto-setup:modes.skip.description')
               }
             ].map((option) => {
               const selected = selectedMode === option.mode
@@ -689,7 +657,7 @@ export function AutoSetupWizard() {
                     <h3 className="text-sm font-semibold text-[hsl(var(--foreground))]">{option.title}</h3>
                     {selected && (
                       <span className="rounded-full bg-[hsl(var(--primary))] px-2 py-1 text-xs font-medium text-[hsl(var(--primary-foreground))]">
-                        当前模式
+                        {t('auto-setup:currentMode')}
                       </span>
                     )}
                   </div>
@@ -706,12 +674,12 @@ export function AutoSetupWizard() {
               className="rounded-full bg-[hsl(var(--primary))] px-6 py-2.5 text-sm font-medium text-[hsl(var(--primary-foreground))] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isBootstrapping
-                ? '执行中...'
+                ? t('auto-setup:bootstrap.running')
                 : selectedMode === 'manual'
-                  ? '前往手动向导'
+                  ? t('auto-setup:bootstrap.goManual')
                   : selectedMode === 'skip'
-                    ? '跳过部署并完成绑定'
-                    : '开始自动引导'}
+                    ? t('auto-setup:bootstrap.skipAndBind')
+                    : t('auto-setup:bootstrap.startAuto')}
             </button>
             {failedStep && (
               <button
@@ -719,7 +687,7 @@ export function AutoSetupWizard() {
                 disabled={isBootstrapping}
                 className="rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--muted)_/_0.62)] px-4 py-2.5 text-sm font-medium text-[hsl(var(--foreground))] transition-colors hover:bg-[hsl(var(--accent))] disabled:cursor-not-allowed disabled:opacity-50"
               >
-                重试自动引导
+                {t('auto-setup:bootstrap.retry')}
               </button>
             )}
           </div>
@@ -730,13 +698,13 @@ export function AutoSetupWizard() {
               className="flex w-full items-start justify-between gap-3 rounded-full border border-[hsl(var(--google-green)_/_0.18)] bg-[hsl(var(--google-green)_/_0.08)] px-4 py-2 text-left text-sm text-[hsl(var(--success))] transition-colors hover:bg-[hsl(var(--google-green)_/_0.12)]"
             >
               <span className="min-w-0">
-                <span className="font-medium">当前 OpenClaw 已运行</span>
+                <span className="font-medium">{t('auto-setup:runningHint.title')}</span>
                 <span className="ml-2 text-[hsl(var(--muted-foreground))]">
-                  {showRunningHint ? '点击收起提示' : '点击查看说明'}
+                  {showRunningHint ? t('auto-setup:runningHint.collapse') : t('auto-setup:runningHint.expand')}
                 </span>
                 {showRunningHint && (
                   <span className="block pt-1 text-[hsl(var(--success))]">
-                    若需要重新启动，请先点击“重置向导”并重新检测。
+                    {t('auto-setup:runningHint.detail')}
                   </span>
                 )}
               </span>
@@ -748,15 +716,15 @@ export function AutoSetupWizard() {
         </div>
       </SectionCard>
 
-      <SectionCard title="完成状态" description="成功后可直接进入首页或配置中心继续操作。">
+      <SectionCard title={t('auto-setup:complete.title')} description={t('auto-setup:complete.description')}>
         {isComplete ? (
           <div className="space-y-4">
             <div className="rounded-lg border border-[hsl(var(--google-green)_/_0.18)] bg-[hsl(var(--google-green)_/_0.12)] p-6 shadow-sm">
-              <h3 className="mb-3 text-lg font-semibold text-[hsl(var(--success))]">✓ 自动配置完成</h3>
+              <h3 className="mb-3 text-lg font-semibold text-[hsl(var(--success))]">{t('auto-setup:complete.done')}</h3>
               <div className="space-y-2 text-sm text-[hsl(var(--success))]">
-                <p>连接档案已创建并绑定到当前 Workspace。</p>
-                <p>默认地址：http://127.0.0.1:18789 / ws://127.0.0.1:18789</p>
-                <p>执行模式：{selectedMode === 'skip' ? '跳过部署，直接绑定现有实例' : '自动部署并完成绑定'}</p>
+                <p>{t('auto-setup:complete.bound')}</p>
+                <p>{t('auto-setup:complete.defaultAddress')}</p>
+                <p>{t('auto-setup:complete.execMode', { mode: selectedMode === 'skip' ? t('auto-setup:complete.skipMode') : t('auto-setup:complete.autoMode') })}</p>
               </div>
             </div>
             <div className="flex gap-3">
@@ -764,13 +732,13 @@ export function AutoSetupWizard() {
                 onClick={() => navigate('/')}
                 className="rounded-full bg-[hsl(var(--primary))] px-6 py-2.5 text-sm font-medium text-[hsl(var(--primary-foreground))] transition-opacity hover:opacity-90"
               >
-                进入首页
+                {t('auto-setup:complete.goHome')}
               </button>
               <button
                 onClick={() => navigate('/openclaw-config')}
                 className="rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--muted)_/_0.62)] px-4 py-2.5 text-sm font-medium text-[hsl(var(--foreground))] transition-colors hover:bg-[hsl(var(--accent))]"
               >
-                打开配置中心
+                {t('auto-setup:complete.openConfig')}
               </button>
             </div>
           </div>
@@ -778,8 +746,8 @@ export function AutoSetupWizard() {
           <div className="rounded-lg border border-[hsl(var(--border)_/_0.82)] bg-[hsl(var(--card))] p-4 shadow-sm">
             <p className="text-sm text-[hsl(var(--muted-foreground))]">
               {phase === 'complete' && !bootstrapResult?.success
-                ? '自动引导未完成，请查看上方失败步骤并重试。'
-                : '完成结果会在这里展示。当前你可以先执行自动检测，再选择合适的引导模式。'}
+                ? t('auto-setup:complete.incomplete')
+                : t('auto-setup:complete.pending')}
             </p>
           </div>
         )}

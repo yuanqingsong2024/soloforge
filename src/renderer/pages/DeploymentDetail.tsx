@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { formatDateTime } from '../lib/i18n-formatters'
 import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import { Link, useParams, useNavigate } from 'react-router-dom'
 import { apiFetch, ApiResponse } from '../lib/api'
 import { PageHeader } from '../components/ui/PageHeader'
@@ -89,12 +90,12 @@ interface PendingApprovalNotice {
   approvalId: string
 }
 
-function parseJobResult(raw?: string | null): string {
+function parseJobResult(raw: string | null | undefined, t: TFunction): string {
   if (!raw) return '-'
   try {
     const parsed = JSON.parse(raw) as Record<string, unknown>
     if (typeof parsed.errorSummary === 'string' && parsed.errorSummary) return parsed.errorSummary
-    if (typeof parsed.status === 'string') return `状态：${parsed.status}`
+    if (typeof parsed.status === 'string') return t('deployment-detail:statusPrefix', { status: parsed.status })
     return JSON.stringify(parsed)
   } catch {
     return raw
@@ -111,7 +112,7 @@ function parseDeploymentJobResult(raw?: string | null): ParsedDeploymentJobResul
 }
 
 export function DeploymentDetail() {
-  const { t } = useTranslation(['common', 'deployment'])
+  const { t } = useTranslation(['common', 'deployment', 'deployment-detail'])
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const [target, setTarget] = useState<DeploymentTarget | null>(null)
@@ -163,7 +164,7 @@ export function DeploymentDetail() {
       await Promise.all([fetchHostAgents(targetId), fetchUpgradePlans(data.workspaceId, targetId)])
     } catch (err) {
       console.error('Failed to fetch target:', err)
-      setError(err instanceof Error ? err.message : '获取部署目标失败')
+      setError(err instanceof Error ? err.message : t('deployment-detail:fetchTargetFailed'))
     } finally {
       setLoading(false)
     }
@@ -205,10 +206,10 @@ export function DeploymentDetail() {
   const fetchLogs = async (targetId: string) => {
     try {
       const data = await apiFetch<{ logs?: string }>(`/api/deployment-targets/${targetId}/logs?lines=100`)
-      setLogs(data?.logs || '暂无日志')
+      setLogs(data?.logs || t('deployment-detail:noLogs'))
     } catch (err) {
       console.error('Failed to fetch logs:', err)
-      setLogs('获取日志失败')
+      setLogs(t('deployment-detail:fetchLogsFailed'))
     }
   }
 
@@ -228,13 +229,13 @@ export function DeploymentDetail() {
         return
       }
 
-      success(`${action} 操作成功`)
+      success(t('deployment-detail:actionSuccess', { action }))
       if (id) {
         await Promise.all([fetchTarget(id), fetchJobs(id)])
       }
     } catch (err) {
       console.error(`Failed to ${action}:`, err)
-      showError(`${action} 操作失败`, err instanceof Error ? err.message : undefined)
+      showError(t('deployment-detail:actionFailed', { action }), err instanceof Error ? err.message : undefined)
     } finally {
       setActionLoading(null)
     }
@@ -248,9 +249,9 @@ export function DeploymentDetail() {
       const result = await apiFetch<HealthCheckResult>(`/api/deployment-targets/${id}/health`)
 
       if (result.healthy) {
-        success('健康检查通过', result.message || '服务运行正常')
+        success(t('deployment-detail:healthCheckPassed'), result.message || t('deployment-detail:serviceRunningNormally'))
       } else {
-        showWarning('健康检查失败', result.message || '服务不可达')
+        showWarning(t('deployment-detail:healthCheckFailed'), result.message || t('deployment-detail:serviceUnreachable'))
       }
 
       if (id) {
@@ -258,7 +259,7 @@ export function DeploymentDetail() {
       }
     } catch (err) {
       console.error('Health check failed:', err)
-      showError('健康检查失败', '无法执行健康检查')
+      showError(t('deployment-detail:healthCheckFailed'), t('deployment-detail:healthCheckUnavailable'))
     } finally {
       setActionLoading(null)
     }
@@ -279,8 +280,8 @@ export function DeploymentDetail() {
   if (loading) {
     return (
       <div className="space-y-6">
-        <PageHeader title="部署详情" description="加载部署详情中..." />
-        <LoadingState message="加载部署详情中..." />
+        <PageHeader title={t('deployment-detail:loadingTitle')} description={t('deployment-detail:loadingDescription')} />
+        <LoadingState message={t('deployment-detail:loadingDescription')} />
       </div>
     )
   }
@@ -288,8 +289,8 @@ export function DeploymentDetail() {
   if (error || !target) {
     return (
       <div className="space-y-6">
-        <PageHeader title="部署详情" description="加载失败" />
-        <EmptyState message={error || '部署目标不存在'} tone="danger" />
+        <PageHeader title={t('deployment-detail:loadingTitle')} description={t('deployment-detail:loadFailed')} />
+        <EmptyState message={error || t('deployment-detail:targetNotFound')} tone="danger" />
       </div>
     )
   }
@@ -305,7 +306,7 @@ export function DeploymentDetail() {
   const lifecycleItems = [
     {
       id: 'target-created',
-      title: '部署目标已创建',
+      title: t('deployment-detail:targetCreated'),
       subtitle: `${target.targetType} · ${target.envType}`,
       timestamp: target.createdAt,
       tone: 'bg-[hsl(var(--google-blue))]'
@@ -327,7 +328,7 @@ export function DeploymentDetail() {
     ...(target.lastCheckAt
       ? [{
           id: 'last-health-check',
-          title: '最近健康检查',
+          title: t('deployment-detail:lastHealthCheck'),
           subtitle: target.status,
           timestamp: target.lastCheckAt,
           tone: target.status === 'HEALTHY' ? 'bg-[hsl(var(--success))]' : 'bg-[hsl(var(--google-yellow))]'
@@ -359,10 +360,10 @@ export function DeploymentDetail() {
     <div className="space-y-6">
       <PageHeader
         title={target.name}
-        description={`部署类型: ${target.targetType} | 环境: ${target.envType}`}
+        description={t('deployment-detail:headerDescription', { targetType: target.targetType, envType: target.envType })}
         actions={
           <Button variant="secondary" onClick={() => navigate('/deployments')}>
-            返回列表
+            {t('deployment-detail:backToList')}
           </Button>
         }
       />
@@ -442,8 +443,8 @@ export function DeploymentDetail() {
 
       <div className="rounded-lg border border-[hsl(var(--border)_/_0.82)] bg-[hsl(var(--card))] p-5 shadow-sm">
         <div className="mb-4">
-          <div className="text-sm font-semibold text-[hsl(var(--foreground))]">部署生命周期时间线</div>
-          <div className="text-xs text-[hsl(var(--muted-foreground))] mt-1">按时间顺序概览部署目标创建、作业推进和健康检查。</div>
+          <div className="text-sm font-semibold text-[hsl(var(--foreground))]">{t('deployment-detail:lifecycleTitle')}</div>
+          <div className="text-xs text-[hsl(var(--muted-foreground))] mt-1">{t('deployment-detail:lifecycleDescription')}</div>
         </div>
         <div className="relative pl-4 space-y-5 before:absolute before:inset-y-2 before:left-[11px] before:w-px before:bg-[hsl(var(--border))]">
           {lifecycleItems.map(item => (
@@ -466,10 +467,10 @@ export function DeploymentDetail() {
         <div className="border-b border-[hsl(var(--border))]">
           <nav className="flex flex-wrap gap-2 px-4 py-3" aria-label="Tabs">
             {[
-              { id: 'overview', label: '概览' },
-              { id: 'service', label: '服务管理' },
-              { id: 'logs', label: '日志' },
-              { id: 'jobs', label: '作业历史' }
+              { id: 'overview', label: t('deployment-detail:tabs.overview') },
+              { id: 'service', label: t('deployment-detail:tabs.service') },
+              { id: 'logs', label: t('deployment-detail:tabs.logs') },
+              { id: 'jobs', label: t('deployment-detail:tabs.jobs') }
             ].map(tab => (
               <button
                 key={tab.id}
@@ -500,25 +501,25 @@ export function DeploymentDetail() {
               <div className="grid grid-cols-2 gap-6">
                 <div>
                   <label className="block text-sm font-medium text-[hsl(var(--muted-foreground))] mb-1">
-                    名称
+                    {t('deployment-detail:fields.name')}
                   </label>
                   <p className="text-[hsl(var(--foreground))]">{target.name}</p>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-[hsl(var(--muted-foreground))] mb-1">
-                    类型
+                    {t('deployment-detail:fields.type')}
                   </label>
                   <p className="text-[hsl(var(--foreground))]">{target.targetType}</p>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-[hsl(var(--muted-foreground))] mb-1">
-                    连接模式
+                    {t('deployment-detail:fields.connectionMode')}
                   </label>
                   <p className="text-[hsl(var(--foreground))]">{target.connectionMode}</p>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-[hsl(var(--muted-foreground))] mb-1">
-                    环境
+                    {t('deployment-detail:fields.environment')}
                   </label>
                   <p className="text-[hsl(var(--foreground))]">{target.envType}</p>
                 </div>
@@ -526,13 +527,13 @@ export function DeploymentDetail() {
                   <>
                     <div>
                       <label className="block text-sm font-medium text-[hsl(var(--muted-foreground))] mb-1">
-                        主机
+                        {t('deployment-detail:fields.host')}
                       </label>
                       <p className="text-[hsl(var(--foreground))]">{target.host}</p>
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-[hsl(var(--muted-foreground))] mb-1">
-                        端口
+                        {t('deployment-detail:fields.port')}
                       </label>
                       <p className="text-[hsl(var(--foreground))]">{target.port || 18789}</p>
                     </div>
@@ -542,13 +543,13 @@ export function DeploymentDetail() {
                   <>
                     <div>
                       <label className="block text-sm font-medium text-[hsl(var(--muted-foreground))] mb-1">
-                        SSH 用户
+                        {t('deployment-detail:fields.sshUser')}
                       </label>
                       <p className="text-[hsl(var(--foreground))]">{target.sshUser}</p>
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-[hsl(var(--muted-foreground))] mb-1">
-                        SSH 端口
+                        {t('deployment-detail:fields.sshPort')}
                       </label>
                       <p className="text-[hsl(var(--foreground))]">{target.sshPort || 22}</p>
                     </div>
@@ -556,33 +557,33 @@ export function DeploymentDetail() {
                 )}
                 <div>
                   <label className="block text-sm font-medium text-[hsl(var(--muted-foreground))] mb-1">
-                    状态
+                    {t('deployment-detail:fields.status')}
                   </label>
                   <p className="text-[hsl(var(--foreground))]">{target.status}</p>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-[hsl(var(--muted-foreground))] mb-1">
-                    最后检查
+                    {t('deployment-detail:fields.lastCheck')}
                   </label>
                   <p className="text-[hsl(var(--foreground))]">
-                    {target.lastCheckAt ? formatDateTime(target.lastCheckAt) : '从未'}
+                    {target.lastCheckAt ? formatDateTime(target.lastCheckAt) : t('deployment-detail:never')}
                   </p>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-[hsl(var(--muted-foreground))] mb-1">
-                    Docker 启用
+                    {t('deployment-detail:fields.dockerEnabled')}
                   </label>
-                  <p className="text-[hsl(var(--foreground))]">{target.dockerEnabled ? '是' : '否'}</p>
+                  <p className="text-[hsl(var(--foreground))]">{target.dockerEnabled ? t('deployment-detail:yes') : t('deployment-detail:no')}</p>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-[hsl(var(--muted-foreground))] mb-1">
-                    Tailscale 启用
+                    {t('deployment-detail:fields.tailscaleEnabled')}
                   </label>
-                  <p className="text-[hsl(var(--foreground))]">{target.tailscaleEnabled ? '是' : '否'}</p>
+                  <p className="text-[hsl(var(--foreground))]">{target.tailscaleEnabled ? t('deployment-detail:yes') : t('deployment-detail:no')}</p>
                 </div>
                 <div className="col-span-2">
                   <label className="block text-sm font-medium text-[hsl(var(--muted-foreground))] mb-1">
-                    创建时间
+                    {t('deployment-detail:fields.createdAt')}
                   </label>
                   <p className="text-[hsl(var(--foreground))]">
                     {formatDateTime(target.createdAt)}
@@ -601,42 +602,42 @@ export function DeploymentDetail() {
                   disabled={actionLoading !== null}
                   className="rounded-full border border-[hsl(var(--google-green)_/_0.18)] bg-[hsl(var(--google-green)_/_0.12)] px-4 py-3 text-sm font-medium text-[hsl(var(--success))] transition-colors hover:bg-[hsl(var(--google-green)_/_0.18)] disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {actionLoading === 'start' ? '启动中...' : '启动服务'}
+                  {actionLoading === 'start' ? t('deployment-detail:serviceActions.starting') : t('deployment-detail:serviceActions.start')}
                 </button>
                 <button
                   onClick={() => handleServiceAction('stop')}
                   disabled={actionLoading !== null}
                   className="rounded-full border border-[hsl(var(--google-red)_/_0.18)] bg-[hsl(var(--google-red)_/_0.12)] px-4 py-3 text-sm font-medium text-[hsl(var(--destructive))] transition-colors hover:bg-[hsl(var(--google-red)_/_0.18)] disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {actionLoading === 'stop' ? '停止中...' : '停止服务'}
+                  {actionLoading === 'stop' ? t('deployment-detail:serviceActions.stopping') : t('deployment-detail:serviceActions.stop')}
                 </button>
                 <button
                   onClick={() => handleServiceAction('restart')}
                   disabled={actionLoading !== null}
                   className="rounded-full border border-[hsl(var(--google-yellow)_/_0.24)] bg-[hsl(var(--google-yellow)_/_0.2)] px-4 py-3 text-sm font-medium text-[hsl(var(--foreground))] transition-colors hover:bg-[hsl(var(--google-yellow)_/_0.28)] disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {actionLoading === 'restart' ? '重启中...' : '重启服务'}
+                  {actionLoading === 'restart' ? t('deployment-detail:serviceActions.restarting') : t('deployment-detail:serviceActions.restart')}
                 </button>
                 <button
                   onClick={() => handleServiceAction('upgrade')}
                   disabled={actionLoading !== null}
                   className="rounded-full border border-[hsl(var(--google-blue)_/_0.18)] bg-[hsl(var(--google-blue)_/_0.12)] px-4 py-3 text-sm font-medium text-[hsl(var(--google-blue))] transition-colors hover:bg-[hsl(var(--google-blue)_/_0.18)] disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {actionLoading === 'upgrade' ? '升级中...' : '升级服务'}
+                  {actionLoading === 'upgrade' ? t('deployment-detail:serviceActions.upgrading') : t('deployment-detail:serviceActions.upgrade')}
                 </button>
                 <button
                   onClick={handleHealthCheck}
                   disabled={actionLoading !== null}
                   className="col-span-2 rounded-full bg-[hsl(var(--primary))] px-4 py-3 text-sm font-medium text-[hsl(var(--primary-foreground))] hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 transition-opacity"
                 >
-                  {actionLoading === 'health' ? '检查中...' : '健康检查'}
+                  {actionLoading === 'health' ? t('deployment-detail:serviceActions.checking') : t('deployment-detail:serviceActions.healthCheck')}
                 </button>
               </div>
 
               {target.envType === 'PROD' && (
                 <div className="rounded-lg border border-[hsl(var(--google-yellow)_/_0.24)] bg-[hsl(var(--google-yellow)_/_0.16)] p-4 shadow-sm">
                   <p className="text-sm text-[hsl(var(--foreground))]">
-                    <strong>注意：</strong>此部署目标为生产环境，服务管理操作需要审批。
+                    <strong>{t('deployment-detail:prodNoticeLabel')}</strong>{t('deployment-detail:prodNotice')}
                   </p>
                 </div>
               )}
@@ -650,7 +651,7 @@ export function DeploymentDetail() {
                 <div className="flex items-center space-x-4">
                     <label className="flex items-center space-x-2 rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--muted)_/_0.52)] px-3 py-2">
                     <ThemeCheckbox checked={autoRefreshLogs} onChange={(e) => setAutoRefreshLogs(e.target.checked)} />
-                    <span className="text-sm text-[hsl(var(--muted-foreground))]">自动刷新（5秒）</span>
+                    <span className="text-sm text-[hsl(var(--muted-foreground))]">{t('deployment-detail:logsTab.autoRefresh')}</span>
                   </label>
                 </div>
                 <div className="flex space-x-2">
@@ -658,13 +659,13 @@ export function DeploymentDetail() {
                     onClick={() => id && void fetchLogs(id)}
                     className="rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--muted)_/_0.62)] px-3 py-1.5 text-sm text-[hsl(var(--foreground))] transition-colors hover:bg-[hsl(var(--accent))]"
                   >
-                    刷新
+                    {t('deployment-detail:logsTab.refresh')}
                   </button>
                   <button
                     onClick={downloadLogs}
                     className="rounded-full bg-[hsl(var(--primary))] px-3 py-1.5 text-sm font-medium text-[hsl(var(--primary-foreground))] hover:opacity-90 transition-opacity"
                   >
-                    下载日志
+                    {t('deployment-detail:logsTab.download')}
                   </button>
                 </div>
               </div>
@@ -679,50 +680,50 @@ export function DeploymentDetail() {
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[hsl(var(--border)_/_0.82)] bg-[hsl(var(--card))] p-4 shadow-sm">
                 <div className="space-y-1">
-                  <div className="text-sm font-medium text-[hsl(var(--foreground))]">安装作业监控</div>
+                  <div className="text-sm font-medium text-[hsl(var(--foreground))]">{t('deployment-detail:jobsTab.monitorTitle')}</div>
                   <div className="text-xs text-[hsl(var(--muted-foreground))]">
-                    {lastJobsRefreshAt ? `最近刷新：${new Date(lastJobsRefreshAt).toLocaleTimeString('zh-CN')}` : '尚未刷新'}
-                    {lastEventPollAt ? ` · 最近事件检查：${new Date(lastEventPollAt).toLocaleTimeString('zh-CN')}` : ''}
+                    {lastJobsRefreshAt ? t('deployment-detail:jobsTab.lastRefresh', { time: new Date(lastJobsRefreshAt).toLocaleTimeString('zh-CN') }) : t('deployment-detail:jobsTab.notRefreshed')}
+                    {lastEventPollAt ? t('deployment-detail:jobsTab.lastEventCheck', { time: new Date(lastEventPollAt).toLocaleTimeString('zh-CN') }) : ''}
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
                     <label className="flex items-center gap-2 rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--muted)_/_0.52)] px-3 py-2">
                     <ThemeCheckbox checked={autoRefreshJobs} onChange={(e) => setAutoRefreshJobs(e.target.checked)} />
-                    <span className="text-sm text-[hsl(var(--muted-foreground))]">运行中自动刷新</span>
+                    <span className="text-sm text-[hsl(var(--muted-foreground))]">{t('deployment-detail:jobsTab.autoRefresh')}</span>
                   </label>
                   <button
                     onClick={() => id && void fetchJobs(id)}
                     className="rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--muted)_/_0.62)] px-3 py-1.5 text-sm text-[hsl(var(--foreground))] transition-colors hover:bg-[hsl(var(--accent))]"
                   >
-                    刷新作业
+                    {t('deployment-detail:jobsTab.refreshJobs')}
                   </button>
                 </div>
               </div>
 
               {jobs.length === 0 ? (
-                <EmptyState message="暂无作业历史" className="py-8" />
+                <EmptyState message={t('deployment-detail:jobsTab.empty')} className="py-8" />
               ) : (
                  <div className="overflow-x-auto rounded-lg border border-[hsl(var(--border)_/_0.82)] bg-[hsl(var(--card))] shadow-sm">
                    <table className="w-full">
                      <thead className="border-b border-[hsl(var(--border))] bg-[hsl(var(--muted)_/_0.56)]">
                        <tr>
                          <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-[0.16em] text-[hsl(var(--muted-foreground))]">
-                           作业类型
+{t('deployment-detail:jobsTab.type')}
                          </th>
                          <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-[0.16em] text-[hsl(var(--muted-foreground))]">
-                          状态
+                          {t('deployment-detail:jobsTab.status')}
                         </th>
                          <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-[0.16em] text-[hsl(var(--muted-foreground))]">
-                          开始时间
+                          {t('deployment-detail:jobsTab.startTime')}
                         </th>
                          <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-[0.16em] text-[hsl(var(--muted-foreground))]">
-                          完成时间
+                          {t('deployment-detail:jobsTab.endTime')}
                         </th>
                          <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-[0.16em] text-[hsl(var(--muted-foreground))]">
-                           错误信息
+                          {t('deployment-detail:jobsTab.error')}
                          </th>
                          <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-[0.16em] text-[hsl(var(--muted-foreground))]">
-                           执行摘要
+                          {t('deployment-detail:jobsTab.summary')}
                          </th>
                        </tr>
                     </thead>
@@ -736,7 +737,7 @@ export function DeploymentDetail() {
                                <Link to={`/deployment-jobs/${job.id}`} className="text-[hsl(var(--google-blue))] hover:underline">{job.type}</Link>
                                {job.type === 'OPENCLAW_BOOTSTRAP_INSTALL' && (
                                  <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium border border-[hsl(var(--google-blue)_/_0.18)] bg-[hsl(var(--google-blue)_/_0.12)] text-[hsl(var(--google-blue))]">
-                                  OpenClaw 安装引导
+                                  {t('deployment-detail:jobsTab.bootstrapInstall')}
                                 </span>
                               )}
                             </div>
@@ -755,12 +756,12 @@ export function DeploymentDetail() {
                             {job.status === 'SUCCEEDED' || job.status === 'FAILED' || job.status === 'CANCELED' ? formatDateTime(job.updatedAt) : '-'}
                           </td>
                            <td className="px-4 py-3 text-sm text-[hsl(var(--destructive))]">
-                            {job.lastError || parseJobResult(job.resultJson)}
+                            {job.lastError || parseJobResult(job.resultJson, t)}
                            </td>
                            <td className="px-4 py-3 text-sm text-[hsl(var(--muted-foreground))] align-top">
                             {parsedResult ? (
                               <div className="space-y-1">
-                                {parsedResult.dispatch && <div>分派方式：{parsedResult.dispatch}</div>}
+                                {parsedResult.dispatch && <div>{t('deployment-detail:jobsTab.dispatchMode', { dispatch: parsedResult.dispatch })}</div>}
                                  {parsedResult.actionId && <div className="font-mono text-xs break-all">Action: <Link to={`/agent-actions/${parsedResult.actionId}`} className="text-[hsl(var(--google-blue))] hover:underline">{parsedResult.actionId}</Link></div>}
                                  {parsedResult.hostAgentId && <div className="font-mono text-xs break-all">Agent: <Link to={`/host-agents/${parsedResult.hostAgentId}`} className="text-[hsl(var(--google-blue))] hover:underline">{parsedResult.hostAgentId}</Link></div>}
                                 {parsedResult.reason && <div>{parsedResult.reason}</div>}

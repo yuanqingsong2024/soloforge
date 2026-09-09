@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { apiFetch } from '../lib/api'
 import { PageHeader } from '../components/ui/PageHeader'
 import { SectionCard } from '../components/ui/SectionCard'
@@ -26,6 +27,7 @@ interface PingResult {
 
 export function SetupWizard() {
   const navigate = useNavigate()
+  const { t } = useTranslation(['setup-wizard'])
   const [currentStep, setCurrentStep] = useState<WizardStep>(1)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -72,15 +74,15 @@ export function SetupWizard() {
 
   const handleCreateProfile = async () => {
     if (!formData.name.trim()) {
-      setError('连接名称不能为空')
+      setError(t('setup-wizard:errors.nameRequired'))
       return
     }
     if (!formData.baseUrl.trim()) {
-      setError('Claude Code 地址不能为空')
+      setError(t('setup-wizard:errors.baseUrlRequired'))
       return
     }
     if (!formData.wsUrl.trim()) {
-      setError('WebSocket 地址不能为空')
+      setError(t('setup-wizard:errors.wsUrlRequired'))
       return
     }
 
@@ -112,11 +114,11 @@ export function SetupWizard() {
     if (!profileId) return
 
     if (formData.authMode === 'token' && !formData.token.trim()) {
-      setError('Token 不能为空')
+      setError(t('setup-wizard:errors.tokenRequired'))
       return
     }
     if (formData.authMode === 'password' && !formData.password.trim()) {
-      setError('Password 不能为空')
+      setError(t('setup-wizard:errors.passwordRequired'))
       return
     }
 
@@ -146,7 +148,7 @@ export function SetupWizard() {
 
   const handleAutoTestAndBind = async () => {
     if (!profileId) {
-      setError(`缺少必要参数：profileId=${profileId}`)
+      setError(t('setup-wizard:errors.missingProfileId', { profileId }))
       return
     }
 
@@ -154,24 +156,24 @@ export function SetupWizard() {
     setError(null)
 
     try {
-      console.log('[SetupWizard] 开始健康检查')
+      console.log(t('setup-wizard:logs.healthCheckStart'))
       
       // 先测试本地 API 服务器是否可用
       let apiHealthy = false
       let lastError = ''
       for (let i = 0; i < 3; i++) {
         try {
-          console.log(`[SetupWizard] 健康检查尝试 ${i + 1}/3`)
+          console.log(t('setup-wizard:logs.healthCheckAttempt', { attempt: i + 1 }))
           const healthCheck = await apiFetch<{ status: string }>('/api/health', {
             method: 'GET'
           })
-          console.log('[SetupWizard] 健康检查响应:', healthCheck)
+          console.log(t('setup-wizard:logs.healthCheckResponse'), healthCheck)
           apiHealthy = true
-          console.log('[SetupWizard] 健康检查成功')
+          console.log(t('setup-wizard:logs.healthCheckSuccess'))
           break
         } catch (err) {
           lastError = err instanceof Error ? err.message : String(err)
-          console.error(`[SetupWizard] 健康检查失败 (尝试 ${i + 1}/3):`, lastError)
+          console.error(t('setup-wizard:logs.healthCheckFailed', { attempt: i + 1 }), lastError)
           if (i < 2) {
             await new Promise(resolve => setTimeout(resolve, 1000)) // 等待 1 秒后重试
           }
@@ -179,20 +181,20 @@ export function SetupWizard() {
       }
 
       if (!apiHealthy) {
-        throw new Error(`本地 API 服务器未响应。最后错误: ${lastError}`)
+        throw new Error(t('setup-wizard:errors.localApiUnresponsive', { error: lastError }))
       }
 
-      console.log('[SetupWizard] 开始 Claude Code ping 测试')
+      console.log(t('setup-wizard:logs.pingStart'))
       const pingData = await apiFetch<PingResult>('/api/openclaw/ping', {
         method: 'POST',
         body: JSON.stringify({ profileId })
       })
 
-      console.log('[SetupWizard] Ping 结果:', pingData)
+      console.log(t('setup-wizard:logs.pingResult'), pingData)
       setPingResult(pingData)
 
       if (!pingData.success) {
-        setError(`连接测试失败：${pingData.error || '未知错误'}`)
+        setError(t('setup-wizard:errors.pingFailed', { error: pingData.error || t('setup-wizard:errors.unknown') }))
         return
       }
 
@@ -214,7 +216,7 @@ export function SetupWizard() {
       setSetupComplete(true)
     } catch (err) {
       const errMsg = err instanceof Error ? err.message : String(err)
-      console.error('[SetupWizard] 错误:', errMsg)
+      console.error(t('setup-wizard:logs.error'), errMsg)
       setError(errMsg)
       setPingResult({ success: false, error: errMsg })
     } finally {
@@ -264,15 +266,15 @@ export function SetupWizard() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="快速配置向导"
-        description="按步骤完成 OpenClaw 连接配置"
+        title={t('setup-wizard:page.title')}
+        description={t('setup-wizard:page.description')}
         actions={
           currentStep < 3 && (
             <button
               onClick={() => navigate('/')}
               className="rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--muted)_/_0.62)] px-4 py-2.5 text-sm font-medium text-[hsl(var(--foreground))] transition-colors hover:bg-[hsl(var(--accent))]"
             >
-              稍后配置
+              {t('setup-wizard:page.configureLater')}
             </button>
           )
         }
@@ -281,9 +283,9 @@ export function SetupWizard() {
       <div className="rounded-lg border border-[hsl(var(--border)_/_0.82)] bg-[hsl(var(--card))] p-6 shadow-sm">
         <div className="flex items-center justify-between">
           {[
-            { step: 1, label: '连接配置' },
-            { step: 2, label: '凭证配置' },
-            { step: 3, label: '测试与绑定' }
+            { step: 1, key: 'steps.connection' },
+            { step: 2, key: 'steps.credentials' },
+            { step: 3, key: 'steps.testBind' }
           ].map((item, index) => (
             <div key={item.step} className="flex items-center flex-1">
               <div className="flex flex-col items-center flex-1">
@@ -297,7 +299,7 @@ export function SetupWizard() {
                   {item.step}
                 </div>
                 <span className="mt-2 text-sm text-[hsl(var(--muted-foreground))]">
-                  {item.label}
+                  {t(`setup-wizard:${item.key}`)}
                 </span>
               </div>
               {index < 2 && (
@@ -321,20 +323,20 @@ export function SetupWizard() {
       )}
 
       {currentStep === 1 && (
-        <SectionCard title="连接配置" description="配置 OpenClaw 连接信息">
+        <SectionCard title={t('setup-wizard:step1.title')} description={t('setup-wizard:step1.description')}>
           <div className="space-y-4">
             <div className="flex gap-3 mb-4">
               <button
                 onClick={handleUseLocalTemplate}
                 className="rounded-full border border-[hsl(var(--google-blue)_/_0.18)] bg-[hsl(var(--google-blue)_/_0.08)] px-4 py-2 text-sm text-[hsl(var(--google-blue))] hover:bg-[hsl(var(--google-blue)_/_0.14)]"
               >
-                使用本地模板
+                {t('setup-wizard:step1.useLocalTemplate')}
               </button>
             </div>
 
             <div>
               <label className="mb-1 block text-sm font-medium text-[hsl(var(--foreground))]">
-                连接名称
+                {t('setup-wizard:step1.nameLabel')}
               </label>
               <ThemeInput
                 type="text"
@@ -342,13 +344,13 @@ export function SetupWizard() {
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 fieldSize="lg"
                 fieldShape="pill"
-                placeholder="例如：Local OpenClaw"
+                placeholder={t('setup-wizard:step1.namePlaceholder')}
               />
             </div>
 
             <div>
               <label className="mb-1 block text-sm font-medium text-[hsl(var(--foreground))]">
-                OpenClaw 地址
+                {t('setup-wizard:step1.baseUrlLabel')}
               </label>
               <ThemeInput
                 type="text"
@@ -362,7 +364,7 @@ export function SetupWizard() {
 
             <div>
               <label className="mb-1 block text-sm font-medium text-[hsl(var(--foreground))]">
-                WebSocket 地址
+                {t('setup-wizard:step1.wsUrlLabel')}
               </label>
               <ThemeInput
                 type="text"
@@ -376,7 +378,7 @@ export function SetupWizard() {
 
             <div>
               <label className="mb-1 block text-sm font-medium text-[hsl(var(--foreground))]">
-                认证模式
+                {t('setup-wizard:step1.authModeLabel')}
               </label>
               <ThemeSelect
                 value={formData.authMode}
@@ -394,7 +396,7 @@ export function SetupWizard() {
       )}
 
       {currentStep === 2 && (
-        <SectionCard title="凭证配置" description="配置认证凭证">
+        <SectionCard title={t('setup-wizard:step2.title')} description={t('setup-wizard:step2.description')}>
           <div className="space-y-4">
             {formData.authMode === 'token' && (
               <div>
@@ -410,7 +412,7 @@ export function SetupWizard() {
                       fieldSize="lg"
                       fieldShape="pill"
                       className="pr-10"
-                      placeholder="输入 Token"
+                      placeholder={t('setup-wizard:step2.tokenPlaceholder')}
                     />
                     <button
                       type="button"
@@ -434,7 +436,7 @@ export function SetupWizard() {
                     onClick={generateToken}
                     className="rounded-full border border-[hsl(var(--google-blue)_/_0.18)] bg-[hsl(var(--google-blue)_/_0.08)] px-4 py-2.5 text-sm font-medium text-[hsl(var(--google-blue))] hover:bg-[hsl(var(--google-blue)_/_0.14)] whitespace-nowrap"
                   >
-                    生成 Token
+                    {t('setup-wizard:step2.generateToken')}
                   </button>
                 </div>
               </div>
@@ -453,7 +455,7 @@ export function SetupWizard() {
                     fieldSize="lg"
                     fieldShape="pill"
                     className="pr-10"
-                    placeholder="输入 Password"
+                    placeholder={t('setup-wizard:step2.passwordPlaceholder')}
                   />
                   <button
                     type="button"
@@ -477,7 +479,7 @@ export function SetupWizard() {
 
             <div>
               <label className="mb-1 block text-sm font-medium text-[hsl(var(--foreground))]">
-                X-Edge-Token（可选）
+                {t('setup-wizard:step2.edgeTokenLabel')}
               </label>
               <ThemeInput
                 type="password"
@@ -485,7 +487,7 @@ export function SetupWizard() {
                 onChange={(e) => setFormData({ ...formData, edgeToken: e.target.value })}
                 fieldSize="lg"
                 fieldShape="pill"
-                placeholder="留空表示不设置"
+                placeholder={t('setup-wizard:step2.edgeTokenPlaceholder')}
               />
             </div>
           </div>
@@ -493,44 +495,44 @@ export function SetupWizard() {
       )}
 
       {currentStep === 3 && (
-        <SectionCard title="测试与绑定" description="自动测试连接并绑定到当前 Workspace">
+        <SectionCard title={t('setup-wizard:step3.title')} description={t('setup-wizard:step3.description')}>
           <div className="space-y-4">
             {loading && (
-          <LoadingState message="正在测试连接..." />
+          <LoadingState message={t('setup-wizard:step3.testing')} />
             )}
 
             {!loading && pingResult && (
               <div>
                 {pingResult.success ? (
                   <div className="rounded-lg border border-[hsl(var(--google-green)_/_0.18)] bg-[hsl(var(--google-green)_/_0.12)] p-4 shadow-sm">
-                    <p className="text-sm text-[hsl(var(--success))]">✓ 连接测试成功</p>
+                    <p className="text-sm text-[hsl(var(--success))]">{t('setup-wizard:step3.testSuccess')}</p>
                   </div>
                 ) : (
                   <div className="rounded-lg border border-[hsl(var(--google-red)_/_0.18)] bg-[hsl(var(--google-red)_/_0.12)] p-4 shadow-sm">
-                    <p className="text-sm text-[hsl(var(--destructive))]">✗ 连接测试失败</p>
+                    <p className="text-sm text-[hsl(var(--destructive))]">{t('setup-wizard:step3.testFailed')}</p>
                     {pingResult.error && (
                       <p className="mt-2 text-sm text-[hsl(var(--destructive))]">{pingResult.error}</p>
                     )}
                     <div className="mt-4 space-y-2">
-                      <p className="text-sm font-medium text-[hsl(var(--destructive))]">可能原因：</p>
+                      <p className="text-sm font-medium text-[hsl(var(--destructive))]">{t('setup-wizard:step3.possibleCauses')}</p>
                       <ul className="list-disc list-inside text-sm text-[hsl(var(--destructive))]">
-                        <li>OpenClaw 服务未启动（检查 {formData.baseUrl}）</li>
-                        <li>凭证错误（检查 token/password）</li>
-                        <li>网络不可达（检查防火墙/代理）</li>
+                        <li>{t('setup-wizard:step3.causeServiceDown', { baseUrl: formData.baseUrl })}</li>
+                        <li>{t('setup-wizard:step3.causeCredentialError')}</li>
+                        <li>{t('setup-wizard:step3.causeNetworkError')}</li>
                       </ul>
                       <div className="flex gap-3 mt-4">
                         <button
                           onClick={() => setCurrentStep(1)}
                           className="rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--muted)_/_0.62)] px-4 py-2.5 text-sm font-medium text-[hsl(var(--foreground))] transition-colors hover:bg-[hsl(var(--accent))]"
                         >
-                          返回修改连接配置
-                        </button>
+{t('setup-wizard:step3.backToConfig')}
+                         </button>
                         <button
                           onClick={() => setCurrentStep(2)}
                           className="rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--muted)_/_0.62)] px-4 py-2.5 text-sm font-medium text-[hsl(var(--foreground))] transition-colors hover:bg-[hsl(var(--accent))]"
                         >
-                          返回修改凭证
-                        </button>
+{t('setup-wizard:step3.backToCredentials')}
+                         </button>
                       </div>
                     </div>
                   </div>
@@ -540,19 +542,19 @@ export function SetupWizard() {
 
             {!loading && bindingSuccess && (
               <div className="rounded-lg border border-[hsl(var(--google-green)_/_0.18)] bg-[hsl(var(--google-green)_/_0.12)] p-4 shadow-sm">
-                <p className="text-sm text-[hsl(var(--success))]">✓ Workspace 绑定成功</p>
+                <p className="text-sm text-[hsl(var(--success))]">{t('setup-wizard:step3.bindSuccess')}</p>
               </div>
             )}
 
             {!loading && setupComplete && (
               <div className="space-y-4">
                 <div className="rounded-lg border border-[hsl(var(--google-green)_/_0.18)] bg-[hsl(var(--google-green)_/_0.12)] p-6 shadow-sm">
-                  <h3 className="text-lg font-semibold text-[hsl(var(--success))] mb-4">✓ 配置完成！</h3>
+                  <h3 className="text-lg font-semibold text-[hsl(var(--success))] mb-4">{t('setup-wizard:step3.completeTitle')}</h3>
                   <div className="space-y-2 text-sm text-[hsl(var(--success))]">
-                    <p><strong>连接名称：</strong>{formData.name}</p>
-                    <p><strong>连接地址：</strong>{formData.baseUrl}</p>
-                    <p><strong>认证模式：</strong>{formData.authMode}</p>
-                    <p><strong>连接状态：</strong>健康</p>
+                    <p><strong>{t('setup-wizard:step3.completeName')}</strong>{formData.name}</p>
+                    <p><strong>{t('setup-wizard:step3.completeBaseUrl')}</strong>{formData.baseUrl}</p>
+                    <p><strong>{t('setup-wizard:step3.completeAuthMode')}</strong>{formData.authMode}</p>
+                    <p><strong>{t('setup-wizard:step3.statusLabel')}</strong>{t('setup-wizard:step3.healthy')}</p>
                   </div>
                 </div>
 
@@ -561,14 +563,14 @@ export function SetupWizard() {
                     onClick={handleGoToDashboard}
                     className="rounded-full bg-[hsl(var(--primary))] px-6 py-2.5 text-sm font-medium text-[hsl(var(--primary-foreground))] hover:opacity-90 transition-opacity"
                   >
-                    进入工单看板
-                  </button>
+{t('setup-wizard:step3.goDashboard')}
+                   </button>
                   <button
                     onClick={handleGoToConfigCenter}
                     className="rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--muted)_/_0.62)] px-4 py-2.5 text-sm font-medium text-[hsl(var(--foreground))] transition-colors hover:bg-[hsl(var(--accent))]"
                   >
-                    进入配置中心
-                  </button>
+{t('setup-wizard:step3.goConfigCenter')}
+                   </button>
                 </div>
               </div>
             )}
@@ -583,14 +585,14 @@ export function SetupWizard() {
             disabled={currentStep === 1 || loading}
             className="rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--muted)_/_0.62)] px-6 py-2.5 text-sm font-medium text-[hsl(var(--foreground))] transition-colors hover:bg-[hsl(var(--accent))] disabled:cursor-not-allowed disabled:opacity-50"
           >
-            上一步
+            {t('setup-wizard:nav.back')}
           </button>
           <button
             onClick={handleNext}
             disabled={!canProceed() || loading}
             className="rounded-full bg-[hsl(var(--primary))] px-6 py-2.5 text-sm font-medium text-[hsl(var(--primary-foreground))] hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 transition-opacity"
           >
-            {loading ? '处理中...' : '下一步'}
+            {loading ? t('setup-wizard:nav.processing') : t('setup-wizard:nav.next')}
           </button>
         </div>
       )}

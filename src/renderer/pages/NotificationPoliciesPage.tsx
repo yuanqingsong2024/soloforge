@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { formatDateTime } from '../lib/i18n-formatters'
+import { useTranslation } from 'react-i18next'
 import { apiFetch, ApiResponse } from '../lib/api'
 import { PageHeader } from '../components/ui/PageHeader'
 import { SectionCard } from '../components/ui/SectionCard'
@@ -52,10 +53,11 @@ interface FormSectionProps {
 }
 
 function PolicyBasicFields({ formData, setFormData }: FormSectionProps) {
+  const { t } = useTranslation('notification-policies')
   return (
     <>
       <FormField>
-        <FormLabel>策略名称</FormLabel>
+        <FormLabel>{t('notification-policies:form.name')}</FormLabel>
         <ThemeInput
           type="text"
           value={formData.name}
@@ -65,7 +67,7 @@ function PolicyBasicFields({ formData, setFormData }: FormSectionProps) {
       </FormField>
 
       <FormField>
-        <FormLabel>描述</FormLabel>
+        <FormLabel>{t('notification-policies:form.description')}</FormLabel>
         <ThemeTextarea
           value={formData.description}
           onChange={e => setFormData({ ...formData, description: e.target.value })}
@@ -78,18 +80,19 @@ function PolicyBasicFields({ formData, setFormData }: FormSectionProps) {
           checked={formData.enabled}
           onChange={e => setFormData({ ...formData, enabled: e.target.checked })}
         />
-        <label className="text-sm font-medium text-[hsl(var(--foreground))]">启用策略</label>
+        <label className="text-sm font-medium text-[hsl(var(--foreground))]">{t('notification-policies:form.enabled')}</label>
       </div>
     </>
   )
 }
 
 function PolicyJsonFields({ formData, setFormData, jsonFieldErrors }: FormSectionProps) {
+  const { t } = useTranslation('notification-policies')
   return (
     <>
       <FormField>
-        <FormLabel>事件过滤器 (JSON)</FormLabel>
-        <FormHint>例: {`{"sourceType": "DEPLOYMENT", "severity": "CRITICAL"}`}</FormHint>
+        <FormLabel>{t('notification-policies:form.eventFilters')}</FormLabel>
+        <FormHint>{t('notification-policies:form.eventFiltersHint', { example: `{"sourceType": "DEPLOYMENT", "severity": "CRITICAL"}` })}</FormHint>
         <ThemeTextarea
           value={formData.eventFilters}
           onChange={e => setFormData({ ...formData, eventFilters: e.target.value })}
@@ -100,8 +103,8 @@ function PolicyJsonFields({ formData, setFormData, jsonFieldErrors }: FormSectio
       </FormField>
 
       <FormField>
-        <FormLabel>目标过滤器 (JSON)</FormLabel>
-        <FormHint>例: {`{"targetId": "prod-*"}`}</FormHint>
+        <FormLabel>{t('notification-policies:form.targetFilters')}</FormLabel>
+        <FormHint>{t('notification-policies:form.targetFiltersHint', { example: `{"targetId": "prod-*"}` })}</FormHint>
         <ThemeTextarea
           value={formData.targetFilters}
           onChange={e => setFormData({ ...formData, targetFilters: e.target.value })}
@@ -112,8 +115,8 @@ function PolicyJsonFields({ formData, setFormData, jsonFieldErrors }: FormSectio
       </FormField>
 
       <FormField>
-        <FormLabel>投递目标 (JSON)</FormLabel>
-        <FormHint>例: {`{"channels": ["email"], "recipients": ["admin@example.com"]}`}</FormHint>
+        <FormLabel>{t('notification-policies:form.deliveryTargets')}</FormLabel>
+        <FormHint>{t('notification-policies:form.deliveryTargetsHint', { example: `{"channels": ["email"], "recipients": ["admin@example.com"]}` })}</FormHint>
         <ThemeTextarea
           value={formData.deliveryTargets}
           onChange={e => setFormData({ ...formData, deliveryTargets: e.target.value })}
@@ -124,8 +127,8 @@ function PolicyJsonFields({ formData, setFormData, jsonFieldErrors }: FormSectio
       </FormField>
 
       <FormField>
-        <FormLabel>静默时段 (JSON, 可选)</FormLabel>
-        <FormHint>例: {`{"start": "22:00", "end": "08:00", "timezone": "Asia/Shanghai"}`}</FormHint>
+        <FormLabel>{t('notification-policies:form.quietHours')}</FormLabel>
+        <FormHint>{t('notification-policies:form.quietHoursHint', { example: `{"start": "22:00", "end": "08:00", "timezone": "Asia/Shanghai"}` })}</FormHint>
         <ThemeTextarea
           value={formData.quietHours}
           onChange={e => setFormData({ ...formData, quietHours: e.target.value })}
@@ -138,10 +141,11 @@ function PolicyJsonFields({ formData, setFormData, jsonFieldErrors }: FormSectio
 }
 
 function PolicyTimingFields({ formData, setFormData }: FormSectionProps) {
+  const { t } = useTranslation('notification-policies')
   return (
     <div className="grid grid-cols-2 gap-4">
       <FormField>
-        <FormLabel>冷却时间 (秒)</FormLabel>
+        <FormLabel>{t('notification-policies:form.cooldownSeconds')}</FormLabel>
         <ThemeNumberInput
           value={formData.cooldownSeconds}
           onChange={e => setFormData({ ...formData, cooldownSeconds: parseInt(e.target.value) })}
@@ -151,7 +155,7 @@ function PolicyTimingFields({ formData, setFormData }: FormSectionProps) {
       </FormField>
 
       <FormField>
-        <FormLabel>去重窗口 (秒)</FormLabel>
+        <FormLabel>{t('notification-policies:form.dedupeWindowSeconds')}</FormLabel>
         <ThemeNumberInput
           value={formData.dedupeWindowSeconds}
           onChange={e => setFormData({ ...formData, dedupeWindowSeconds: parseInt(e.target.value) })}
@@ -170,11 +174,12 @@ interface PolicyTemplateAndActionsProps extends FormSectionProps {
 }
 
 function PolicyTemplateAndActions({ formData, setFormData, editingPolicy, onCancel, isSubmitting }: PolicyTemplateAndActionsProps) {
+  const { t } = useTranslation('notification-policies')
   return (
     <>
       <FormField>
-        <FormLabel>消息模板</FormLabel>
-        <FormHint>支持变量: {`{{title}}, {{summary}}, {{severity}}`}</FormHint>
+        <FormLabel>{t('notification-policies:form.messageTemplate')}</FormLabel>
+        <FormHint>{t('notification-policies:form.messageTemplateHint', { variables: `{{title}}, {{summary}}, {{severity}}` })}</FormHint>
         <ThemeTextarea
           value={formData.messageTemplate}
           onChange={e => setFormData({ ...formData, messageTemplate: e.target.value })}
@@ -185,10 +190,10 @@ function PolicyTemplateAndActions({ formData, setFormData, editingPolicy, onCanc
 
       <div className="flex gap-3 pt-4">
         <Button type="submit" loading={isSubmitting}>
-          {editingPolicy ? '保存' : '创建'}
+          {editingPolicy ? t('notification-policies:form.save') : t('notification-policies:form.create')}
         </Button>
         <Button type="button" variant="secondary" onClick={onCancel} disabled={isSubmitting}>
-          取消
+          {t('notification-policies:form.cancel')}
         </Button>
       </div>
     </>
@@ -204,6 +209,8 @@ export function NotificationPoliciesPage() {
   const [formError, setFormError] = useState<string | null>(null)
   const [pageError, setPageError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const { t } = useTranslation('notification-policies')
 
   const [formData, setFormData] = useState<PolicyFormData>({
     name: '',
@@ -228,29 +235,29 @@ export function NotificationPoliciesPage() {
     try {
       return JSON.parse(value)
     } catch {
-      throw new Error(`${label} 不是合法的 JSON`)
+      throw new Error(t('notification-policies:errors.invalidJson', { label }))
     }
   }
 
   const getErrorMessage = (error: unknown) => {
     if (error instanceof Error) return error.message
-    return '未知错误'
+    return t('notification-policies:errors.unknown')
   }
 
   const getJsonFieldErrors = () => {
     const errors: Record<string, string> = {}
     const fields = [
-      { key: 'eventFilters', label: '事件过滤器', value: formData.eventFilters, optional: false },
-      { key: 'targetFilters', label: '目标过滤器', value: formData.targetFilters, optional: false },
-      { key: 'deliveryTargets', label: '投递目标', value: formData.deliveryTargets, optional: false },
-      { key: 'quietHours', label: '静默时段', value: formData.quietHours, optional: true }
+      { key: 'eventFilters', label: t('notification-policies:fieldLabels.eventFilters'), value: formData.eventFilters, optional: false },
+      { key: 'targetFilters', label: t('notification-policies:fieldLabels.targetFilters'), value: formData.targetFilters, optional: false },
+      { key: 'deliveryTargets', label: t('notification-policies:fieldLabels.deliveryTargets'), value: formData.deliveryTargets, optional: false },
+      { key: 'quietHours', label: t('notification-policies:fieldLabels.quietHours'), value: formData.quietHours, optional: true }
     ]
 
     for (const field of fields) {
       try {
         parseJsonField(field.value, field.label, field.optional)
       } catch (error) {
-        errors[field.key] = error instanceof Error ? error.message : `${field.label} 格式错误`
+        errors[field.key] = error instanceof Error ? error.message : t('notification-policies:errors.formatError', { label: field.label })
       }
     }
 
@@ -274,41 +281,41 @@ export function NotificationPoliciesPage() {
         <div className="flex-1">
           <div className="flex items-center gap-3">
             <h3 className="font-semibold text-[hsl(var(--foreground))]">{policy.name}</h3>
-            <StatusBadge label={policy.enabled ? '已启用' : '已禁用'} tone={policy.enabled ? 'success' : 'muted'} className="px-2.5 py-1" />
+            <StatusBadge label={policy.enabled ? t('notification-policies:status.enabled') : t('notification-policies:status.disabled')} tone={policy.enabled ? 'success' : 'muted'} className="px-2.5 py-1" />
           </div>
           {policy.description && (
             <p className="mt-1 text-sm text-[hsl(var(--muted-foreground))]">{policy.description}</p>
           )}
           <div className="mt-2 space-y-1 text-xs text-[hsl(var(--muted-foreground))]">
-            <div>冷却: {policy.cooldownSeconds}s | 去重窗口: {policy.dedupeWindowSeconds}s</div>
-            <div>创建于: {formatDateTime(policy.createdAt)}</div>
+            <div>{t('notification-policies:card.metaLine', { cooldown: policy.cooldownSeconds, dedupe: policy.dedupeWindowSeconds })}</div>
+            <div>{t('notification-policies:card.createdAt', { time: formatDateTime(policy.createdAt) })}</div>
           </div>
         </div>
 
         <div className="flex gap-2">
           <Button variant="secondary" size="sm" onClick={() => handleTest(policy.id)}>
-            测试
+            {t('notification-policies:actions.test')}
           </Button>
           <Button variant="secondary" size="sm" onClick={() => handleToggleEnabled(policy)}>
-            {policy.enabled ? '禁用' : '启用'}
+            {policy.enabled ? t('notification-policies:actions.disable') : t('notification-policies:actions.enable')}
           </Button>
           <Button variant="secondary" size="sm" onClick={() => handleEdit(policy)}>
-            编辑
+            {t('notification-policies:actions.edit')}
           </Button>
         </div>
       </div>
 
       <details className="mt-3">
         <summary className="cursor-pointer text-sm text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]">
-          查看配置详情
+          {t('notification-policies:card.viewDetails')}
         </summary>
         <div className="mt-2 space-y-2 text-xs">
-          {renderJsonBlock('事件过滤器:', policy.eventFilters)}
-          {renderJsonBlock('目标过滤器:', policy.targetFilters)}
-          {renderJsonBlock('投递目标:', policy.deliveryTargets)}
-          {policy.quietHours != null && renderJsonBlock('静默时段:', policy.quietHours)}
+          {renderJsonBlock(t('notification-policies:details.eventFilters'), policy.eventFilters)}
+          {renderJsonBlock(t('notification-policies:details.targetFilters'), policy.targetFilters)}
+          {renderJsonBlock(t('notification-policies:details.deliveryTargets'), policy.deliveryTargets)}
+          {policy.quietHours != null && renderJsonBlock(t('notification-policies:details.quietHours'), policy.quietHours)}
           <div>
-            <div className="font-medium text-[hsl(var(--foreground))]">消息模板:</div>
+            <div className="font-medium text-[hsl(var(--foreground))]">{t('notification-policies:details.messageTemplate')}</div>
             <pre className="mt-1 overflow-x-auto rounded-md border border-[hsl(var(--border)_/_0.8)] bg-[hsl(var(--muted)_/_0.5)] p-2 whitespace-pre-wrap">
               {policy.messageTemplate}
             </pre>
@@ -381,7 +388,7 @@ export function NotificationPoliciesPage() {
     setPageError(null)
 
     if (Object.keys(jsonFieldErrors).length > 0) {
-      setFormError('请先修正 JSON 字段格式错误后再提交')
+      setFormError(t('notification-policies:errors.fixJsonFirst'))
       return
     }
 
@@ -393,10 +400,10 @@ export function NotificationPoliciesPage() {
         name: formData.name,
         description: formData.description || null,
         enabled: formData.enabled,
-        eventFilters: parseJsonField(formData.eventFilters, '事件过滤器'),
-        targetFilters: parseJsonField(formData.targetFilters, '目标过滤器'),
-        deliveryTargets: parseJsonField(formData.deliveryTargets, '投递目标'),
-        quietHours: parseJsonField(formData.quietHours, '静默时段', true),
+        eventFilters: parseJsonField(formData.eventFilters, t('notification-policies:fieldLabels.eventFilters')),
+        targetFilters: parseJsonField(formData.targetFilters, t('notification-policies:fieldLabels.targetFilters')),
+        deliveryTargets: parseJsonField(formData.deliveryTargets, t('notification-policies:fieldLabels.deliveryTargets')),
+        quietHours: parseJsonField(formData.quietHours, t('notification-policies:fieldLabels.quietHours'), true),
         cooldownSeconds: formData.cooldownSeconds,
         dedupeWindowSeconds: formData.dedupeWindowSeconds,
         messageTemplate: formData.messageTemplate
@@ -414,7 +421,7 @@ export function NotificationPoliciesPage() {
       })
 
       if (!json.success) {
-        setFormError(`保存失败：${json.error}`)
+        setFormError(t('notification-policies:errors.saveFailed', { error: json.error }))
         return
       }
 
@@ -423,7 +430,7 @@ export function NotificationPoliciesPage() {
       setEditingPolicy(null)
       setFormError(null)
     } catch (err: unknown) {
-      setFormError(`提交失败：${getErrorMessage(err)}`)
+      setFormError(t('notification-policies:errors.submitFailed', { error: getErrorMessage(err) }))
     } finally {
       setIsSubmitting(false)
     }
@@ -436,8 +443,8 @@ export function NotificationPoliciesPage() {
       sourceId: 'test-deployment-id',
       eventType: 'DEPLOYMENT_FAILED',
       severity: 'CRITICAL',
-      title: '测试事件：部署失败',
-      summary: '这是一个测试事件，用于验证通知策略',
+      title: t('notification-policies:test.sampleTitle'),
+      summary: t('notification-policies:test.sampleSummary'),
       payload: { test: true }
     }
 
@@ -448,17 +455,17 @@ export function NotificationPoliciesPage() {
       })
 
       if (!json.success) {
-        setTestResult(`测试失败: ${json.error}`)
+        setTestResult(t('notification-policies:test.failed', { error: json.error }))
         return
       }
 
       if (json.data?.matched) {
-        setTestResult(`✅ 策略匹配成功！\n\n渲染消息:\n${json.data?.renderedMessage ?? ''}`)
+        setTestResult(t('notification-policies:test.matched', { message: json.data?.renderedMessage ?? '' }))
       } else {
-        setTestResult(`❌ 策略不匹配\n\n原因: ${json.data?.reason || '未知'}`)
+        setTestResult(t('notification-policies:test.notMatched', { reason: json.data?.reason || t('notification-policies:errors.unknown') }))
       }
     } catch (err: unknown) {
-      setTestResult(`测试失败: ${getErrorMessage(err)}`)
+      setTestResult(t('notification-policies:test.failed', { error: getErrorMessage(err) }))
     }
   }
 
@@ -475,13 +482,13 @@ export function NotificationPoliciesPage() {
       })
 
       if (!json.success || !json.data) {
-        setPageError(`切换策略状态失败：${json.error ?? '未知错误'}`)
+        setPageError(t('notification-policies:errors.toggleFailed', { error: json.error ?? t('notification-policies:errors.unknown') }))
         return
       }
 
       await fetchPolicies()
     } catch (err: unknown) {
-      setPageError(`切换策略状态失败：${getErrorMessage(err)}`)
+      setPageError(t('notification-policies:errors.toggleFailed', { error: getErrorMessage(err) }))
     }
   }
 
@@ -495,8 +502,8 @@ export function NotificationPoliciesPage() {
   if (loading) {
     return (
       <div className="p-8">
-        <PageHeader title="通知策略" description="管理事件驱动的通知规则" />
-        <LoadingState message="加载通知策略中..." />
+        <PageHeader title={t('notification-policies:title')} description={t('notification-policies:descriptionShort')} />
+        <LoadingState message={t('notification-policies:loading')} />
       </div>
     )
   }
@@ -504,14 +511,14 @@ export function NotificationPoliciesPage() {
   return (
     <div className="p-8">
       <PageHeader
-        title="通知策略"
-        description="管理事件驱动的通知规则，支持过滤、去重、静默时段"
+        title={t('notification-policies:title')}
+        description={t('notification-policies:description')}
         actions={
           <button
             onClick={handleCreate}
             className="px-4 py-2 rounded-lg bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:opacity-90 transition-colors"
           >
-            新建策略
+            {t('notification-policies:actions.createPolicy')}
           </button>
         }
       />
@@ -523,7 +530,7 @@ export function NotificationPoliciesPage() {
       )}
 
       {showForm && (
-        <SectionCard title={editingPolicy ? '编辑策略' : '新建策略'} className="mt-6">
+        <SectionCard title={editingPolicy ? t('notification-policies:form.titleEdit') : t('notification-policies:form.titleCreate')} className="mt-6">
           <form onSubmit={handleSubmit} className="space-y-4">
             {formError && (
               <div className="rounded-lg border border-[hsl(var(--destructive)_/_0.25)] bg-[hsl(var(--destructive)_/_0.08)] px-4 py-3 text-sm text-[hsl(var(--destructive))]">
@@ -550,9 +557,9 @@ export function NotificationPoliciesPage() {
         </SectionCard>
       )}
 
-      <SectionCard title="策略列表" className="mt-6">
+      <SectionCard title={t('notification-policies:listTitle')} className="mt-6">
         {policies.length === 0 ? (
-          <EmptyState message={'暂无策略，点击"新建策略"创建第一个通知策略'} className="py-8" />
+          <EmptyState message={t('notification-policies:empty')} className="py-8" />
         ) : (
           <div className="space-y-4">
             {policies.map(policy => renderPolicyCard(policy))}

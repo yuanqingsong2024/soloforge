@@ -1,0 +1,79 @@
+{
+  "page": {
+    "title": "Quick Setup Wizard",
+    "description": "Configure the OpenClaw connection step by step",
+    "configureLater": "Configure Later"
+  },
+  "steps": {
+    "connection": "Connection Config",
+    "credentials": "Credentials",
+    "testBind": "Test & Bind"
+  },
+  "step1": {
+    "title": "Connection Config",
+    "description": "Configure OpenClaw connection details",
+    "useLocalTemplate": "Use Local Template",
+    "nameLabel": "Connection Name",
+    "namePlaceholder": "e.g., Local OpenClaw",
+    "baseUrlLabel": "OpenClaw URL",
+    "wsUrlLabel": "WebSocket URL",
+    "authModeLabel": "Auth Mode"
+  },
+  "step2": {
+    "title": "Credentials",
+    "description": "Configure authentication credentials",
+    "tokenPlaceholder": "Enter Token",
+    "generateToken": "Generate Token",
+    "passwordPlaceholder": "Enter Password",
+    "edgeTokenLabel": "X-Edge-Token (optional)",
+    "edgeTokenPlaceholder": "Leave empty to skip"
+  },
+  "step3": {
+    "title": "Test & Bind",
+    "description": "Automatically test the connection and bind it to the current Workspace",
+    "testing": "Testing connection...",
+    "testSuccess": "✓ Connection test succeeded",
+    "testFailed": "✗ Connection test failed",
+    "possibleCauses": "Possible causes:",
+    "causeServiceDown": "OpenClaw service is not running (check {{baseUrl}})",
+    "causeCredentialError": "Credential error (check token/password)",
+    "causeNetworkError": "Network unreachable (check firewall/proxy)",
+    "backToConfig": "Back to Connection Config",
+    "backToCredentials": "Back to Credentials",
+    "bindSuccess": "✓ Workspace bound successfully",
+    "completeTitle": "✓ Setup complete!",
+    "completeName": "Connection name:",
+    "completeBaseUrl": "Connection URL:",
+    "completeAuthMode": "Auth mode:",
+    "statusLabel": "Connection status:",
+    "healthy": "Healthy",
+    "goDashboard": "Go to Ticket Board",
+    "goConfigCenter": "Go to Config Center"
+  },
+  "nav": {
+    "back": "Back",
+    "next": "Next",
+    "processing": "Processing..."
+  },
+  "logs": {
+    "healthCheckStart": "[SetupWizard] Starting health check",
+    "healthCheckAttempt": "[SetupWizard] Health check attempt {{attempt}}/3",
+    "healthCheckResponse": "[SetupWizard] Health check response:",
+    "healthCheckSuccess": "[SetupWizard] Health check succeeded",
+    "healthCheckFailed": "[SetupWizard] Health check failed (attempt {{attempt}}/3):",
+    "pingStart": "[SetupWizard] Starting Claude Code ping test",
+    "pingResult": "[SetupWizard] Ping result:",
+    "error": "[SetupWizard] Error:"
+  },
+  "errors": {
+    "nameRequired": "Connection name is required",
+    "baseUrlRequired": "Claude Code URL is required",
+    "wsUrlRequired": "WebSocket URL is required",
+    "tokenRequired": "Token is required",
+    "passwordRequired": "Password is required",
+    "missingProfileId": "Missing required parameter: profileId={{profileId}}",
+    "localApiUnresponsive": "Local API server did not respond. Last error: {{error}}",
+    "pingFailed": "Connection test failed: {{error}}",
+    "unknown": "Unknown error"
+  }
+}

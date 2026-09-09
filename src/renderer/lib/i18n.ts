@@ -48,8 +48,11 @@ i18n
       'audit',
       'config',
       'deployment',
+      'deployment-detail',
       'operations',
-      'help'
+      'help',
+      'hermes',
+      'auto-setup'
     ],
     defaultNS: 'common',
     interpolation: {

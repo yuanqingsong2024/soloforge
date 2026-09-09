@@ -1,0 +1,103 @@
+{
+  "steps": {
+    "exportOptions": {
+      "title": "Select Options",
+      "description": "Choose what to export"
+    },
+    "exportPreview": {
+      "title": "Review & Confirm",
+      "description": "Review the data to export"
+    },
+    "exportDownload": {
+      "title": "Download Backup",
+      "description": "Download the backup file"
+    },
+    "importUpload": {
+      "title": "Upload File",
+      "description": "Upload the backup file"
+    },
+    "importPreview": {
+      "title": "Preview Data",
+      "description": "Preview what will be imported"
+    },
+    "importConfigure": {
+      "title": "Configure Import",
+      "description": "Configure import options"
+    },
+    "importRunning": {
+      "title": "Importing",
+      "description": "Run the import"
+    }
+  },
+  "options": {
+    "title": "Select Options",
+    "description": "Choose what to include in the backup",
+    "includeChangeRequests": "Include change request history",
+    "includeChangeRequestsHint": "Include all change request records and approval history",
+    "includeSnapshots": "Include latest snapshots",
+    "includeSnapshotsHint": "Include DESIRED and ACTUAL configuration snapshots",
+    "includeChangeRequestsLabel": "Include change requests:",
+    "includeSnapshotsLabel": "Include snapshots:",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "exportPreview": {
+    "title": "Confirm Export",
+    "description": "Confirm the options below, then click \"Start Export\"",
+    "workspaceId": "Workspace ID:"
+  },
+  "exportSuccess": {
+    "title": "Export Successful",
+    "generated": "Backup package generated with {{count}} records",
+    "copy": "Copy to Clipboard",
+    "download": "Download Backup File"
+  },
+  "importUpload": {
+    "title": "Upload File",
+    "description": "Upload the backup JSON file exported earlier",
+    "fileLabel": "Select Backup File"
+  },
+  "importPreview": {
+    "title": "Preview Backup Data",
+    "description": "Confirm backup file contents",
+    "columnKey": "Field",
+    "columnValue": "Value"
+  },
+  "importConfigure": {
+    "title": "Configure Import",
+    "description": "Configure import options",
+    "newWorkspace": "Import as a New Workspace",
+    "newWorkspaceHint": "Recommended: creates a new Workspace without affecting existing data",
+    "targetWorkspaceId": "Target Workspace ID",
+    "targetWorkspacePlaceholder": "Enter an existing Workspace ID",
+    "notice": "Note",
+    "noticeHint": "If prompted that credentials are missing after import, re-enter them on the connection settings page"
+  },
+  "importing": {
+    "title": "Importing...",
+    "description": "Please wait patiently and do not close the page",
+    "progress": "Import progress"
+  },
+  "importResult": {
+    "success": "Import Successful",
+    "failed": "Import Failed",
+    "newWorkspaceId": "New Workspace ID:",
+    "warnings": "Warnings",
+    "credentialsNeeded": "Credentials need to be re-entered"
+  },
+  "actions": {
+    "next": "Next",
+    "back": "Back",
+    "exportStart": "Start Export",
+    "importStart": "Start Import",
+    "backToList": "Back to List"
+  },
+  "toast": {
+    "exportFailed": "Export failed",
+    "importFailed": "Import failed",
+    "copied": "Copied",
+    "copiedBody": "Backup package copied to clipboard",
+    "fileError": "File error",
+    "invalidJson": "Invalid JSON file"
+  }
+}

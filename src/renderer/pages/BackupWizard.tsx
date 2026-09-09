@@ -9,6 +9,7 @@ import { ThemeCheckbox } from '../components/ui/FormFields'
 import { Button } from '../components/ui'
 import { apiFetch, ApiResponse } from '../lib/api'
 import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import { readWorkspaceId } from '../lib/storage'
 import { useToast } from '../components/ui/Toast'
 
@@ -38,18 +39,18 @@ interface ImportResult {
 }
 
 // 导出向导步骤
-const EXPORT_STEPS = [
-  { id: 'options', title: '选择选项', description: '选择导出内容' },
-  { id: 'preview', title: '预览确认', description: '确认导出数据' },
-  { id: 'download', title: '下载备份', description: '下载备份文件' },
+const getExportSteps = (t: TFunction) => [
+  { id: 'options', title: t('backup-wizard:steps.exportOptions.title'), description: t('backup-wizard:steps.exportOptions.description') },
+  { id: 'preview', title: t('backup-wizard:steps.exportPreview.title'), description: t('backup-wizard:steps.exportPreview.description') },
+  { id: 'download', title: t('backup-wizard:steps.exportDownload.title'), description: t('backup-wizard:steps.exportDownload.description') },
 ]
 
 // 导入向导步骤
-const IMPORT_STEPS = [
-  { id: 'upload', title: '上传文件', description: '上传备份文件' },
-  { id: 'preview', title: '预览数据', description: '预览导入内容' },
-  { id: 'configure', title: '配置导入', description: '配置导入选项' },
-  { id: 'importing', title: '正在导入', description: '执行导入' },
+const getImportSteps = (t: TFunction) => [
+  { id: 'upload', title: t('backup-wizard:steps.importUpload.title'), description: t('backup-wizard:steps.importUpload.description') },
+  { id: 'preview', title: t('backup-wizard:steps.importPreview.title'), description: t('backup-wizard:steps.importPreview.description') },
+  { id: 'configure', title: t('backup-wizard:steps.importConfigure.title'), description: t('backup-wizard:steps.importConfigure.description') },
+  { id: 'importing', title: t('backup-wizard:steps.importRunning.title'), description: t('backup-wizard:steps.importRunning.description') },
 ]
 
 /**
@@ -85,18 +86,18 @@ export function ExportWizard({ onComplete: _onComplete }: { onComplete?: () => v
       setCurrentStep(2) // 跳转到下载步骤
     } catch (error) {
       console.error('Export failed:', error)
-      showError('导出失败', error instanceof Error ? error.message : String(error))
+      showError(t('backup-wizard:toast.exportFailed'), error instanceof Error ? error.message : String(error))
     } finally {
       setLoading(false)
     }
-  }, [workspaceId, includeChangeRequests, includeSnapshots, showError])
+  }, [workspaceId, includeChangeRequests, includeSnapshots, showError, t])
 
   const handleCopyToClipboard = useCallback(async () => {
     if (exportedPack) {
       await navigator.clipboard.writeText(JSON.stringify(exportedPack, null, 2))
-      showInfo('已复制', '备份包已复制到剪贴板')
+      showInfo(t('backup-wizard:toast.copied'), t('backup-wizard:toast.copiedBody'))
     }
-  }, [exportedPack, showInfo])
+  }, [exportedPack, showInfo, t])
 
   const handleDownload = useCallback(() => {
     if (exportedPack) {
@@ -116,9 +117,9 @@ export function ExportWizard({ onComplete: _onComplete }: { onComplete?: () => v
         return (
           <div className="space-y-6">
             <div>
-              <h3 className="text-lg font-semibold mb-2">{t('backup:wizard.exportOptions')}</h3>
+              <h3 className="text-lg font-semibold mb-2">{t('backup-wizard:options.title')}</h3>
               <p className="text-sm text-[hsl(var(--muted-foreground))]">
-                选择要包含在备份中的数据
+                {t('backup-wizard:options.description')}
               </p>
             </div>
 
@@ -129,9 +130,9 @@ export function ExportWizard({ onComplete: _onComplete }: { onComplete?: () => v
                   onChange={(e) => setIncludeChangeRequests(e.target.checked)}
                 />
                 <div>
-                  <div className="font-medium">包含变更单历史</div>
+                  <div className="font-medium">{t('backup-wizard:options.includeChangeRequests')}</div>
                   <div className="text-sm text-[hsl(var(--muted-foreground))]">
-                    包含所有变更请求记录和审批历史
+                    {t('backup-wizard:options.includeChangeRequestsHint')}
                   </div>
                 </div>
               </label>
@@ -142,9 +143,9 @@ export function ExportWizard({ onComplete: _onComplete }: { onComplete?: () => v
                   onChange={(e) => setIncludeSnapshots(e.target.checked)}
                 />
                 <div>
-                  <div className="font-medium">包含最新快照</div>
+                  <div className="font-medium">{t('backup-wizard:options.includeSnapshots')}</div>
                   <div className="text-sm text-[hsl(var(--muted-foreground))]">
-                    包含 DESIRED 和 ACTUAL 配置快照
+                    {t('backup-wizard:options.includeSnapshotsHint')}
                   </div>
                 </div>
               </label>
@@ -156,24 +157,24 @@ export function ExportWizard({ onComplete: _onComplete }: { onComplete?: () => v
         return (
           <div className="space-y-6">
             <div>
-              <h3 className="text-lg font-semibold mb-2">确认导出</h3>
+              <h3 className="text-lg font-semibold mb-2">{t('backup-wizard:exportPreview.title')}</h3>
               <p className="text-sm text-[hsl(var(--muted-foreground))]">
-                确认以下选项后点击"开始导出"
+                {t('backup-wizard:exportPreview.description')}
               </p>
             </div>
 
             <div className="rounded-lg border border-[hsl(var(--border))] p-4 space-y-2">
               <div className="flex justify-between">
-                <span className="text-[hsl(var(--muted-foreground))]">Workspace ID:</span>
+                <span className="text-[hsl(var(--muted-foreground))]">{t('backup-wizard:exportPreview.workspaceId')}</span>
                 <span className="font-mono text-sm">{workspaceId}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[hsl(var(--muted-foreground))]">包含变更单:</span>
-                <span>{includeChangeRequests ? '是' : '否'}</span>
+                <span className="text-[hsl(var(--muted-foreground))]">{t('backup-wizard:options.includeChangeRequestsLabel')}</span>
+                <span>{includeChangeRequests ? t('backup-wizard:options.yes') : t('backup-wizard:options.no')}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[hsl(var(--muted-foreground))]">包含快照:</span>
-                <span>{includeSnapshots ? '是' : '否'}</span>
+                <span className="text-[hsl(var(--muted-foreground))]">{t('backup-wizard:options.includeSnapshotsLabel')}</span>
+                <span>{includeSnapshots ? t('backup-wizard:options.yes') : t('backup-wizard:options.no')}</span>
               </div>
             </div>
           </div>
@@ -188,18 +189,18 @@ export function ExportWizard({ onComplete: _onComplete }: { onComplete?: () => v
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                 </svg>
               </div>
-              <h3 className="text-lg font-semibold mb-2">导出成功</h3>
+              <h3 className="text-lg font-semibold mb-2">{t('backup-wizard:exportSuccess.title')}</h3>
               <p className="text-sm text-[hsl(var(--muted-foreground))]">
-                备份包已生成，共 {exportedPack?.metadata.itemCount} 条记录
+                {t('backup-wizard:exportSuccess.generated', { count: exportedPack?.metadata.itemCount })}
               </p>
             </div>
 
             <div className="flex gap-3 justify-center">
               <Button variant="secondary" onClick={handleCopyToClipboard}>
-                复制到剪贴板
+                {t('backup-wizard:exportSuccess.copy')}
               </Button>
               <Button onClick={handleDownload}>
-                下载备份文件
+                {t('backup-wizard:exportSuccess.download')}
               </Button>
             </div>
           </div>
@@ -212,11 +213,11 @@ export function ExportWizard({ onComplete: _onComplete }: { onComplete?: () => v
 
   return (
     <Wizard
-      steps={EXPORT_STEPS}
+      steps={getExportSteps(t)}
       currentStep={currentStep}
-      nextLabel="下一步"
-      backLabel="上一步"
-      completeLabel="开始导出"
+      nextLabel={t('backup-wizard:actions.next')}
+      backLabel={t('backup-wizard:actions.back')}
+      completeLabel={t('backup-wizard:actions.exportStart')}
       nextDisabled={currentStep === 1}
       loading={loading}
       onNext={currentStep === 1 ? handleExport : undefined}
@@ -249,11 +250,11 @@ export function ImportWizard({ onComplete }: { onComplete?: () => void }) {
         const data = JSON.parse(e.target?.result as string)
         setImportData(data)
       } catch {
-        showError('文件错误', '无效的 JSON 文件')
+        showError(t('backup-wizard:toast.fileError'), t('backup-wizard:toast.invalidJson'))
       }
     }
     reader.readAsText(file)
-  }, [showError])
+  }, [showError, t])
 
   const handleImport = useCallback(async () => {
     if (!importData) return
@@ -286,11 +287,11 @@ export function ImportWizard({ onComplete }: { onComplete?: () => void }) {
       setCurrentStep(3) // 跳转到完成步骤
     } catch (error) {
       console.error('Import failed:', error)
-      showError('导入失败', error instanceof Error ? error.message : String(error))
+      showError(t('backup-wizard:toast.importFailed'), error instanceof Error ? error.message : String(error))
     } finally {
       setLoading(false)
     }
-  }, [importData, createNewWorkspace, targetWorkspaceId, showError])
+  }, [importData, createNewWorkspace, targetWorkspaceId, showError, t])
 
   const previewData = useMemo(() => {
     if (!importData) return []
@@ -309,16 +310,16 @@ export function ImportWizard({ onComplete }: { onComplete?: () => void }) {
         return (
           <div className="space-y-6">
             <div>
-              <h3 className="text-lg font-semibold mb-2">{t('backup:wizard.uploadBackup')}</h3>
+              <h3 className="text-lg font-semibold mb-2">{t('backup-wizard:importUpload.title')}</h3>
               <p className="text-sm text-[hsl(var(--muted-foreground))]">
-                上传之前导出的备份 JSON 文件
+                {t('backup-wizard:importUpload.description')}
               </p>
             </div>
 
             <FileUpload
               accept=".json"
               onFileSelect={handleFileSelect}
-              label="选择备份文件"
+              label={t('backup-wizard:importUpload.fileLabel')}
             />
           </div>
         )
@@ -327,9 +328,9 @@ export function ImportWizard({ onComplete }: { onComplete?: () => void }) {
         return (
           <div className="space-y-6">
             <div>
-              <h3 className="text-lg font-semibold mb-2">预览备份数据</h3>
+              <h3 className="text-lg font-semibold mb-2">{t('backup-wizard:importPreview.title')}</h3>
               <p className="text-sm text-[hsl(var(--muted-foreground))]">
-                确认备份文件内容
+                {t('backup-wizard:importPreview.description')}
               </p>
             </div>
 
@@ -337,8 +338,8 @@ export function ImportWizard({ onComplete }: { onComplete?: () => void }) {
               <PreviewTable
                 data={previewData}
                 columns={[
-                  { key: 'key', label: '属性' },
-                  { key: 'value', label: '值' }
+                  { key: 'key', label: t('backup-wizard:importPreview.columnKey') },
+                  { key: 'value', label: t('backup-wizard:importPreview.columnValue') }
                 ]}
               />
             )}
@@ -349,9 +350,9 @@ export function ImportWizard({ onComplete }: { onComplete?: () => void }) {
         return (
           <div className="space-y-6">
             <div>
-              <h3 className="text-lg font-semibold mb-2">{t('backup:wizard.configureImport')}</h3>
+              <h3 className="text-lg font-semibold mb-2">{t('backup-wizard:importConfigure.title')}</h3>
               <p className="text-sm text-[hsl(var(--muted-foreground))]">
-                配置导入选项
+                {t('backup-wizard:importConfigure.description')}
               </p>
             </div>
 
@@ -362,21 +363,21 @@ export function ImportWizard({ onComplete }: { onComplete?: () => void }) {
                   onChange={(e) => setCreateNewWorkspace(e.target.checked)}
                 />
                 <div>
-                  <div className="font-medium">导入为新 Workspace</div>
+                  <div className="font-medium">{t('backup-wizard:importConfigure.newWorkspace')}</div>
                   <div className="text-sm text-[hsl(var(--muted-foreground))]">
-                    推荐：创建新的 Workspace，不会影响现有数据
+                    {t('backup-wizard:importConfigure.newWorkspaceHint')}
                   </div>
                 </div>
               </label>
 
               {!createNewWorkspace && (
                 <div className="p-4 rounded-lg border border-[hsl(var(--border))]">
-                  <label className="block text-sm font-medium mb-2">目标 Workspace ID</label>
+                  <label className="block text-sm font-medium mb-2">{t('backup-wizard:importConfigure.targetWorkspaceId')}</label>
                   <input
                     type="text"
                     value={targetWorkspaceId}
                     onChange={(e) => setTargetWorkspaceId(e.target.value)}
-                    placeholder="输入现有 Workspace ID"
+                    placeholder={t('backup-wizard:importConfigure.targetWorkspacePlaceholder')}
                     className="w-full px-3 py-2 rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-[hsl(var(--foreground))]"
                   />
                 </div>
@@ -388,9 +389,9 @@ export function ImportWizard({ onComplete }: { onComplete?: () => void }) {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                   </svg>
                   <div className="text-sm">
-                    <div className="font-medium">注意</div>
+                    <div className="font-medium">{t('backup-wizard:importConfigure.notice')}</div>
                     <div className="text-[hsl(var(--muted-foreground))]">
-                      导入后如提示缺少凭证，请到连接设置页面重新填写
+                      {t('backup-wizard:importConfigure.noticeHint')}
                     </div>
                   </div>
                 </div>
@@ -405,12 +406,12 @@ export function ImportWizard({ onComplete }: { onComplete?: () => void }) {
             {loading ? (
               <>
                 <div className="text-center">
-                  <h3 className="text-lg font-semibold mb-2">正在导入...</h3>
+                  <h3 className="text-lg font-semibold mb-2">{t('backup-wizard:importing.title')}</h3>
                   <p className="text-sm text-[hsl(var(--muted-foreground))]">
-                    请耐心等待，不要关闭页面
+                    {t('backup-wizard:importing.description')}
                   </p>
                 </div>
-                <ProgressBar progress={progress} label="导入进度" />
+                <ProgressBar progress={progress} label={t('backup-wizard:importing.progress')} />
               </>
             ) : importResult ? (
               <>
@@ -431,14 +432,14 @@ export function ImportWizard({ onComplete }: { onComplete?: () => void }) {
                     )}
                   </div>
                   <h3 className="text-lg font-semibold mb-2">
-                    {importResult.success ? '导入成功' : '导入失败'}
+                    {importResult.success ? t('backup-wizard:importResult.success') : t('backup-wizard:importResult.failed')}
                   </h3>
                 </div>
 
                 {importResult.workspaceId && (
                   <div className="p-4 rounded-lg border border-[hsl(var(--border))]">
                     <div className="text-sm">
-                      <div className="text-[hsl(var(--muted-foreground))]">新 Workspace ID:</div>
+                      <div className="text-[hsl(var(--muted-foreground))]">{t('backup-wizard:importResult.newWorkspaceId')}</div>
                       <div className="font-mono mt-1">{importResult.workspaceId}</div>
                     </div>
                   </div>
@@ -446,7 +447,7 @@ export function ImportWizard({ onComplete }: { onComplete?: () => void }) {
 
                 {importResult.warnings.length > 0 && (
                   <div className="p-4 rounded-lg border border-[hsl(var(--google-yellow)_/_0.3)] bg-[hsl(var(--google-yellow)_/_0.1)]">
-                    <div className="text-sm font-medium mb-2">警告</div>
+                    <div className="text-sm font-medium mb-2">{t('backup-wizard:importResult.warnings')}</div>
                     <ul className="text-sm space-y-1">
                       {importResult.warnings.map((w, i) => (
                         <li key={i}>• {w}</li>
@@ -457,7 +458,7 @@ export function ImportWizard({ onComplete }: { onComplete?: () => void }) {
 
                 {importResult.credentialsNeeded.length > 0 && (
                   <div className="p-4 rounded-lg border border-[hsl(var(--google-red)_/_0.3)] bg-[hsl(var(--google-red)_/_0.1)]">
-                    <div className="text-sm font-medium mb-2">需要重新填写凭证</div>
+                    <div className="text-sm font-medium mb-2">{t('backup-wizard:importResult.credentialsNeeded')}</div>
                     <ul className="text-sm space-y-1">
                       {importResult.credentialsNeeded.map((c, i) => (
                         <li key={i}>• {c}</li>
@@ -468,7 +469,7 @@ export function ImportWizard({ onComplete }: { onComplete?: () => void }) {
 
                 <div className="flex justify-center gap-3">
                   <Button variant="secondary" onClick={onComplete}>
-                    返回列表
+                    {t('backup-wizard:actions.backToList')}
                   </Button>
                 </div>
               </>
@@ -483,11 +484,11 @@ export function ImportWizard({ onComplete }: { onComplete?: () => void }) {
 
   return (
     <Wizard
-      steps={IMPORT_STEPS}
+      steps={getImportSteps(t)}
       currentStep={currentStep}
-      nextLabel="下一步"
-      backLabel="上一步"
-      completeLabel="开始导入"
+      nextLabel={t('backup-wizard:actions.next')}
+      backLabel={t('backup-wizard:actions.back')}
+      completeLabel={t('backup-wizard:actions.importStart')}
       nextDisabled={currentStep === 0 && !importData || currentStep === 2}
       loading={loading}
       onNext={currentStep === 2 ? handleImport : undefined}

@@ -9,6 +9,7 @@
  */
 
 import { useState, useEffect, useCallback } from 'react'
+import { useTranslation } from 'react-i18next'
 import { apiFetch } from '../lib/api'
 import { LoadingState } from '../components/ui'
 import { useToast } from '../components/ui/Toast'
@@ -66,6 +67,7 @@ interface WorkerStats {
 // ============================================
 
 export default function HermesWorkersPage() {
+  const { t } = useTranslation(['hermes', 'common'])
   const { success, error: showError, warning: showWarning } = useToast()
   const [activeTab, setActiveTab] = useState<'workers' | 'tasks' | 'dispatch'>('workers')
   const [workers, setWorkers] = useState<HermesWorker[]>([])
@@ -108,7 +110,6 @@ export default function HermesWorkersPage() {
     }
   })
 
-  // 任务派发表单状态
   const [dispatchForm, setDispatchForm] = useState({
     taskType: 'general',
     prompt: '',
@@ -131,7 +132,7 @@ export default function HermesWorkersPage() {
       if (tasksRes.success) setTasks(tasksRes.data || [])
       if (statsRes.success) setStats(statsRes.data || null)
     } catch (err) {
-      setError(err instanceof Error ? err.message : '加载数据失败')
+      setError(err instanceof Error ? err.message : t('hermes:message.loadFailed'))
     } finally {
       setLoading(false)
     }
@@ -149,13 +150,13 @@ export default function HermesWorkersPage() {
         { method: 'POST' }
       )
       if (result.success) {
-        success('健康检查成功', `延迟: ${result.latency}ms`)
+        success(t('hermes:health.success'), `${t('hermes:health.success')}: ${result.latency}ms`)
       } else {
-        showError('健康检查失败', result.error || 'Worker 无响应')
+        showError(t('hermes:health.failed'), result.error || t('hermes:health.noResponse'))
       }
       void loadData()
     } catch (err) {
-      showError('健康检查失败', err instanceof Error ? err.message : '未知错误')
+      showError(t('hermes:health.failed'), err instanceof Error ? err.message : t('hermes:message.unknownError'))
     }
   }
 
@@ -178,7 +179,7 @@ export default function HermesWorkersPage() {
       resetWorkerForm()
       void loadData()
     } catch (err) {
-      showError('保存失败', err instanceof Error ? err.message : '未知错误')
+      showError(t('hermes:message.saveFailed'), err instanceof Error ? err.message : t('hermes:message.unknownError'))
     }
   }
 
@@ -193,17 +194,17 @@ export default function HermesWorkersPage() {
     setConfirmDeleteWorker(null)
     try {
       await apiFetch(`/api/hermes/workers/${workerId}`, { method: 'DELETE' })
-      success('删除成功', 'Worker 已删除')
+      success(t('hermes:message.deleteSuccess'), t('hermes:message.deleted'))
       void loadData()
     } catch (err) {
-      showError('删除失败', err instanceof Error ? err.message : '未知错误')
+      showError(t('hermes:message.deleteFailed'), err instanceof Error ? err.message : t('hermes:message.unknownError'))
     }
   }
 
   // 派发任务
   const handleDispatch = async () => {
     if (!dispatchForm.prompt.trim()) {
-      showWarning('输入错误', '请输入任务描述')
+      showWarning(t('hermes:form.inputError'), t('hermes:form.taskDescription'))
       return
     }
     try {
@@ -220,13 +221,13 @@ export default function HermesWorkersPage() {
         })
       })
       if (result.success) {
-        success('任务已派发', `派发到 ${result.data.workerName}，任务ID: ${result.data.taskId}`)
+        success(t('hermes:message.dispatchSuccess'), t('hermes:message.dispatchDetail', { workerName: result.data.workerName, taskId: result.data.taskId }))
         setDispatchForm({ taskType: 'general', prompt: '', preferredWorkerId: '', requireApproval: false })
         setActiveTab('tasks')
         void loadData()
       }
     } catch (err) {
-      showError('派发失败', err instanceof Error ? err.message : '未知错误')
+      showError(t('hermes:message.dispatchFailed'), err instanceof Error ? err.message : t('hermes:message.unknownError'))
     }
   }
 
@@ -241,10 +242,10 @@ export default function HermesWorkersPage() {
     setConfirmCancelTask(null)
     try {
       await apiFetch(`/api/hermes/tasks/${taskId}/cancel`, { method: 'POST' })
-      success('任务已取消')
+      success(t('hermes:message.cancelSuccess'))
       void loadData()
     } catch (err) {
-      showError('取消失败', err instanceof Error ? err.message : '未知错误')
+      showError(t('hermes:message.cancelFailed'), err instanceof Error ? err.message : t('hermes:message.unknownError'))
     }
   }
 
@@ -312,15 +313,15 @@ export default function HermesWorkersPage() {
   }
 
   if (loading) {
-    return <LoadingState message="加载 Hermes Workers 中..." />
+    return <LoadingState message={t('hermes:message.loading') + '...'} />
   }
 
   if (error) {
     return (
       <div className="p-4 bg-red-50 text-red-700 rounded-lg">
-        错误: {error}
+        {t('hermes:form.inputError')}: {error}
         <button onClick={() => void loadData()} className="ml-4 underline">
-          重试
+          {t('hermes:retry')}
         </button>
       </div>
     )
@@ -332,14 +333,14 @@ export default function HermesWorkersPage() {
       {/* 页面标题 */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Hermes Workers</h1>
-          <p className="text-gray-500 mt-1">管理 Hermes Agent Worker 和任务派发</p>
+          <h1 className="text-2xl font-bold text-gray-900">{t('hermes:pageTitle')}</h1>
+          <p className="text-gray-500 mt-1">{t('hermes:subtitle')}</p>
         </div>
         <button
           onClick={() => void loadData()}
           className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
         >
-          刷新
+          {t('hermes:action.refresh')}
         </button>
       </div>
 
@@ -348,19 +349,19 @@ export default function HermesWorkersPage() {
         <div className="grid grid-cols-4 gap-4 mb-6">
           <div className="bg-white p-4 rounded-lg shadow">
             <div className="text-2xl font-bold text-gray-900">{stats.total}</div>
-            <div className="text-gray-500 text-sm">总 Worker 数</div>
+            <div className="text-gray-500 text-sm">{t('hermes:stats.totalWorkers')}</div>
           </div>
           <div className="bg-white p-4 rounded-lg shadow">
             <div className="text-2xl font-bold text-green-600">{stats.byHealth.healthy || 0}</div>
-            <div className="text-gray-500 text-sm">健康</div>
+            <div className="text-gray-500 text-sm">{t('hermes:stats.healthy')}</div>
           </div>
           <div className="bg-white p-4 rounded-lg shadow">
             <div className="text-2xl font-bold text-yellow-600">{stats.byHealth.degraded || 0}</div>
-            <div className="text-gray-500 text-sm">降级</div>
+            <div className="text-gray-500 text-sm">{t('hermes:stats.degraded')}</div>
           </div>
           <div className="bg-white p-4 rounded-lg shadow">
             <div className="text-2xl font-bold text-red-600">{stats.byHealth.offline || 0}</div>
-            <div className="text-gray-500 text-sm">离线</div>
+            <div className="text-gray-500 text-sm">{t('hermes:stats.offline')}</div>
           </div>
         </div>
       )}
@@ -378,7 +379,7 @@ export default function HermesWorkersPage() {
                   : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
               }`}
             >
-              {tab === 'workers' ? 'Workers' : tab === 'tasks' ? '任务' : '派发任务'}
+              {tab === 'workers' ? 'Workers' : tab === 'tasks' ? t('hermes:task.title') : t('hermes:action.dispatch')}
             </button>
           ))}
         </nav>
@@ -388,7 +389,7 @@ export default function HermesWorkersPage() {
       {activeTab === 'workers' && (
         <div className="space-y-4">
           <div className="flex justify-between items-center">
-            <h2 className="text-lg font-medium">Worker 列表</h2>
+            <h2 className="text-lg font-medium">{t('hermes:worker.list')}</h2>
             <button
               onClick={() => {
                 setEditingWorker(null)
@@ -397,25 +398,25 @@ export default function HermesWorkersPage() {
               }}
               className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
             >
-              添加 Worker
+              {t('hermes:worker.add')}
             </button>
           </div>
 
           {workers.length === 0 ? (
             <div className="text-center py-12 text-gray-500">
-              暂无 Worker，点击上方按钮添加
+              {t('hermes:table.emptyWorkers')}
             </div>
           ) : (
             <div className="bg-white shadow rounded-lg overflow-hidden">
               <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-gray-50">
                   <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">名称</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">地址</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">状态</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">能力</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">最后检查</th>
-                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">操作</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{t('hermes:table.name')}</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{t('hermes:table.url')}</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{t('hermes:table.status')}</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{t('hermes:table.capability')}</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{t('hermes:table.lastCheck')}</th>
+                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">{t('hermes:table.actions')}</th>
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
@@ -433,7 +434,7 @@ export default function HermesWorkersPage() {
                           {renderStatusBadge(worker.lastHealthStatus || 'unknown')}
                           {!worker.enabled && (
                             <span className="px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600">
-                              已禁用
+                              {t('hermes:table.disabled')}
                             </span>
                           )}
                         </div>
@@ -459,19 +460,19 @@ export default function HermesWorkersPage() {
                           onClick={() => void handlePing(worker.id)}
                           className="text-blue-600 hover:text-blue-800 mr-3"
                         >
-                          检查
+                          {t('hermes:action.check')}
                         </button>
                         <button
                           onClick={() => openEditWorker(worker)}
                           className="text-gray-600 hover:text-gray-900 mr-3"
                         >
-                          编辑
+                          {t('hermes:action.edit')}
                         </button>
                         <button
                           onClick={() => handleDeleteWorkerClick(worker.id)}
                           className="text-red-600 hover:text-red-800"
                         >
-                          删除
+                          {t('hermes:action.delete')}
                         </button>
                       </td>
                     </tr>
@@ -486,22 +487,22 @@ export default function HermesWorkersPage() {
       {/* 任务列表 */}
       {activeTab === 'tasks' && (
         <div className="space-y-4">
-          <h2 className="text-lg font-medium">任务历史</h2>
+          <h2 className="text-lg font-medium">{t('hermes:task.history')}</h2>
 
           {tasks.length === 0 ? (
-            <div className="text-center py-12 text-gray-500">暂无任务</div>
+            <div className="text-center py-12 text-gray-500">{t('hermes:table.emptyTasks')}</div>
           ) : (
             <div className="bg-white shadow rounded-lg overflow-hidden">
               <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-gray-50">
                   <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">类型</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">描述</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">状态</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Worker</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">时间</th>
-                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">操作</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{t('hermes:table.id')}</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{t('hermes:table.type')}</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{t('hermes:table.description')}</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{t('hermes:table.status')}</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{t('hermes:table.worker')}</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{t('hermes:table.time')}</th>
+                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">{t('hermes:table.actions')}</th>
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
@@ -535,7 +536,7 @@ export default function HermesWorkersPage() {
                             onClick={() => handleCancelTaskClick(task.id)}
                             className="text-red-600 hover:text-red-800"
                           >
-                            取消
+                            {t('hermes:task.cancel')}
                           </button>
                         )}
                       </td>
@@ -551,40 +552,40 @@ export default function HermesWorkersPage() {
       {/* 派发任务 */}
       {activeTab === 'dispatch' && (
         <div className="max-w-2xl">
-          <h2 className="text-lg font-medium mb-4">派发新任务</h2>
+          <h2 className="text-lg font-medium mb-4">{t('hermes:task.dispatchNew')}</h2>
           <div className="bg-white shadow rounded-lg p-6 space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">任务类型</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">{t('hermes:form.taskType')}</label>
               <select
                 value={dispatchForm.taskType}
                 onChange={(e) => setDispatchForm({ ...dispatchForm, taskType: e.target.value })}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               >
-                <option value="code">代码开发</option>
-                <option value="analysis">数据分析</option>
-                <option value="general">通用任务</option>
+                <option value="code">{t('hermes:option.code')}</option>
+                <option value="analysis">{t('hermes:option.analysis')}</option>
+                <option value="general">{t('hermes:option.general')}</option>
               </select>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">任务描述</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">{t('hermes:form.taskDescription')}</label>
               <textarea
                 value={dispatchForm.prompt}
                 onChange={(e) => setDispatchForm({ ...dispatchForm, prompt: e.target.value })}
                 rows={6}
-                placeholder="描述你要完成的任务..."
+                placeholder={t('hermes:form.promptPlaceholder')}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">指定 Worker（可选）</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">{t('hermes:form.preferredWorker')}</label>
               <select
                 value={dispatchForm.preferredWorkerId}
                 onChange={(e) => setDispatchForm({ ...dispatchForm, preferredWorkerId: e.target.value })}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               >
-                <option value="">自动选择</option>
+                <option value="">{t('hermes:form.autoSelect')}</option>
                 {workers.filter((w) => w.enabled).map((worker) => (
                   <option key={worker.id} value={worker.id}>
                     {worker.name}
@@ -602,7 +603,7 @@ export default function HermesWorkersPage() {
                 className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
               />
               <label htmlFor="requireApproval" className="ml-2 text-sm text-gray-700">
-                需要审批
+                {t('hermes:form.requireApproval')}
               </label>
             </div>
 
@@ -611,7 +612,7 @@ export default function HermesWorkersPage() {
                 onClick={() => void handleDispatch()}
                 className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
               >
-                派发任务
+                {t('hermes:action.dispatch')}
               </button>
             </div>
           </div>
@@ -623,12 +624,12 @@ export default function HermesWorkersPage() {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg shadow-xl w-full max-w-lg p-6">
             <h3 className="text-lg font-medium mb-4">
-              {editingWorker ? '编辑 Worker' : '添加 Worker'}
+              {editingWorker ? t('hermes:worker.edit') : t('hermes:worker.add')}
             </h3>
 
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">名称</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{t('hermes:form.name')}</label>
                 <input
                   type="text"
                   value={workerForm.name}
@@ -638,7 +639,7 @@ export default function HermesWorkersPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">描述</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{t('hermes:form.description')}</label>
                 <input
                   type="text"
                   value={workerForm.description}
@@ -648,7 +649,7 @@ export default function HermesWorkersPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">API 地址</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{t('hermes:form.baseUrl')}</label>
                 <input
                   type="text"
                   value={workerForm.baseUrl}
@@ -658,7 +659,7 @@ export default function HermesWorkersPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">WebSocket 地址（可选）</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{t('hermes:form.wsUrl')}</label>
                 <input
                   type="text"
                   value={workerForm.wsUrl}
@@ -668,18 +669,18 @@ export default function HermesWorkersPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">认证 Token（可选）</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{t('hermes:form.authToken')}</label>
                 <input
                   type="password"
                   value={workerForm.authToken}
                   onChange={(e) => setWorkerForm({ ...workerForm, authToken: e.target.value })}
-                  placeholder={editingWorker ? '留空则不修改' : ''}
+                  placeholder={editingWorker ? t('hermes:form.leaveBlank') : ''}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">能力</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{t('hermes:form.capability')}</label>
                 <div className="space-y-2">
                   {(['code', 'analysis', 'general'] as const).map((cap) => (
                     <label key={cap} className="flex items-center">
@@ -709,13 +710,13 @@ export default function HermesWorkersPage() {
                 }}
                 className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
               >
-                取消
+                {t('hermes:form.cancel')}
               </button>
               <button
                 onClick={() => void handleSaveWorker()}
                 className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
               >
-                保存
+                {t('hermes:action.save')}
               </button>
             </div>
           </div>
@@ -727,9 +728,9 @@ export default function HermesWorkersPage() {
       open={confirmDeleteWorker !== null}
       onClose={() => setConfirmDeleteWorker(null)}
       onConfirm={handleDeleteWorker}
-      title="确认删除 Worker"
-      description="确定要删除这个 Worker 吗？此操作不可撤销。"
-      confirmText="确认删除"
+      title={t('hermes:dialog.deleteTitle')}
+      description={t('hermes:dialog.deleteDescription')}
+      confirmText={t('hermes:dialog.deleteConfirm')}
       variant="danger"
     />
 
@@ -737,9 +738,9 @@ export default function HermesWorkersPage() {
       open={confirmCancelTask !== null}
       onClose={() => setConfirmCancelTask(null)}
       onConfirm={handleCancelTask}
-      title="确认取消任务"
-      description="确定要取消这个任务吗？"
-      confirmText="确认取消"
+      title={t('hermes:dialog.cancelTitle')}
+      description={t('hermes:dialog.cancelDescription')}
+      confirmText={t('hermes:dialog.cancelConfirm')}
       variant="warning"
     />
     </>

@@ -1,0 +1,103 @@
+{
+  "steps": {
+    "exportOptions": {
+      "title": "选择选项",
+      "description": "选择导出内容"
+    },
+    "exportPreview": {
+      "title": "预览确认",
+      "description": "确认导出数据"
+    },
+    "exportDownload": {
+      "title": "下载备份",
+      "description": "下载备份文件"
+    },
+    "importUpload": {
+      "title": "上传文件",
+      "description": "上传备份文件"
+    },
+    "importPreview": {
+      "title": "预览数据",
+      "description": "预览导入内容"
+    },
+    "importConfigure": {
+      "title": "配置导入",
+      "description": "配置导入选项"
+    },
+    "importRunning": {
+      "title": "正在导入",
+      "description": "执行导入"
+    }
+  },
+  "options": {
+    "title": "选择选项",
+    "description": "选择要包含在备份中的数据",
+    "includeChangeRequests": "包含变更单历史",
+    "includeChangeRequestsHint": "包含所有变更请求记录和审批历史",
+    "includeSnapshots": "包含最新快照",
+    "includeSnapshotsHint": "包含 DESIRED 和 ACTUAL 配置快照",
+    "includeChangeRequestsLabel": "包含变更单:",
+    "includeSnapshotsLabel": "包含快照:",
+    "yes": "是",
+    "no": "否"
+  },
+  "exportPreview": {
+    "title": "确认导出",
+    "description": "确认以下选项后点击\"开始导出\"",
+    "workspaceId": "Workspace ID:"
+  },
+  "exportSuccess": {
+    "title": "导出成功",
+    "generated": "备份包已生成，共 {{count}} 条记录",
+    "copy": "复制到剪贴板",
+    "download": "下载备份文件"
+  },
+  "importUpload": {
+    "title": "上传文件",
+    "description": "上传之前导出的备份 JSON 文件",
+    "fileLabel": "选择备份文件"
+  },
+  "importPreview": {
+    "title": "预览备份数据",
+    "description": "确认备份文件内容",
+    "columnKey": "属性",
+    "columnValue": "值"
+  },
+  "importConfigure": {
+    "title": "配置导入",
+    "description": "配置导入选项",
+    "newWorkspace": "导入为新 Workspace",
+    "newWorkspaceHint": "推荐：创建新的 Workspace，不会影响现有数据",
+    "targetWorkspaceId": "目标 Workspace ID",
+    "targetWorkspacePlaceholder": "输入现有 Workspace ID",
+    "notice": "注意",
+    "noticeHint": "导入后如提示缺少凭证，请到连接设置页面重新填写"
+  },
+  "importing": {
+    "title": "正在导入...",
+    "description": "请耐心等待，不要关闭页面",
+    "progress": "导入进度"
+  },
+  "importResult": {
+    "success": "导入成功",
+    "failed": "导入失败",
+    "newWorkspaceId": "新 Workspace ID:",
+    "warnings": "警告",
+    "credentialsNeeded": "需要重新填写凭证"
+  },
+  "actions": {
+    "next": "下一步",
+    "back": "上一步",
+    "exportStart": "开始导出",
+    "importStart": "开始导入",
+    "backToList": "返回列表"
+  },
+  "toast": {
+    "exportFailed": "导出失败",
+    "importFailed": "导入失败",
+    "copied": "已复制",
+    "copiedBody": "备份包已复制到剪贴板",
+    "fileError": "文件错误",
+    "invalidJson": "无效的 JSON 文件"
+  }
+}

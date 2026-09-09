@@ -1,0 +1,150 @@
+{
+  "page": {
+    "title": "Auto Setup Wizard",
+    "description": "A 7-step guided wizard for OpenClaw auto configuration, ideal for quick local setup.",
+    "manualConfig": "Manual Config",
+    "backHome": "Back to Home"
+  },
+  "progress": {
+    "title": "Wizard Progress",
+    "description": "Progresses through detect, decide, execute, and complete phases.",
+    "step1": "1. Auto Detect",
+    "step2": "2. Choose Mode",
+    "step3": "3. Run Bootstrap",
+    "step4": "4. Complete Setup"
+  },
+  "trail": {
+    "title": "7-Step Execution Trail",
+    "description": "The UI shows the current phase in real time and syncs each step status returned by the backend.",
+    "completed": "{{count}} / {{total}} steps completed",
+    "detectionId": "Detection: {{id}}",
+    "profileId": "Profile: {{id}}"
+  },
+  "stepItems": {
+    "detect": {
+      "title": "Detect Local OpenClaw",
+      "description": "Check port 18789 and local running status"
+    },
+    "check_image": {
+      "title": "Check Docker Image",
+      "description": "Confirm a usable Gateway image exists locally"
+    },
+    "deploy": {
+      "title": "Deploy Gateway Automatically",
+      "description": "Start the openclaw-gateway service on this machine"
+    },
+    "health_check": {
+      "title": "Run Health Check",
+      "description": "Wait for the service to be ready and verify health is reachable"
+    },
+    "create_profile": {
+      "title": "Create Connection Profile",
+      "description": "Generate a Local OpenClaw connection profile"
+    },
+    "bind_workspace": {
+      "title": "Bind Current Workspace",
+      "description": "Associate the connection profile with the current workspace"
+    },
+    "test_connection": {
+      "title": "Test Final Connection",
+      "description": "Verify the connection works and finish the auto setup"
+    }
+  },
+  "status": {
+    "running": "Running",
+    "completed": "Completed",
+    "failed": "Failed",
+    "skipped": "Skipped",
+    "pending": "Pending"
+  },
+  "detectSection": {
+    "title": "Detection & Mode Selection",
+    "description": "Detect the local environment first, then choose auto deploy, manual config, or binding to an existing instance directly.",
+    "detecting": "Detecting...",
+    "startDetect": "Start Auto Detect",
+    "reset": "Reset Wizard",
+    "runParams": "Run Parameters",
+    "workspaceIdLabel": "Workspace ID",
+    "workspaceIdPlaceholder": "Enter current workspace ID",
+    "dockerImageLabel": "Docker Image",
+    "detectResult": "Detection Result",
+    "noDetection": "No detection run yet. Click \"Start Auto Detect\" to check port and Docker environment.",
+    "status": "Status",
+    "detectInfo": "Detection Info",
+    "foundStatus": "Discovery:",
+    "detected": "A usable OpenClaw instance was detected",
+    "installTraceNoService": "OpenClaw installation found, but the service is not running",
+    "notFound": "No OpenClaw installation found",
+    "method": "Method:",
+    "portStatus": "Port:",
+    "portAvailable": "18789 is reachable",
+    "portUnavailable": "Not reachable",
+    "dockerStatus": "Docker:",
+    "containerRunning": "Container running",
+    "imageUnknown": "Unknown image",
+    "containerStopped": "Container stopped",
+    "stopped": "Stopped",
+    "noContainer": "No openclaw-gateway container found",
+    "installTrace": "Installation:",
+    "foundPath": "Found at {{path}}",
+    "foundTrace": "Installation trace found",
+    "noTrace": "No installation trace found",
+    "actions": "Actions",
+    "startControl": "Start Control",
+    "startDocker": "Start Docker container",
+    "startNative": "Start native process"
+  },
+  "modes": {
+    "auto": {
+      "title": "Auto Deploy & Bind",
+      "description": "Best when OpenClaw is not running locally and the full 7-step bootstrap is needed."
+    },
+    "manual": {
+      "title": "Switch to Manual Config",
+      "description": "Best when custom URLs, auth methods, or remote connection parameters are required."
+    },
+    "skip": {
+      "title": "Skip Deploy & Bind Directly",
+      "description": "Best when a usable instance already exists locally and only profile creation and workspace binding are needed."
+    }
+  },
+  "currentMode": "Current Mode",
+  "bootstrap": {
+    "running": "Executing...",
+    "goManual": "Go to Manual Wizard",
+    "skipAndBind": "Skip Deploy & Complete Binding",
+    "startAuto": "Start Auto Bootstrap",
+    "retry": "Retry Auto Bootstrap"
+  },
+  "runningHint": {
+    "title": "OpenClaw is currently running",
+    "collapse": "Click to collapse",
+    "expand": "Click to view details",
+    "detail": "To restart, click \"Reset Wizard\" first and run detection again."
+  },
+  "complete": {
+    "title": "Completion Status",
+    "description": "Once successful, go to the home page or config center to continue.",
+    "done": "✓ Auto setup complete",
+    "bound": "The connection profile has been created and bound to the current workspace.",
+    "defaultAddress": "Default address: http://127.0.0.1:18789 / ws://127.0.0.1:18789",
+    "execMode": "Mode: {{mode}}",
+    "skipMode": "Skipped deploy, bound to existing instance",
+    "autoMode": "Auto deployed and bound",
+    "goHome": "Go to Home",
+    "openConfig": "Open Config Center",
+    "incomplete": "Auto bootstrap did not finish. Review the failed steps above and retry.",
+    "pending": "Results will be shown here. You can run auto detection first, then choose a suitable bootstrap mode."
+  },
+  "errors": {
+    "detectFailed": "Auto detection failed. Please check the local service status.",
+    "detectFailedShort": "Auto detection failed",
+    "bootstrapFailed": "Auto bootstrap failed. Please troubleshoot based on the step details.",
+    "bootstrapFailedShort": "Auto bootstrap failed",
+    "missingDetection": "Missing detection record. Cannot start Claude Code.",
+    "startFailed": "Failed to start Claude Code",
+    "startSubmitted": "Start command submitted, re-detecting status...",
+    "startSuccess": "Claude Code started. Status refreshed.",
+    "startOpenClawFailed": "Failed to start OpenClaw"
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "pageTitle": "Hermes Worker 管理",
+  "description": "任务派发与 Worker 管理",
+  "subtitle": "管理 Hermes Agent Worker 和任务派发",
+  "status": {
+    "pending": "待处理",
+    "running": "运行中",
+    "completed": "已完成",
+    "failed": "失败",
+    "cancelled": "已取消"
+  },
+  "action": {
+    "create": "创建",
+    "update": "更新",
+    "delete": "删除",
+    "dispatch": "派发任务",
+    "cancel": "取消任务",
+    "save": "保存",
+    "reset": "重置表单",
+    "refresh": "刷新",
+    "check": "检查",
+    "edit": "编辑"
+  },
+  "form": {
+    "taskDescription": "任务描述",
+    "inputError": "输入错误",
+    "name": "名称",
+    "description": "描述",
+    "baseUrl": "API 地址",
+    "wsUrl": "WebSocket 地址（可选）",
+    "authToken": "认证 Token（可选）",
+    "capability": "能力",
+    "taskType": "任务类型",
+    "preferredWorker": "指定 Worker（可选）",
+    "autoSelect": "自动选择",
+    "requireApproval": "需要审批",
+    "leaveBlank": "留空则不修改",
+    "promptPlaceholder": "描述你要完成的任务...",
+    "cancel": "取消"
+  },
+  "message": {
+    "loading": "加载数据",
+    "loadFailed": "加载数据失败",
+    "saveSuccess": "保存成功",
+    "saveFailed": "保存失败",
+    "deleteSuccess": "删除成功",
+    "deleteFailed": "删除失败",
+    "dispatchSuccess": "任务已派发",
+    "dispatchFailed": "派发失败",
+    "cancelSuccess": "任务已取消",
+    "cancelFailed": "取消失败",
+    "unknownError": "未知错误",
+    "deleted": "已删除",
+    "healthCheckSuccess": "健康检查成功",
+    "healthCheckFailed": "健康检查失败",
+    "healthCheckNoResponse": "无响应",
+    "healthCheckUnknownError": "未知错误",
+    "dispatchedTo": "派发到",
+    "dispatchDetail": "{{workerName}}，任务ID: {{taskId}}"
+  },
+  "health": {
+    "title": "健康检查",
+    "success": "健康检查成功",
+    "failed": "健康检查失败",
+    "noResponse": "无响应",
+    "unknownError": "未知错误"
+  },
+  "stats": {
+    "total": "总数",
+    "healthy": "健康",
+    "running": "运行中",
+    "failed": "失败",
+    "degraded": "降级",
+    "offline": "离线",
+    "totalWorkers": "总 Worker 数"
+  },
+  "task": {
+    "title": "任务",
+    "dispatchForm": "任务派发表单",
+    "dispatched": "任务已派发",
+    "dispatchTo": "派发到",
+    "history": "任务历史",
+    "dispatchNew": "派发新任务",
+    "cancel": "取消"
+  },
+  "table": {
+    "edit": "打开编辑",
+    "renderStatusBadge": "渲染状态徽章",
+    "renderTaskStatus": "渲染任务状态",
+    "name": "名称",
+    "url": "地址",
+    "status": "状态",
+    "capability": "能力",
+    "lastCheck": "最后检查",
+    "actions": "操作",
+    "id": "ID",
+    "type": "类型",
+    "description": "描述",
+    "worker": "Worker",
+    "time": "时间",
+    "emptyWorkers": "暂无 Worker，点击上方按钮添加",
+    "emptyTasks": "暂无任务",
+    "disabled": "已禁用"
+  },
+  "modal": {
+    "title": "弹窗"
+  },
+  "worker": {
+    "management": "管理",
+    "list": "Worker 列表",
+    "add": "添加 Worker",
+    "edit": "编辑 Worker"
+  },
+  "option": {
+    "code": "代码开发",
+    "analysis": "数据分析",
+    "general": "通用任务"
+  },
+  "dialog": {
+    "deleteTitle": "确认删除 Worker",
+    "deleteDescription": "确定要删除这个 Worker 吗？此操作不可撤销。",
+    "deleteConfirm": "确认删除",
+    "cancelTitle": "确认取消任务",
+    "cancelDescription": "确定要取消这个任务吗？",
+    "cancelConfirm": "确认取消"
+  },
+  "typeDefinition": "类型定义",
+  "retry": "重试"
+}

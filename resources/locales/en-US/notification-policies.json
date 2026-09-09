@@ -1,0 +1,75 @@
+{
+  "title": "Notification Policies",
+  "description": "Manage event-driven notification rules with filtering, deduplication, and quiet hours.",
+  "descriptionShort": "Manage event-driven notification rules",
+  "loading": "Loading notification policies...",
+  "listTitle": "Policy List",
+  "empty": "No policies yet. Click \"New Policy\" to create your first notification policy.",
+  "actions": {
+    "createPolicy": "New Policy",
+    "test": "Test",
+    "disable": "Disable",
+    "enable": "Enable",
+    "edit": "Edit"
+  },
+  "form": {
+    "titleCreate": "New Policy",
+    "titleEdit": "Edit Policy",
+    "name": "Policy Name",
+    "description": "Description",
+    "enabled": "Enable Policy",
+    "eventFilters": "Event Filters (JSON)",
+    "eventFiltersHint": "Example: {{example}}",
+    "targetFilters": "Target Filters (JSON)",
+    "targetFiltersHint": "Example: {{example}}",
+    "deliveryTargets": "Delivery Targets (JSON)",
+    "deliveryTargetsHint": "Example: {{example}}",
+    "quietHours": "Quiet Hours (JSON, optional)",
+    "quietHoursHint": "Example: {{example}}",
+    "cooldownSeconds": "Cooldown (seconds)",
+    "dedupeWindowSeconds": "Dedupe Window (seconds)",
+    "messageTemplate": "Message Template",
+    "messageTemplateHint": "Supported variables: {{variables}}",
+    "save": "Save",
+    "create": "Create",
+    "cancel": "Cancel"
+  },
+  "fieldLabels": {
+    "eventFilters": "Event filters",
+    "targetFilters": "Target filters",
+    "deliveryTargets": "Delivery targets",
+    "quietHours": "Quiet hours"
+  },
+  "errors": {
+    "invalidJson": "{{label}} is not valid JSON",
+    "formatError": "{{label}} has an invalid format",
+    "unknown": "Unknown error",
+    "fixJsonFirst": "Please fix the JSON field format errors before submitting",
+    "saveFailed": "Save failed: {{error}}",
+    "submitFailed": "Submit failed: {{error}}",
+    "toggleFailed": "Failed to toggle policy status: {{error}}"
+  },
+  "status": {
+    "enabled": "Enabled",
+    "disabled": "Disabled"
+  },
+  "card": {
+    "metaLine": "Cooldown: {{cooldown}}s | Dedupe window: {{dedupe}}s",
+    "createdAt": "Created at: {{time}}",
+    "viewDetails": "View configuration details"
+  },
+  "details": {
+    "eventFilters": "Event filters:",
+    "targetFilters": "Target filters:",
+    "deliveryTargets": "Delivery targets:",
+    "quietHours": "Quiet hours:",
+    "messageTemplate": "Message template:"
+  },
+  "test": {
+    "sampleTitle": "Test event: deployment failed",
+    "sampleSummary": "This is a test event used to validate the notification policy",
+    "failed": "Test failed: {{error}}",
+    "matched": "✅ Policy matched successfully!\n\nRendered message:\n{{message}}",
+    "notMatched": "❌ Policy did not match\n\nReason: {{reason}}"
+  }
+}
