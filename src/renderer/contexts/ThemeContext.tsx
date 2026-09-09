@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react'
+import React, { createContext, useContext, useEffect, useState, useCallback } from 'react'
 import { readLocalStorage, writeLocalStorage } from '../lib/storage'
 
 // 主题类型定义
@@ -9,6 +9,7 @@ interface ThemeContextType {
   theme: Theme
   setTheme: (theme: Theme) => void
   effectiveTheme: 'light' | 'dark' // 实际应用的主题（system 会解析为 light 或 dark）
+  toggleTheme: () => void // 快捷切换：light → dark → system
 }
 
 // 创建上下文
@@ -60,10 +61,18 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   })
 
   // 设置主题（保存到 localStorage 并更新状态）
-  const setTheme = (newTheme: Theme) => {
+  const setTheme = useCallback((newTheme: Theme) => {
     setThemeState(newTheme)
     saveTheme(newTheme)
-  }
+  }, [])
+
+  // 快捷切换主题：light → dark → system → light
+  const toggleTheme = useCallback(() => {
+    const themeOrder: Theme[] = ['light', 'dark', 'system']
+    const currentIndex = themeOrder.indexOf(theme)
+    const nextIndex = (currentIndex + 1) % themeOrder.length
+    setTheme(themeOrder[nextIndex])
+  }, [theme, setTheme])
 
   // 监听主题变化，计算实际应用的主题
   useEffect(() => {
@@ -94,8 +103,22 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     }
   }, [theme])
 
+  // 键盘快捷键 Ctrl+Shift+T 切换主题
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Ctrl+Shift+T 或 Cmd+Shift+T (macOS)
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'T') {
+        e.preventDefault()
+        toggleTheme()
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [toggleTheme])
+
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, effectiveTheme }}>
+    <ThemeContext.Provider value={{ theme, setTheme, effectiveTheme, toggleTheme }}>
       {children}
     </ThemeContext.Provider>
   )

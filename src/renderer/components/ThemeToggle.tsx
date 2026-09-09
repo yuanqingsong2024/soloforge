@@ -1,22 +1,8 @@
 import { useTheme } from '../contexts/ThemeContext'
 
-
-// 主题切换组件
 export function ThemeToggle() {
-  const { theme, setTheme, effectiveTheme } = useTheme()
+  const { theme, toggleTheme, effectiveTheme } = useTheme()
 
-  const handleToggle = () => {
-    // 循环切换：light → dark → system → light
-    if (theme === 'light') {
-      setTheme('dark')
-    } else if (theme === 'dark') {
-      setTheme('system')
-    } else {
-      setTheme('light')
-    }
-  }
-
-  // 图标组件
   const SunIcon = () => (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -75,31 +61,32 @@ export function ThemeToggle() {
     </svg>
   )
 
-  // 根据当前主题显示对应图标
   const getIcon = () => {
-    if (theme === 'system') {
-      return <MonitorIcon />
-    }
+    if (theme === 'system') return <MonitorIcon />
     return effectiveTheme === 'dark' ? <MoonIcon /> : <SunIcon />
   }
 
-  // 主题标签
   const getLabel = () => {
-    if (theme === 'system') {
-      return `跟随系统 (${effectiveTheme === 'dark' ? '深色' : '浅色'})`
-    }
+    if (theme === 'system') return `跟随系统 (${effectiveTheme === 'dark' ? '深色' : '浅色'})`
     return theme === 'dark' ? '深色模式' : '浅色模式'
+  }
+
+  const getTooltip = () => {
+    const hints = ['Ctrl+Shift+T 切换主题']
+    if (theme === 'system') return `${getLabel()}\n${hints.join('\n')}`
+    return `${getLabel()}\n${hints.join('\n')}`
   }
 
   return (
     <button
-      onClick={handleToggle}
+      onClick={toggleTheme}
       data-testid="theme-toggle"
-      className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[hsl(var(--muted-foreground))] transition-colors duration-200 hover:bg-[hsl(var(--accent)_/_0.48)] hover:text-[hsl(var(--foreground))]"
-      title={getLabel()}
+      className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[hsl(var(--muted-foreground))] transition-all duration-200 hover:bg-[hsl(var(--accent)_/_0.48)] hover:text-[hsl(var(--foreground))] focus:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))]"
+      title={getTooltip()}
       aria-label={getLabel()}
+      aria-keyshortcuts="Control+Shift+T"
     >
-      <span className="flex items-center justify-center">
+      <span className="flex items-center justify-center transition-transform duration-200 hover:scale-110">
         {getIcon()}
       </span>
     </button>
