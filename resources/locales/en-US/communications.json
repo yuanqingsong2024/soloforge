@@ -4,6 +4,7 @@
   "sections": {
     "commsProfiles": "Communication Profiles",
     "commsTargets": "Communication Targets",
+    "commsTargetsDescription": "Only allowlisted targets are allowed to send",
     "testSection": "Test Message (Requires Approval)",
     "testSectionDescription": "Test messages will first create a draft, then trigger SEND_EXTERNAL approval flow"
   },
@@ -27,7 +28,9 @@
     "testMessageSubject": "Subject",
     "testMessageSubjectPlaceholder": "Communications Test Message",
     "testMessageBody": "Message Body",
-    "testMessageBodyPlaceholder": "【Test Message】This is an approval test message from SoloForge Communications."
+    "testMessageBodyPlaceholder": "【Test Message】This is an approval test message from SoloForge Communications.",
+    "recipientPlaceholder": "Recipient / Channel ID",
+    "allowlistOnCreate": "Add to allowlist immediately on creation"
   },
   "status": {
     "targetCreated": "Target created successfully, allowlist submitted for approval. Approval ID: {{approvalId}}",
@@ -62,6 +65,35 @@
     "create": "Create",
     "edit": "Edit",
     "delete": "Delete",
-    "toggle": "Toggle"
+    "toggle": "Toggle",
+    "enable": "Enabled",
+    "disable": "Disabled",
+    "submit": "Submit",
+    "allowlisted": "Allowlisted",
+    "requestAllowlist": "Request allowlist"
+  },
+  "messages": {
+    "targetCreateSuccess": "Target created successfully",
+    "targetCreateFailed": "Failed to create target",
+    "allowlistExists": "Target is already in allowlist",
+    "allowlistUpdated": "Allowlist status updated",
+    "allowlistSubmitFailed": "Allowlist submission failed",
+    "targetNotAllowed": "Target is not in allowlist",
+    "intercepted": "Send intercepted"
+  },
+  "section": {
+    "title": "Communications Settings",
+    "description": "Manage communication platform mapping, allowed targets, and controlled outbound testing",
+    "commsProfiles": "Comms Profiles",
+    "profileDescription": "Map communication capabilities to Claude Code connection profiles or webhook providers"
+  },
+  "profile": {
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "newProfile": "Add Comms Profile",
+    "profileName": "Profile Name",
+    "placeholder": "Enter profile name",
+    "selectOpenClawProfile": "Select Claude Code Connection Profile (Optional)",
+    "selectProfilePlaceholder": "Please select"
   }
 }

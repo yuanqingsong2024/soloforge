@@ -4,6 +4,7 @@
   "sections": {
     "commsProfiles": "通讯配置文件",
     "commsTargets": "通讯目标",
+    "commsTargetsDescription": "仅 allowlisted=true 的目标允许发送",
     "testSection": "测试消息（强制走审批）",
     "testSectionDescription": "测试发送会先创建草稿，再触发 SEND_EXTERNAL 审批链路"
   },
@@ -27,7 +28,9 @@
     "testMessageSubject": "主题",
     "testMessageSubjectPlaceholder": "通讯测试消息",
     "testMessageBody": "消息内容",
-    "testMessageBodyPlaceholder": "【测试消息】这是来自 SoloForge Communications 的审批测试消息。"
+    "testMessageBodyPlaceholder": "【测试消息】这是来自 SoloForge Communications 的审批测试消息。",
+    "recipientPlaceholder": "收件人/频道 ID",
+    "allowlistOnCreate": "创建时立即加入 allowlist"
   },
   "status": {
     "targetCreated": "目标创建成功，allowlist 已提交审批，审批 ID: {{approvalId}}",
@@ -62,6 +65,35 @@
     "create": "创建",
     "edit": "编辑",
     "delete": "删除",
-    "toggle": "切换"
+    "toggle": "切换",
+    "enable": "启用",
+    "disable": "已停用",
+    "submit": "提交",
+    "allowlisted": "已允许",
+    "requestAllowlist": "申请加入 allowlist"
+  },
+  "messages": {
+    "targetCreateSuccess": "目标创建成功",
+    "targetCreateFailed": "创建目标失败",
+    "allowlistExists": "该目标已在 allowlist 中",
+    "allowlistUpdated": "allowlist 状态已更新",
+    "allowlistSubmitFailed": "allowlist 提交失败",
+    "targetNotAllowed": "目标不在允许列表中",
+    "intercepted": "发送被拦截"
+  },
+  "section": {
+    "title": "通讯设置",
+    "description": "管理通讯平台映射、允许目标与受控外发测试",
+    "commsProfiles": "通讯档案（Comms Profiles）",
+    "profileDescription": "将通讯能力映射到 Claude Code 连接档案或 webhook provider"
+  },
+  "profile": {
+    "enabled": "已启用",
+    "disabled": "已停用",
+    "newProfile": "新增通讯档案",
+    "profileName": "档案名称",
+    "placeholder": "输入配置文件名称",
+    "selectOpenClawProfile": "选择 Claude Code 连接档案（可选）",
+    "selectProfilePlaceholder": "请选择"
   }
 }

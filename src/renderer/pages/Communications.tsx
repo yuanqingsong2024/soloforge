@@ -127,9 +127,9 @@ export function Communications() {
       if (result.data.status === 'pending_approval') {
         setStatusMessage(t('communications:status.targetCreated', { approvalId: result.data.approvalId }))
       } else if (result.data.status === 'success') {
-        setStatusMessage('目标创建成功')
+        setStatusMessage(t('communications:messages.targetCreateSuccess'))
       } else {
-        setStatusMessage(result.data.message || '创建目标失败')
+        setStatusMessage(result.data.message || t('communications:messages.targetCreateFailed'))
       }
     }
 
@@ -142,7 +142,7 @@ export function Communications() {
 
   const handleRequestAllowlist = async (target: CommsTarget) => {
     if (target.allowlisted) {
-      setStatusMessage('该目标已在 allowlist 中')
+      setStatusMessage(t('communications:messages.allowlistExists'))
       return
     }
 
@@ -154,9 +154,9 @@ export function Communications() {
       if (result.data.status === 'pending_approval') {
         setStatusMessage(t('communications:status.allowlistSubmitted', { approvalId: result.data.approvalId }))
       } else if (result.data.status === 'success' || result.data.status === 'already_allowlisted') {
-        setStatusMessage('allowlist 状态已更新')
+        setStatusMessage(t('communications:messages.allowlistUpdated'))
       } else {
-        setStatusMessage(result.data.message || 'allowlist 提交失败')
+        setStatusMessage(result.data.message || t('communications:messages.allowlistSubmitFailed'))
       }
     }
 
@@ -171,7 +171,7 @@ export function Communications() {
       body: JSON.stringify({
         channel: selectedTarget.channel,
         to: selectedTarget.to,
-        subject: '通讯测试消息',
+        subject: t('communications:form.testMessageSubjectPlaceholder'),
         body: testMessageBody,
         status: 'DRAFT'
       })
@@ -183,7 +183,7 @@ export function Communications() {
 
     if (sendResult.success && sendResult.data) {
       if (sendResult.data.status === 'blocked_allowlist') {
-        showWarning('发送被拦截', sendResult.data.message || '目标不在允许列表中')
+        showWarning(t('communications:messages.intercepted'), sendResult.data.message || t('communications:messages.targetNotAllowed'))
         return
       }
 
@@ -203,8 +203,8 @@ export function Communications() {
   return (
     <div>
       <PageHeader
-        title="通讯设置"
-        description="管理通讯平台映射、允许目标与受控外发测试"
+        title={t('communications:section.title')}
+        description={t('communications:section.description')}
       />
 
       {statusMessage && (
@@ -213,7 +213,7 @@ export function Communications() {
         </div>
       )}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        <SectionCard title="通讯档案（Comms Profiles）" description="将通讯能力映射到 OpenClaw 连接档案或 webhook provider">
+        <SectionCard title={t('communications:section.commsProfiles')} description={t('communications:section.profileDescription')}>
           <div className="space-y-3 mb-4">
             {commsProfiles.map(profile => (
               <div key={profile.id} className="flex items-center justify-between rounded-lg border border-[hsl(var(--border)_/_0.82)] bg-[hsl(var(--card))] p-3 shadow-sm">
@@ -222,21 +222,21 @@ export function Communications() {
                   <p className="text-xs text-[hsl(var(--muted-foreground))]">provider: {profile.provider}</p>
                 </div>
                 <Button variant={profile.enabled ? 'secondary' : 'secondary'} size="sm" onClick={() => handleToggleCommsProfile(profile)}>
-                  {profile.enabled ? '已启用' : '已停用'}
+                  {profile.enabled ? t('communications:profile.enabled') : t('communications:profile.disabled')}
                 </Button>
               </div>
             ))}
             {commsProfiles.length === 0 && (
-              <EmptyState message="暂无通讯档案" />
+              <EmptyState message={t('communications:empty.profiles')} />
             )}
           </div>
 
           <div className="pt-4 border-t border-[hsl(var(--border))] space-y-3">
-            <h3 className="text-sm font-medium text-[hsl(var(--foreground))]">新增通讯档案</h3>
+            <h3 className="text-sm font-medium text-[hsl(var(--foreground))]">{t('communications:profile.newProfile')}</h3>
             <ThemeInput
               value={newProfileName}
               onChange={e => setNewProfileName(e.target.value)}
-              placeholder="档案名称"
+              placeholder={t('communications:profile.profileName')}
               fieldSize="lg"
               fieldShape="pill"
             />
@@ -255,13 +255,13 @@ export function Communications() {
               fieldSize="lg"
               fieldShape="pill"
             >
-              <option value="">选择 OpenClaw 连接档案（可选）</option>
+              <option value="">{t('communications:profile.selectOpenClawProfile')}</option>
               {connectionProfiles.map(profile => (
                 <option key={profile.id} value={profile.id}>{profile.name}</option>
               ))}
             </ThemeSelect>
             <Button className="w-full" onClick={handleCreateCommsProfile}>
-              创建通讯档案
+              {t('communications:form.createProfile')}
             </Button>
           </div>
         </SectionCard>
@@ -289,28 +289,28 @@ export function Communications() {
         </SectionCard>
       </div>
 
-      <SectionCard title="通讯目标（Targets）" description="仅 allowlisted=true 的目标允许发送">
+      <SectionCard title={t('communications:sections.commsTargets')} description={t('communications:sections.commsTargetsDescription')}>
         <div className="space-y-3 mb-4">
           {targets.map(target => (
             <div key={target.id} className="flex items-center justify-between rounded-lg border border-[hsl(var(--border)_/_0.82)] bg-[hsl(var(--card))] p-3 shadow-sm">
               <div>
                 <p className="font-medium text-[hsl(var(--foreground))]">{target.displayName}</p>
                 <p className="text-xs text-[hsl(var(--muted-foreground))]">{target.channel} / {target.to}</p>
-                {target.notes && <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">备注：{target.notes}</p>}
+                {target.notes && <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">{t('communications:columns.notes')}：{target.notes}</p>}
               </div>
               <Button variant="secondary" size="sm" onClick={() => handleRequestAllowlist(target)}>
-                {target.allowlisted ? '已允许' : '申请加入 allowlist'}
+                {target.allowlisted ? t('communications:buttons.allowlisted') : t('communications:buttons.requestAllowlist')}
               </Button>
             </div>
           ))}
           {targets.length === 0 && (
-            <EmptyState message="暂无目标" />
+            <EmptyState message={t('communications:empty.targets')} />
           )}
         </div>
 
         <div className="pt-4 border-t border-[hsl(var(--border))] grid grid-cols-1 md:grid-cols-2 gap-3">
           <ThemeSelect value={newTargetProfileId} onChange={e => setNewTargetProfileId(e.target.value)} fieldSize="lg" fieldShape="pill">
-            <option value="">选择通讯档案</option>
+            <option value="">{t('communications:form.selectProfile')}</option>
             {commsProfiles.map(profile => (
               <option key={profile.id} value={profile.id}>{profile.name}</option>
             ))}
@@ -331,27 +331,27 @@ export function Communications() {
           <ThemeInput
             value={newTargetTo}
             onChange={e => setNewTargetTo(e.target.value)}
-            placeholder="收件人/频道 ID"
+            placeholder={t('communications:form.recipientPlaceholder')}
             className="rounded-full px-4 py-2.5 text-sm"
           />
           <ThemeInput
             value={newTargetDisplayName}
             onChange={e => setNewTargetDisplayName(e.target.value)}
-            placeholder="显示名称"
+            placeholder={t('communications:form.newTargetDisplayNamePlaceholder')}
             className="rounded-full px-4 py-2.5 text-sm"
           />
           <ThemeInput
             value={newTargetNotes}
             onChange={e => setNewTargetNotes(e.target.value)}
-            placeholder="备注（可选）"
+            placeholder={t('communications:form.newTargetNotesPlaceholder')}
             className="rounded-full px-4 py-2.5 text-sm md:col-span-2"
           />
           <label className="md:col-span-2 flex items-center gap-2 text-sm text-[hsl(var(--foreground))]">
             <ThemeCheckbox checked={newTargetAllowlisted} onChange={e => setNewTargetAllowlisted(e.target.checked)} />
-            创建时立即加入 allowlist
+            {t('communications:form.allowlistOnCreate')}
           </label>
           <Button className="md:col-span-2" onClick={handleCreateTarget}>
-            新增目标
+            {t('communications:form.createTarget')}
           </Button>
         </div>
       </SectionCard>
