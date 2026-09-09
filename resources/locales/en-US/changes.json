@@ -1,0 +1,35 @@
+{
+  "pageTitle": "Change Requests",
+  "pageDescription": "Manage config changes, policy changes and other high-risk operations",
+  "loading": "Loading change requests...",
+  "noRecords": "No change requests",
+  "status": {
+    "DRAFT": "Draft",
+    "PENDING_APPROVAL": "Pending Approval",
+    "APPROVED": "Approved",
+    "APPLYING": "Applying",
+    "APPLIED": "Applied",
+    "FAILED": "Failed",
+    "ROLLED_BACK": "Rolled Back"
+  },
+  "type": {
+    "CONFIG": "Config",
+    "POLICY": "Policy",
+    "TOOLS": "Tools",
+    "COMMS": "Communications",
+    "MIXED": "Mixed"
+  },
+  "filters": {
+    "all": "All",
+    "status": "Status",
+    "type": "Type"
+  },
+  "card": {
+    "viewDetails": "View Details",
+    "createdBy": "Created by",
+    "createdAt": "Created at"
+  },
+  "errors": {
+    "fetchFailed": "Failed to fetch change requests"
+  }
+}

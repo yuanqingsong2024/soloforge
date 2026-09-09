@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { apiFetch, ApiResponse } from '../lib/api'
 import { PageHeader } from '../components/ui/PageHeader'
 import { SectionCard } from '../components/ui/SectionCard'
@@ -12,10 +13,12 @@ interface ConnectionProfile {
   name: string
 }
 
+export type CommsProviderType = 'claude-code' | 'webhook'
+
 interface CommsProfile {
   id: string
   name: string
-  provider: 'openclaw' | 'webhook'
+  provider: CommsProviderType
   openclawProfileId?: string
   enabled: boolean
 }
@@ -31,6 +34,7 @@ interface CommsTarget {
 }
 
 export function Communications() {
+  const { t } = useTranslation(['communications', 'common'])
   const { success, warning: showWarning, info: showInfo } = useToast()
   const [commsProfiles, setCommsProfiles] = useState<CommsProfile[]>([])
   const [targets, setTargets] = useState<CommsTarget[]>([])
@@ -38,7 +42,7 @@ export function Communications() {
   const [loading, setLoading] = useState(true)
 
   const [newProfileName, setNewProfileName] = useState('')
-  const [newProvider, setNewProvider] = useState<'openclaw' | 'webhook'>('openclaw')
+  const [newProvider, setNewProvider] = useState<'claude-code' | 'webhook'>('claude-code')
   const [newOpenclawProfileId, setNewOpenclawProfileId] = useState('')
 
   const [newTargetProfileId, setNewTargetProfileId] = useState('')
@@ -49,7 +53,7 @@ export function Communications() {
   const [newTargetNotes, setNewTargetNotes] = useState('')
 
   const [selectedTargetId, setSelectedTargetId] = useState('')
-  const [testMessageBody, setTestMessageBody] = useState('【测试消息】这是来自 SoloForge Communications 的审批测试消息。')
+  const [testMessageBody, setTestMessageBody] = useState(t('communications:form.testMessageBodyPlaceholder'))
   const [statusMessage, setStatusMessage] = useState<string>('')
   const selectedTarget = useMemo(() => {
     return targets.find(target => target.id === selectedTargetId)
@@ -121,7 +125,7 @@ export function Communications() {
 
     if (result.success && result.data) {
       if (result.data.status === 'pending_approval') {
-        setStatusMessage(`目标创建成功，allowlist 已提交审批，审批 ID: ${result.data.approvalId}`)
+        setStatusMessage(t('communications:status.targetCreated', { approvalId: result.data.approvalId }))
       } else if (result.data.status === 'success') {
         setStatusMessage('目标创建成功')
       } else {
@@ -148,7 +152,7 @@ export function Communications() {
 
     if (result.success && result.data) {
       if (result.data.status === 'pending_approval') {
-        setStatusMessage(`已提交 allowlist 审批，审批 ID: ${result.data.approvalId}`)
+        setStatusMessage(t('communications:status.allowlistSubmitted', { approvalId: result.data.approvalId }))
       } else if (result.data.status === 'success' || result.data.status === 'already_allowlisted') {
         setStatusMessage('allowlist 状态已更新')
       } else {
@@ -184,16 +188,16 @@ export function Communications() {
       }
 
       if (sendResult.data.status === 'pending_approval') {
-        showInfo('进入审批流程', `审批 ID: ${sendResult.data.approvalId}`)
+        showInfo(t('communications:status.approvalSubmitted'), t('communications:status.approvalId', { approvalId: sendResult.data.approvalId }))
         return
       }
 
-      success('发送成功', '测试消息已发送')
+      success(t('communications:status.testSent'), t('communications:status.testSentDescription'))
     }
   }
 
   if (loading) {
-    return <LoadingState message="加载通讯设置中..." />
+    return <LoadingState message="Loading communications..." />
   }
 
   return (
@@ -238,11 +242,11 @@ export function Communications() {
             />
             <ThemeSelect
               value={newProvider}
-              onChange={e => setNewProvider(e.target.value as 'openclaw' | 'webhook')}
+              onChange={e => setNewProvider(e.target.value as CommsProviderType)}
               fieldSize="lg"
               fieldShape="pill"
             >
-              <option value="openclaw">openclaw</option>
+              <option value="claude-code">claude-code</option>
               <option value="webhook">webhook</option>
             </ThemeSelect>
             <ThemeSelect
@@ -262,7 +266,7 @@ export function Communications() {
           </div>
         </SectionCard>
 
-        <SectionCard title="测试消息（强制走审批）" description="测试发送会先创建草稿，再触发 SEND_EXTERNAL 审批链路">
+        <SectionCard title={t('communications:sections.testSection')} description={t('communications:sections.testSectionDescription')}>
           <div className="space-y-3">
             <ThemeSelect
               value={selectedTargetId}
@@ -270,7 +274,7 @@ export function Communications() {
               fieldSize="lg"
               fieldShape="pill"
             >
-              <option value="">选择目标</option>
+              <option value="">{t('communications:form.selectTarget')}</option>
               {targets.map(target => (
                 <option key={target.id} value={target.id}>
                   {target.displayName} ({target.channel} / {target.to})
@@ -279,7 +283,7 @@ export function Communications() {
             </ThemeSelect>
             <ThemeTextarea value={testMessageBody} onChange={e => setTestMessageBody(e.target.value)} fieldSize="lg" fieldShape="soft" rows={6} />
             <Button variant="secondary" className="w-full" onClick={handleSendTestMessage} disabled={!selectedTargetId}>
-              发送测试消息（走审批）
+              {t('communications:form.sendTestMessage')}
             </Button>
           </div>
         </SectionCard>

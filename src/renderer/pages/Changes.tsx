@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { formatDateTime } from '../lib/i18n-formatters'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { apiFetch } from '../lib/api'
 import { LoadingState, Button } from '../components/ui'
@@ -21,6 +22,7 @@ interface ChangeRequest {
 }
 
 export function Changes() {
+  const { t } = useTranslation(['changes', 'common'])
   const navigate = useNavigate()
   const [changeRequests, setChangeRequests] = useState<ChangeRequest[]>([])
   const [loading, setLoading] = useState(true)
@@ -42,7 +44,7 @@ export function Changes() {
       const data = await apiFetch<{ data: ChangeRequest[] }>(`/api/workspaces/${workspaceId}/change-requests?${params}`)
       setChangeRequests(data.data || [])
     } catch (error) {
-      console.error('获取变更单失败:', error)
+      console.error(t('changes:errors.fetchFailed'), error)
     } finally {
       setLoading(false)
     }
@@ -54,29 +56,8 @@ export function Changes() {
     void fetchChangeRequests(status, type)
   }
 
-  const getStatusLabel = (status: string) => {
-    const statusMap: Record<string, string> = {
-      DRAFT: '草稿',
-      PENDING_APPROVAL: '待审批',
-      APPROVED: '已批准',
-      APPLYING: '执行中',
-      APPLIED: '已应用',
-      FAILED: '失败',
-      ROLLED_BACK: '已回滚'
-    }
-    return statusMap[status] || status
-  }
-
-  const getTypeLabel = (type: string) => {
-    const typeMap: Record<string, string> = {
-      CONFIG: '配置',
-      POLICY: '策略',
-      TOOLS: '工具',
-      COMMS: '通信',
-      MIXED: '混合'
-    }
-    return typeMap[type] || type
-  }
+  const getStatusLabel = (status: string) => t(`changes:status.${status}`, { defaultValue: status })
+  const getTypeLabel = (type: string) => t(`changes:type.${type}`, { defaultValue: type })
 
   const renderChangeRequestCard = (cr: ChangeRequest) => (
     <div key={cr.id} data-testid={`change-request-card-${cr.id}`} className="p-4 hover:bg-[hsl(var(--accent))] transition-colors">
@@ -93,12 +74,12 @@ export function Changes() {
             {cr.description}
           </p>
           <div className="flex items-center gap-4 text-xs text-[hsl(var(--muted-foreground))]">
-            <span>创建者: {cr.createdBy}</span>
-            <span>创建时间: {formatDateTime(cr.createdAt)}</span>
+            <span>{t('changes:card.createdBy')}: {cr.createdBy}</span>
+            <span>{t('changes:card.createdAt')}: {formatDateTime(cr.createdAt)}</span>
           </div>
         </div>
         <Button size="sm" onClick={() => navigate(`/changes/${cr.id}`)}>
-          查看详情
+          {t('changes:card.viewDetails')}
         </Button>
       </div>
     </div>
@@ -106,16 +87,16 @@ export function Changes() {
 
   if (loading) {
     return (
-      <LoadingState message="加载变更单中..." />
+      <LoadingState message={t('changes:loading')} />
     )
   }
 
   return (
     <div className="p-6">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">变更单</h1>
+        <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">{t('changes:pageTitle')}</h1>
         <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">
-          管理配置变更、策略变更和其他高危操作
+          {t('changes:pageDescription')}
         </p>
       </div>
 
@@ -123,38 +104,38 @@ export function Changes() {
       <div className="mb-6 flex gap-4">
         <div>
           <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
-            状态
+            {t('changes:filters.status')}
           </label>
           <select
             value={filterStatus}
             onChange={(e) => handleFilterChange(e.target.value, filterType)}
             className="px-3 py-2 border border-[hsl(var(--border))] rounded-md bg-[hsl(var(--background))] text-[hsl(var(--foreground))]"
           >
-            <option value="all">全部</option>
-            <option value="DRAFT">草稿</option>
-            <option value="PENDING_APPROVAL">待审批</option>
-            <option value="APPROVED">已批准</option>
-            <option value="APPLYING">执行中</option>
-            <option value="APPLIED">已应用</option>
-            <option value="FAILED">失败</option>
-            <option value="ROLLED_BACK">已回滚</option>
+            <option value="all">{t('changes:filters.all')}</option>
+            <option value="DRAFT">{t('changes:status.DRAFT')}</option>
+            <option value="PENDING_APPROVAL">{t('changes:status.PENDING_APPROVAL')}</option>
+            <option value="APPROVED">{t('changes:status.APPROVED')}</option>
+            <option value="APPLYING">{t('changes:status.APPLYING')}</option>
+            <option value="APPLIED">{t('changes:status.APPLIED')}</option>
+            <option value="FAILED">{t('changes:status.FAILED')}</option>
+            <option value="ROLLED_BACK">{t('changes:status.ROLLED_BACK')}</option>
           </select>
         </div>
         <div>
           <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
-            类型
+            {t('changes:filters.type')}
           </label>
           <select
             value={filterType}
             onChange={(e) => handleFilterChange(filterStatus, e.target.value)}
             className="px-3 py-2 border border-[hsl(var(--border))] rounded-md bg-[hsl(var(--background))] text-[hsl(var(--foreground))]"
           >
-            <option value="all">全部</option>
-            <option value="CONFIG">配置</option>
-            <option value="POLICY">策略</option>
-            <option value="TOOLS">工具</option>
-            <option value="COMMS">通信</option>
-            <option value="MIXED">混合</option>
+            <option value="all">{t('changes:filters.all')}</option>
+            <option value="CONFIG">{t('changes:type.CONFIG')}</option>
+            <option value="POLICY">{t('changes:type.POLICY')}</option>
+            <option value="TOOLS">{t('changes:type.TOOLS')}</option>
+            <option value="COMMS">{t('changes:type.COMMS')}</option>
+            <option value="MIXED">{t('changes:type.MIXED')}</option>
           </select>
         </div>
       </div>
@@ -162,7 +143,7 @@ export function Changes() {
       {/* 变更单列表 */}
       <div className="bg-[hsl(var(--card))] rounded-md shadow-sm border border-[hsl(var(--border))]">
         {changeRequests.length === 0 ? (
-          <EmptyState message="暂无变更单" className="m-4" />
+          <EmptyState message={t('changes:noRecords')} className="m-4" />
         ) : (
           <div className="divide-y divide-[hsl(var(--border))]">
             {changeRequests.map(cr => renderChangeRequestCard(cr))}

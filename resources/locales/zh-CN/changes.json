@@ -1,0 +1,35 @@
+{
+  "pageTitle": "变更单",
+  "pageDescription": "管理配置变更、策略变更和其他高危操作",
+  "loading": "加载变更单中...",
+  "noRecords": "暂无变更单",
+  "status": {
+    "DRAFT": "草稿",
+    "PENDING_APPROVAL": "待审批",
+    "APPROVED": "已批准",
+    "APPLYING": "执行中",
+    "APPLIED": "已应用",
+    "FAILED": "失败",
+    "ROLLED_BACK": "已回滚"
+  },
+  "type": {
+    "CONFIG": "配置",
+    "POLICY": "策略",
+    "TOOLS": "工具",
+    "COMMS": "通信",
+    "MIXED": "混合"
+  },
+  "filters": {
+    "all": "全部",
+    "status": "状态",
+    "type": "类型"
+  },
+  "card": {
+    "viewDetails": "查看详情",
+    "createdBy": "创建者",
+    "createdAt": "创建时间"
+  },
+  "errors": {
+    "fetchFailed": "获取变更单失败"
+  }
+}

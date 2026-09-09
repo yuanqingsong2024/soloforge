@@ -1,0 +1,67 @@
+{
+  "pageTitle": "Communications Settings",
+  "pageDescription": "Configure communication profiles and targets",
+  "sections": {
+    "commsProfiles": "Communication Profiles",
+    "commsTargets": "Communication Targets",
+    "testSection": "Test Message (Requires Approval)",
+    "testSectionDescription": "Test messages will first create a draft, then trigger SEND_EXTERNAL approval flow"
+  },
+  "form": {
+    "newProfileName": "Profile Name",
+    "newProfilePlaceholder": "Enter profile name",
+    "createProfile": "Create Profile",
+    "selectProfile": "Select Profile",
+    "selectProfilePlaceholder": "Please select",
+    "newTargetChannel": "Channel",
+    "newTargetTo": "Target Address",
+    "newTargetToPlaceholder": "slack #channel or email@example.com",
+    "newTargetDisplayName": "Display Name",
+    "newTargetDisplayNamePlaceholder": "Enter display name",
+    "newTargetAllowlist": "Add to Allowlist",
+    "newTargetNotes": "Notes",
+    "newTargetNotesPlaceholder": "Optional notes",
+    "createTarget": "Create Target",
+    "sendTestMessage": "Send Test Message (Requires Approval)",
+    "selectTarget": "Select Target",
+    "testMessageSubject": "Subject",
+    "testMessageSubjectPlaceholder": "Communications Test Message",
+    "testMessageBody": "Message Body",
+    "testMessageBodyPlaceholder": "【Test Message】This is an approval test message from SoloForge Communications."
+  },
+  "status": {
+    "targetCreated": "Target created successfully, allowlist submitted for approval. Approval ID: {{approvalId}}",
+    "allowlistSubmitted": "Allowlist submitted for approval. Approval ID: {{approvalId}}",
+    "approvalSubmitted": "Entering Approval Flow",
+    "approvalId": "Approval ID: {{approvalId}}",
+    "testSent": "Sent Successfully",
+    "testSentDescription": "Test message has been sent"
+  },
+  "columns": {
+    "name": "Name",
+    "provider": "Provider",
+    "enabled": "Enabled",
+    "channel": "Channel",
+    "to": "Target",
+    "displayName": "Display Name",
+    "allowlisted": "Allowlist",
+    "notes": "Notes",
+    "actions": "Actions"
+  },
+  "filters": {
+    "all": "All",
+    "enabled": "Enabled",
+    "disabled": "Disabled"
+  },
+  "empty": {
+    "profiles": "No communication profiles yet",
+    "targets": "No communication targets yet",
+    "selectProfile": "Please create a profile first"
+  },
+  "buttons": {
+    "create": "Create",
+    "edit": "Edit",
+    "delete": "Delete",
+    "toggle": "Toggle"
+  }
+}

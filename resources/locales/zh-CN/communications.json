@@ -1,0 +1,67 @@
+{
+  "pageTitle": "通讯设置",
+  "pageDescription": "配置通信配置文件和目标",
+  "sections": {
+    "commsProfiles": "通讯配置文件",
+    "commsTargets": "通讯目标",
+    "testSection": "测试消息（强制走审批）",
+    "testSectionDescription": "测试发送会先创建草稿，再触发 SEND_EXTERNAL 审批链路"
+  },
+  "form": {
+    "newProfileName": "配置文件名称",
+    "newProfilePlaceholder": "输入配置文件名称",
+    "createProfile": "创建配置文件",
+    "selectProfile": "选择配置文件",
+    "selectProfilePlaceholder": "请选择",
+    "newTargetChannel": "渠道",
+    "newTargetTo": "目标地址",
+    "newTargetToPlaceholder": "slack #channel 或 email@example.com",
+    "newTargetDisplayName": "显示名称",
+    "newTargetDisplayNamePlaceholder": "输入显示名称",
+    "newTargetAllowlist": "加入 allowlist",
+    "newTargetNotes": "备注",
+    "newTargetNotesPlaceholder": "可选备注",
+    "createTarget": "创建目标",
+    "sendTestMessage": "发送测试消息（走审批）",
+    "selectTarget": "选择目标",
+    "testMessageSubject": "主题",
+    "testMessageSubjectPlaceholder": "通讯测试消息",
+    "testMessageBody": "消息内容",
+    "testMessageBodyPlaceholder": "【测试消息】这是来自 SoloForge Communications 的审批测试消息。"
+  },
+  "status": {
+    "targetCreated": "目标创建成功，allowlist 已提交审批，审批 ID: {{approvalId}}",
+    "allowlistSubmitted": "已提交 allowlist 审批，审批 ID: {{approvalId}}",
+    "approvalSubmitted": "进入审批流程",
+    "approvalId": "审批 ID: {{approvalId}}",
+    "testSent": "发送成功",
+    "testSentDescription": "测试消息已发送"
+  },
+  "columns": {
+    "name": "名称",
+    "provider": "提供商",
+    "enabled": "启用",
+    "channel": "渠道",
+    "to": "目标",
+    "displayName": "显示名称",
+    "allowlisted": "Allowlist",
+    "notes": "备注",
+    "actions": "操作"
+  },
+  "filters": {
+    "all": "全部",
+    "enabled": "已启用",
+    "disabled": "已禁用"
+  },
+  "empty": {
+    "profiles": "暂无通讯配置文件",
+    "targets": "暂无通讯目标",
+    "selectProfile": "请先创建一个配置文件"
+  },
+  "buttons": {
+    "create": "创建",
+    "edit": "编辑",
+    "delete": "删除",
+    "toggle": "切换"
+  }
+}
