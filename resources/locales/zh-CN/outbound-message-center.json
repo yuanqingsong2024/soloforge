@@ -1,0 +1,33 @@
+{
+  "pageTitle": "外发消息中心",
+  "pageDescription": "管理草稿、审批中、已发送与失败重试消息",
+  "loading": "加载外发消息中...",
+  "filterAll": "全部",
+  "allChannels": "全部渠道",
+  "noSubject": "无主题",
+  "createdAt": "创建时间: {{time}}",
+  "sentAt": "发送时间: {{time}}",
+  "attempts": "尝试次数: {{count}}",
+  "nextRetry": "下次重试: {{time}}",
+  "error": "错误: {{message}}",
+  "sendButton": "发送（走审批）",
+  "retryButton": "重试发送",
+  "sendPendingApproval": "已提交审批，审批 ID: {{approvalId}}",
+  "sendSuccess": "消息发送成功",
+  "retrySuccess": "重试发送成功",
+  "retryNotExecuted": "重试未执行",
+  "sections": {
+    "draftTitle": "草稿 ({{count}})",
+    "draftEmpty": "暂无草稿消息",
+    "pendingApprovalTitle": "待审批 ({{count}})",
+    "pendingApprovalEmpty": "暂无待审批消息",
+    "sendingTitle": "发送中 ({{count}})",
+    "sendingEmpty": "暂无发送中消息",
+    "sentTitle": "已发送 ({{count}})",
+    "sentEmpty": "暂无已发送消息",
+    "failedTitle": "失败 ({{count}})",
+    "failedEmpty": "暂无失败消息",
+    "canceledTitle": "已取消 ({{count}})",
+    "canceledEmpty": "暂无已取消消息"
+  }
+}

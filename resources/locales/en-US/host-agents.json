@@ -1,0 +1,47 @@
+{
+  "pageTitle": "Host Agent Center",
+  "description": "Centrally review registration status, heartbeat health, action dispatch and execution of remote host agents.",
+  "createToken": "Create Bootstrap Token",
+  "recentRegistered": {
+    "title": "Recently Registered Agents",
+    "description": "Host agents that recently registered and started reporting heartbeats."
+  },
+  "overview": {
+    "online": "Online Agents",
+    "degraded": "Degraded Agents",
+    "offline": "Offline Agents",
+    "failedActions": "Failed Actions",
+    "heartbeatHealth": "Heartbeat Health"
+  },
+  "unbound": "Unbound",
+  "unboundTarget": "No target environment bound",
+  "never": "Never",
+  "testAction": "Run Test Action",
+  "revoke": "Revoke Agent",
+  "filter": {
+    "title": "Filters",
+    "description": "Narrow down the host agent list by workspace, target environment and status.",
+    "workspacePlaceholder": "Workspace ID",
+    "targetPlaceholder": "Target Environment ID",
+    "allStatuses": "All Statuses",
+    "apply": "Apply Filters",
+    "lastEventCheck": "Last event check: {{time}}",
+    "noEventCheck": "No event check yet",
+    "autoRefresh": "Event-Driven Auto Refresh"
+  },
+  "list": {
+    "title": "Host Agent List ({{count}})",
+    "description": "Review agent-to-target bindings, capability declarations and recent heartbeats."
+  },
+  "loading": "Loading host agents...",
+  "empty": "No host agents in the current workspace.",
+  "table": {
+    "agent": "Agent",
+    "target": "Target Environment",
+    "status": "Status",
+    "version": "Version",
+    "capabilities": "Capabilities",
+    "lastHeartbeat": "Last Heartbeat",
+    "actions": "Actions"
+  }
+}

@@ -32,7 +32,7 @@ interface OutboundMessage {
 }
 
 export function OutboundMessageCenter() {
-  const { t } = useTranslation(['common'])
+  const { t } = useTranslation(['common', 'outbound-message-center'])
   const [messages, setMessages] = useState<OutboundMessage[]>([])
   const [loading, setLoading] = useState(true)
   const [statusFilter, setStatusFilter] = useState<'all' | OutboundMessage['status']>('all')
@@ -66,9 +66,9 @@ export function OutboundMessageCenter() {
     if (data.status === 'blocked_allowlist') {
       alert(data.message)
     } else if (data.status === 'pending_approval') {
-      alert(`已提交审批，审批 ID: ${data.approvalId}`)
+      alert(t('outbound-message-center:sendPendingApproval', { approvalId: data.approvalId }))
     } else if (data.status === 'sent') {
-      alert('消息发送成功')
+      alert(t('outbound-message-center:sendSuccess'))
     }
 
     await fetchMessages()
@@ -80,9 +80,9 @@ export function OutboundMessageCenter() {
     })
 
     if (data.status === 'sent') {
-      alert('重试发送成功')
+      alert(t('outbound-message-center:retrySuccess'))
     } else {
-      alert(data.message || '重试未执行')
+      alert(data.message || t('outbound-message-center:retryNotExecuted'))
     }
 
     await fetchMessages()
@@ -104,25 +104,25 @@ export function OutboundMessageCenter() {
     allowSend?: boolean
     allowRetry?: boolean
   }> = [
-    { key: 'DRAFT', title: `草稿 (${grouped.DRAFT.length})`, empty: '暂无草稿消息', allowSend: true },
-    { key: 'PENDING_APPROVAL', title: `待审批 (${grouped.PENDING_APPROVAL.length})`, empty: '暂无待审批消息' },
-    { key: 'SENDING', title: `发送中 (${grouped.SENDING.length})`, empty: '暂无发送中消息' },
-    { key: 'SENT', title: `已发送 (${grouped.SENT.length})`, empty: '暂无已发送消息' },
-    { key: 'FAILED', title: `失败 (${grouped.FAILED.length})`, empty: '暂无失败消息', allowRetry: true },
-    { key: 'CANCELED', title: `已取消 (${grouped.CANCELED.length})`, empty: '暂无已取消消息' }
+    { key: 'DRAFT', title: t('outbound-message-center:sections.draftTitle', { count: grouped.DRAFT.length }), empty: t('outbound-message-center:sections.draftEmpty'), allowSend: true },
+    { key: 'PENDING_APPROVAL', title: t('outbound-message-center:sections.pendingApprovalTitle', { count: grouped.PENDING_APPROVAL.length }), empty: t('outbound-message-center:sections.pendingApprovalEmpty') },
+    { key: 'SENDING', title: t('outbound-message-center:sections.sendingTitle', { count: grouped.SENDING.length }), empty: t('outbound-message-center:sections.sendingEmpty') },
+    { key: 'SENT', title: t('outbound-message-center:sections.sentTitle', { count: grouped.SENT.length }), empty: t('outbound-message-center:sections.sentEmpty') },
+    { key: 'FAILED', title: t('outbound-message-center:sections.failedTitle', { count: grouped.FAILED.length }), empty: t('outbound-message-center:sections.failedEmpty'), allowRetry: true },
+    { key: 'CANCELED', title: t('outbound-message-center:sections.canceledTitle', { count: grouped.CANCELED.length }), empty: t('outbound-message-center:sections.canceledEmpty') }
   ] as const
 
   const channels = Array.from(new Set(messages.map(item => item.channel)))
 
   if (loading) {
-    return <LoadingState message="加载外发消息中..." />
+    return <LoadingState message={t('outbound-message-center:loading')} />
   }
 
   return (
     <div>
       <PageHeader
-        title="外发消息中心"
-        description="管理草稿、审批中、已发送与失败重试消息"
+        title={t('outbound-message-center:pageTitle')}
+        description={t('outbound-message-center:pageDescription')}
       />
 
       <SectionCard className="mb-6" testId="outbound-message-filters">
@@ -133,7 +133,7 @@ export function OutboundMessageCenter() {
               onClick={() => setStatusFilter(status)}
               className={`px-3 py-1 text-xs rounded-md ${statusFilter === status ? 'bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]' : 'bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))]'}`}
             >
-              {status === 'all' ? '全部' : translateEnum(t, 'outboundMessageStatusMap', status)}
+              {status === 'all' ? t('outbound-message-center:filterAll') : translateEnum(t, 'outboundMessageStatusMap', status)}
             </button>
           ))}
 
@@ -142,7 +142,7 @@ export function OutboundMessageCenter() {
             onChange={e => setChannelFilter(e.target.value)}
             className="px-3 py-1 text-xs rounded-md bg-[hsl(var(--background))] text-[hsl(var(--foreground))] border border-[hsl(var(--border))]"
           >
-            <option value="all">全部渠道</option>
+            <option value="all">{t('outbound-message-center:allChannels')}</option>
             {channels.map(channel => <option key={channel} value={channel}>{channel}</option>)}
           </select>
         </div>
@@ -181,13 +181,13 @@ function MessageCard({
   onSend?: (id: string) => void
   onRetry?: (id: string) => void
 }) {
-  const { t } = useTranslation(['common'])
+  const { t } = useTranslation(['common', 'outbound-message-center'])
   return (
     <div data-testid={`message-card-${message.id}`} className="p-3 border border-[hsl(var(--border))] rounded-md">
       <div className="flex justify-between items-start mb-2 gap-2">
         <div>
           <p className="text-sm font-medium text-[hsl(var(--foreground))]">
-            {message.subject || '无主题'}
+            {message.subject || t('outbound-message-center:noSubject')}
           </p>
           <p className="text-xs text-[hsl(var(--muted-foreground))]">
             {message.channel} / {message.toMasked || message.to}
@@ -200,13 +200,13 @@ function MessageCard({
 
       <div className="text-xs text-[hsl(var(--muted-foreground))] space-y-1">
         <p>trace_id: {message.traceId}</p>
-        <p>创建时间: {formatDateTime(message.createdAt)}</p>
-        {message.lastSentAt && <p>发送时间: {formatDateTime(message.lastSentAt)}</p>}
-        <p>尝试次数: {message.attempts}</p>
-        {message.nextRetryAt && <p>下次重试: {formatDateTime(message.nextRetryAt)}</p>}
+        <p>{t('outbound-message-center:createdAt', { time: formatDateTime(message.createdAt) })}</p>
+        {message.lastSentAt && <p>{t('outbound-message-center:sentAt', { time: formatDateTime(message.lastSentAt) })}</p>}
+        <p>{t('outbound-message-center:attempts', { count: message.attempts })}</p>
+        {message.nextRetryAt && <p>{t('outbound-message-center:nextRetry', { time: formatDateTime(message.nextRetryAt) })}</p>}
         {message.approvalId && <p>approval_id: {message.approvalId}</p>}
         {message.providerMessageId && <p>provider_message_id: {message.providerMessageId}</p>}
-        {message.lastError && <p className="text-[hsl(var(--destructive))]">错误: {message.lastError}</p>}
+        {message.lastError && <p className="text-[hsl(var(--destructive))]">{t('outbound-message-center:error', { message: message.lastError })}</p>}
       </div>
 
       <div className="flex gap-2 mt-3">
@@ -215,7 +215,7 @@ function MessageCard({
             onClick={() => onSend(message.id)}
             className="px-3 py-1 text-xs rounded-md bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]"
           >
-            发送（走审批）
+            {t('outbound-message-center:sendButton')}
           </button>
         )}
         {onRetry && message.status === 'FAILED' && (
@@ -223,7 +223,7 @@ function MessageCard({
             onClick={() => onRetry(message.id)}
             className="px-3 py-1 text-xs rounded-md bg-[hsl(var(--warning))] text-[hsl(var(--warning-foreground))]"
           >
-            重试发送
+            {t('outbound-message-center:retryButton')}
           </button>
         )}
       </div>

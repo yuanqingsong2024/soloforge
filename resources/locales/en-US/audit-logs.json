@@ -1,0 +1,8 @@
+{
+  "loadingAuditLogs": "Loading audit logs...",
+  "exportCsv": "Export CSV",
+  "exportJson": "Export JSON",
+  "generateReport": "Generate Report",
+  "exportFailed": "Export failed:",
+  "reportFailed": "Report generation failed:"
+}

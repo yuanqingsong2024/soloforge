@@ -1,0 +1,27 @@
+{
+  "description": "Generate a one-time bootstrap token and install command for Remote Host / Remote Docker targets.",
+  "backToList": "Back to List",
+  "step1": {
+    "title": "Step 1 · Bind Workspace / Target",
+    "description": "Choose the scope the agent belongs to; you can also proceed with local test mode without binding a target.",
+    "unboundTarget": "No target bound (local test)",
+    "expiresPlaceholder": "Validity (minutes)"
+  },
+  "step2": {
+    "title": "Step 2 · Generate Bootstrap Token",
+    "description": "Valid for 15 minutes by default; becomes invalid immediately after successful registration."
+  },
+  "step3": {
+    "title": "Step 3 · Install Command",
+    "description": "Replace `<soloForge-host>` with a SoloForge address reachable by the remote host; the Local API still listens on 127.0.0.1 by default.",
+    "registrationId": "Registration ID: ",
+    "expiresAt": "Expires at: ",
+    "copied": "Copied",
+    "copyCommand": "Copy Command"
+  },
+  "step4": {
+    "title": "Step 4 · Registration Complete",
+    "description": "The agent will automatically register and start heartbeat once it is up; then refresh the Host Agents page to see ONLINE.",
+    "backToHostAgents": "Back to Host Agents to Check Heartbeat"
+  }
+}

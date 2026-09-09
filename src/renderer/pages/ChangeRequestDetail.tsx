@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { formatDateTime } from '../lib/i18n-formatters'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { apiFetch, ApiResponse } from '../lib/api'
@@ -39,6 +40,7 @@ function prettyJson(raw: string): string {
 }
 
 export function ChangeRequestDetail() {
+  const { t } = useTranslation(['change-request-detail'])
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const [actionLoading, setActionLoading] = useState<'execute' | 'rollback' | null>(null)
@@ -67,34 +69,36 @@ export function ChangeRequestDetail() {
         if (!result.success) {
           throw new Error(result.error)
         }
-        setActionMessage(`变更单${action === 'execute' ? '执行' : '回滚'}成功`) 
+        setActionMessage(t('change-request-detail:actionSuccess', { action: t(`change-request-detail:actions.${action}`) }))
       } else if (result.status === 'pending_approval') {
-        setActionMessage(`已提交审批：${result.approvalId || '未知审批 ID'}。请前往审批中心继续。`)
+        setActionMessage(t('change-request-detail:submittedForApproval', {
+          approvalId: result.approvalId || t('change-request-detail:unknownApprovalId')
+        }))
       } else {
-        setActionMessage(result.message || `变更单${action === 'execute' ? '执行' : '回滚'}请求已提交`)
+        setActionMessage(result.message || t('change-request-detail:actionRequested', { action: t(`change-request-detail:actions.${action}`) }))
       }
 
       await refetch()
     } catch (actionError) {
-      setActionMessage(actionError instanceof Error ? actionError.message : '操作失败')
+      setActionMessage(actionError instanceof Error ? actionError.message : t('change-request-detail:actionFailed'))
     } finally {
       setActionLoading(null)
     }
   }
 
   if (loading) {
-    return <LoadingState message="加载变更单详情中..." />
+    return <LoadingState message={t('change-request-detail:loading')} />
   }
 
   if (!detail || error) {
     return (
       <div className="space-y-6">
         <PageHeader
-          title="变更单详情"
-          description="加载失败"
-          actions={<Button variant="secondary" size="sm" onClick={() => navigate('/changes')}>返回列表</Button>}
+          title={t('change-request-detail:pageTitle')}
+          description={t('change-request-detail:loadFailed')}
+          actions={<Button variant="secondary" size="sm" onClick={() => navigate('/changes')}>{t('change-request-detail:backToList')}</Button>}
         />
-        <ErrorState message={error || '变更单不存在'} onRetry={refetch} />
+        <ErrorState message={error || t('change-request-detail:notFound')} onRetry={refetch} />
       </div>
     )
   }
@@ -106,11 +110,11 @@ export function ChangeRequestDetail() {
     <div className="space-y-6">
       <PageHeader
         title={detail.title}
-        description={`变更单详情 · ${detail.type} · ${detail.status}`}
+        description={t('change-request-detail:pageDescription', { type: detail.type, status: detail.status })}
         actions={(
           <>
             <Link to="/changes">
-              <Button variant="secondary" size="sm">返回列表</Button>
+              <Button variant="secondary" size="sm">{t('change-request-detail:backToList')}</Button>
             </Link>
             <button
               type="button"
@@ -118,7 +122,7 @@ export function ChangeRequestDetail() {
               onClick={() => handleAction('execute')}
               className="px-4 py-2 rounded-md bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:opacity-90 disabled:opacity-50"
             >
-              {actionLoading === 'execute' ? '执行中...' : '执行变更'}
+              {actionLoading === 'execute' ? t('change-request-detail:actions.executing') : t('change-request-detail:actions.executeChange')}
             </button>
             <button
               type="button"
@@ -126,7 +130,7 @@ export function ChangeRequestDetail() {
               onClick={() => handleAction('rollback')}
               className="rounded-full border border-[hsl(var(--google-red)_/_0.18)] bg-[hsl(var(--google-red)_/_0.12)] px-4 py-2.5 text-sm font-medium text-[hsl(var(--destructive))] hover:bg-[hsl(var(--google-red)_/_0.18)] disabled:opacity-50"
             >
-              {actionLoading === 'rollback' ? '回滚中...' : '回滚变更'}
+              {actionLoading === 'rollback' ? t('change-request-detail:actions.rollingBack') : t('change-request-detail:actions.rollbackChange')}
             </button>
           </>
         )}
@@ -138,26 +142,26 @@ export function ChangeRequestDetail() {
         </div>
       )}
 
-      <SectionCard title="基础信息" description="变更单的类型、状态、审批与追踪信息。">
+      <SectionCard title={t('change-request-detail:basicInfo.title')} description={t('change-request-detail:basicInfo.description')}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-          <div><div className="text-[hsl(var(--muted-foreground))]">变更单 ID</div><div className="font-mono break-all">{detail.id}</div></div>
-          <div><div className="text-[hsl(var(--muted-foreground))]">Workspace</div><div>{detail.workspace.name} · {detail.workspace.envType}</div></div>
-          <div><div className="text-[hsl(var(--muted-foreground))]">状态</div><div>{detail.status}</div></div>
-          <div><div className="text-[hsl(var(--muted-foreground))]">类型</div><div>{detail.type}</div></div>
-          <div><div className="text-[hsl(var(--muted-foreground))]">审批 ID</div><div className="font-mono break-all">{detail.approvalId || '—'}</div></div>
-          <div><div className="text-[hsl(var(--muted-foreground))]">Job ID</div><div className="font-mono break-all">{detail.jobId || '—'}</div></div>
-          <div><div className="text-[hsl(var(--muted-foreground))]">Trace ID</div><div className="font-mono break-all">{detail.traceId}</div></div>
-          <div><div className="text-[hsl(var(--muted-foreground))]">创建者</div><div>{detail.createdBy}</div></div>
-          <div><div className="text-[hsl(var(--muted-foreground))]">创建时间</div><div>{formatDateTime(detail.createdAt)}</div></div>
-          <div><div className="text-[hsl(var(--muted-foreground))]">更新时间</div><div>{formatDateTime(detail.updatedAt)}</div></div>
+          <div><div className="text-[hsl(var(--muted-foreground))]">{t('change-request-detail:basicInfo.changeRequestId')}</div><div className="font-mono break-all">{detail.id}</div></div>
+          <div><div className="text-[hsl(var(--muted-foreground))]">{t('change-request-detail:basicInfo.workspace')}</div><div>{detail.workspace.name} · {detail.workspace.envType}</div></div>
+          <div><div className="text-[hsl(var(--muted-foreground))]">{t('change-request-detail:basicInfo.status')}</div><div>{detail.status}</div></div>
+          <div><div className="text-[hsl(var(--muted-foreground))]">{t('change-request-detail:basicInfo.type')}</div><div>{detail.type}</div></div>
+          <div><div className="text-[hsl(var(--muted-foreground))]">{t('change-request-detail:basicInfo.approvalId')}</div><div className="font-mono break-all">{detail.approvalId || '—'}</div></div>
+          <div><div className="text-[hsl(var(--muted-foreground))]">{t('change-request-detail:basicInfo.jobId')}</div><div className="font-mono break-all">{detail.jobId || '—'}</div></div>
+          <div><div className="text-[hsl(var(--muted-foreground))]">{t('change-request-detail:basicInfo.traceId')}</div><div className="font-mono break-all">{detail.traceId}</div></div>
+          <div><div className="text-[hsl(var(--muted-foreground))]">{t('change-request-detail:basicInfo.createdBy')}</div><div>{detail.createdBy}</div></div>
+          <div><div className="text-[hsl(var(--muted-foreground))]">{t('change-request-detail:basicInfo.createdAt')}</div><div>{formatDateTime(detail.createdAt)}</div></div>
+          <div><div className="text-[hsl(var(--muted-foreground))]">{t('change-request-detail:basicInfo.updatedAt')}</div><div>{formatDateTime(detail.updatedAt)}</div></div>
         </div>
       </SectionCard>
 
-      <SectionCard title="变更说明" description="用于人工审阅的业务描述。">
+      <SectionCard title={t('change-request-detail:description.title')} description={t('change-request-detail:description.description')}>
         <div className="text-sm whitespace-pre-wrap text-[hsl(var(--foreground))]">{detail.description}</div>
       </SectionCard>
 
-      <SectionCard title="Diff 内容" description="原始 diffJson，便于排查与人工核验。">
+      <SectionCard title={t('change-request-detail:diff.title')} description={t('change-request-detail:diff.description')}>
         <pre className="text-xs font-mono whitespace-pre-wrap p-4 rounded-md bg-[hsl(var(--muted))] overflow-auto">
           {prettyJson(detail.diffJson)}
         </pre>

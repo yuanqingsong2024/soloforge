@@ -1,0 +1,30 @@
+{
+  "title": "系统诊断 (Doctor)",
+  "subtitle": "运行系统健康检查并查看诊断报告",
+  "workspaceLabel": " (工作空间: {{workspaceId}})",
+  "runAll": "执行全部诊断",
+  "running": "执行中...",
+  "loadingHealthData": "加载健康检查数据中...",
+  "retry": "重试",
+  "reportsTitle": "诊断结果",
+  "reportsCount": "共 {{count}} 条",
+  "noReports": "暂无诊断报告",
+  "noReportsHint": "点击右上角\"执行全部诊断\"开始检查",
+  "reportDetail": "报告详情",
+  "close": "关闭",
+  "availableChecks": "可用检查项",
+  "enabledCount": "{{count}} 个已启用",
+  "noAvailableChecks": "暂无可用的检查项",
+  "checkItem": "检查项",
+  "checkCategory": "检查分类",
+  "checkCategoryWithValue": "检查分类: {{value}}",
+  "status": "状态",
+  "severity": "严重程度",
+  "message": "消息",
+  "details": "详细信息",
+  "executedAt": "执行时间",
+  "run": "执行",
+  "errors": {
+    "unknown": "未知错误"
+  }
+}

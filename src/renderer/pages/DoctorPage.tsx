@@ -35,7 +35,7 @@ interface DoctorCheckListItem {
 }
 
 export function DoctorPage() {
-  const { t } = useTranslation('common')
+  const { t } = useTranslation(['doctor', 'common'])
   const [searchParams] = useSearchParams()
   const workspaceId = searchParams.get('workspaceId')
   
@@ -63,7 +63,7 @@ export function DoctorPage() {
       setReports(reportsData.success ? (reportsData.data ?? []) : [])
       setChecks(checksData.success ? (checksData.data ?? []) : [])
     } catch (err) {
-      setError(err instanceof Error ? err.message : '未知错误')
+      setError(err instanceof Error ? err.message : t('doctor:errors.unknown'))
     } finally {
       setLoading(false)
     }
@@ -81,7 +81,7 @@ export function DoctorPage() {
 
       await loadData()
     } catch (err) {
-      setError(err instanceof Error ? err.message : '未知错误')
+      setError(err instanceof Error ? err.message : t('doctor:errors.unknown'))
     } finally {
       setRunningCheck(false)
     }
@@ -99,14 +99,14 @@ export function DoctorPage() {
 
       await loadData()
     } catch (err) {
-      setError(err instanceof Error ? err.message : '未知错误')
+      setError(err instanceof Error ? err.message : t('doctor:errors.unknown'))
     } finally {
       setRunningCheck(false)
     }
   }
 
   if (loading) {
-    return <LoadingState message="加载健康检查数据中..." fullPage />
+    return <LoadingState message={t('doctor:loadingHealthData')} fullPage />
   }
 
   if (error) {
@@ -118,7 +118,7 @@ export function DoctorPage() {
             onClick={loadData}
             className="mt-2 text-sm text-[hsl(var(--destructive))] hover:opacity-80 underline"
           >
-            重试
+            {t('doctor:retry')}
           </button>
         </div>
       </div>
@@ -129,10 +129,10 @@ export function DoctorPage() {
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">系统诊断 (Doctor)</h1>
+          <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">{t('doctor:title')}</h1>
           <p className="text-sm text-[hsl(var(--muted-foreground))]">
-            运行系统健康检查并查看诊断报告
-            {workspaceId && ` (工作空间: ${workspaceId})`}
+            {t('doctor:subtitle')}
+            {workspaceId && t('doctor:workspaceLabel', { workspaceId })}
           </p>
         </div>
         <button
@@ -140,7 +140,7 @@ export function DoctorPage() {
           disabled={runningCheck}
           className="px-4 py-2 bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] rounded-md hover:bg-[hsl(var(--primary))]/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
-          {runningCheck ? '执行中...' : '执行全部诊断'}
+          {runningCheck ? t('doctor:running') : t('doctor:runAll')}
         </button>
       </div>
 
@@ -148,16 +148,16 @@ export function DoctorPage() {
         {/* 左侧：诊断结果列表 */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-[hsl(var(--foreground))]">诊断结果</h2>
+            <h2 className="text-lg font-semibold text-[hsl(var(--foreground))]">{t('doctor:reportsTitle')}</h2>
             <span className="text-sm text-[hsl(var(--muted-foreground))]">
-              共 {reports.length} 条
+              {t('doctor:reportsCount', { count: reports.length })}
             </span>
           </div>
           
           {reports.length === 0 ? (
             <div className="text-center py-12 text-[hsl(var(--muted-foreground))]">
-              <p>暂无诊断报告</p>
-              <p className="text-xs mt-2">点击右上角"执行全部诊断"开始检查</p>
+              <p>{t('doctor:noReports')}</p>
+              <p className="text-xs mt-2">{t('doctor:noReportsHint')}</p>
             </div>
           ) : (
             <div className="space-y-2 max-h-[calc(100vh-16rem)] overflow-y-auto">
@@ -207,29 +207,29 @@ export function DoctorPage() {
           {selectedReport ? (
             <>
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-[hsl(var(--foreground))]">报告详情</h2>
+                <h2 className="text-lg font-semibold text-[hsl(var(--foreground))]">{t('doctor:reportDetail')}</h2>
                 <button
                   onClick={() => setSelectedReport(null)}
                   className="text-sm text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
                 >
-                  关闭
+                  {t('doctor:close')}
                 </button>
               </div>
               <div className="rounded-md border border-[hsl(var(--border))] p-4 space-y-4">
                 <div>
-                  <label className="text-xs text-[hsl(var(--muted-foreground))]">检查项</label>
+                  <label className="text-xs text-[hsl(var(--muted-foreground))]">{t('doctor:checkItem')}</label>
                   <p className="text-sm font-medium text-[hsl(var(--foreground))]">
                     {selectedReport.check?.name || selectedReport.checkId}
                   </p>
                 </div>
                 <div>
-                  <label className="text-xs text-[hsl(var(--muted-foreground))]">检查分类</label>
+                  <label className="text-xs text-[hsl(var(--muted-foreground))]">{t('doctor:checkCategory')}</label>
                   <p className="text-sm text-[hsl(var(--foreground))]">
                     {selectedReport.check?.category || '-'}
                   </p>
                 </div>
                 <div>
-                  <label className="text-xs text-[hsl(var(--muted-foreground))]">状态</label>
+                  <label className="text-xs text-[hsl(var(--muted-foreground))]">{t('doctor:status')}</label>
                   <p className="text-sm">
                     <span className={`px-2 py-1 rounded text-xs font-medium ${getHealthStatusBadgeClass(selectedReport.status)}`}>
                       {translateEnum(t, 'commonStatusMap', selectedReport.status)}
@@ -238,7 +238,7 @@ export function DoctorPage() {
                 </div>
                 {selectedReport.check?.severity && (
                   <div>
-                    <label className="text-xs text-[hsl(var(--muted-foreground))]">严重程度</label>
+                    <label className="text-xs text-[hsl(var(--muted-foreground))]">{t('doctor:severity')}</label>
                     <p className="text-sm">
                       <span className={`px-2 py-1 rounded text-xs font-medium ${getHealthSeverityBadgeClass(selectedReport.check.severity)}`}>
                         {translateEnum(t, 'severityMap', selectedReport.check.severity)}
@@ -248,20 +248,20 @@ export function DoctorPage() {
                 )}
                 {selectedReport.message && (
                   <div>
-                    <label className="text-xs text-[hsl(var(--muted-foreground))]">消息</label>
+                    <label className="text-xs text-[hsl(var(--muted-foreground))]">{t('doctor:message')}</label>
                     <p className="text-sm text-[hsl(var(--foreground))]">{selectedReport.message}</p>
                   </div>
                 )}
                 {selectedReport.details ? (
                   <div>
-                    <label className="text-xs text-[hsl(var(--muted-foreground))]">详细信息</label>
+                    <label className="text-xs text-[hsl(var(--muted-foreground))]">{t('doctor:details')}</label>
                     <pre className="mt-1 p-2 bg-[hsl(var(--muted))] rounded text-xs overflow-auto max-h-64">
                       {JSON.stringify(selectedReport.details as object, null, 2)}
                     </pre>
                   </div>
                 ) : null}
                 <div>
-                  <label className="text-xs text-[hsl(var(--muted-foreground))]">执行时间</label>
+                  <label className="text-xs text-[hsl(var(--muted-foreground))]">{t('doctor:executedAt')}</label>
                   <p className="text-sm text-[hsl(var(--foreground))]">
                     {formatDateTime(selectedReport.createdAt)}
                   </p>
@@ -271,15 +271,15 @@ export function DoctorPage() {
           ) : (
             <>
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-[hsl(var(--foreground))]">可用检查项</h2>
+                <h2 className="text-lg font-semibold text-[hsl(var(--foreground))]">{t('doctor:availableChecks')}</h2>
                 <span className="text-sm text-[hsl(var(--muted-foreground))]">
-                {checks.filter(c => c.enabled).length} 个已启用
+                  {t('doctor:enabledCount', { count: checks.filter(c => c.enabled).length })}
                 </span>
               </div>
               <div className="space-y-2 max-h-[calc(100vh-16rem)] overflow-y-auto">
                 {checks.filter(c => c.enabled).length === 0 ? (
                   <div className="text-center py-12 text-[hsl(var(--muted-foreground))]">
-                    暂无可用的检查项
+                    {t('doctor:noAvailableChecks')}
                   </div>
                 ) : (
                   checks.filter(c => c.enabled).map((check) => (
@@ -303,7 +303,7 @@ export function DoctorPage() {
                             </p>
                           )}
                           <p className="mt-1 text-xs text-[hsl(var(--muted-foreground))]">
-                            检查分类: {translateEnum(t, 'doctorCategoryMap', check.category)}
+                            {t('doctor:checkCategoryWithValue', { value: translateEnum(t, 'doctorCategoryMap', check.category) })}
                           </p>
                         </div>
                         <button
@@ -311,7 +311,7 @@ export function DoctorPage() {
                           disabled={runningCheck}
                           className="ml-4 px-3 py-1 text-sm bg-[hsl(var(--secondary))] text-[hsl(var(--secondary-foreground))] rounded-sm hover:bg-[hsl(var(--secondary))]/80 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                         >
-                          执行
+                          {t('doctor:run')}
                         </button>
                       </div>
                     </div>

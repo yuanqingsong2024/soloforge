@@ -1,0 +1,7 @@
+{
+  "title": "Health Monitoring",
+  "subtitle": "System diagnostics, alert management and scheduler configuration",
+  "tabDoctor": "Doctor Center",
+  "tabAlerts": "Alert Center",
+  "tabScheduler": "Scheduler"
+}

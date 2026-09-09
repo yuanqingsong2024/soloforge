@@ -1,0 +1,10 @@
+{
+  "updateFailedTitle": "更新失败",
+  "updateFailedMessage": "工单状态更新失败，请重试",
+  "createFailedTitle": "创建失败",
+  "createFailedMessage": "工单创建失败，请重试",
+  "dialogDescription": "输入工单标题创建新的工单",
+  "cancel": "取消",
+  "createTicket": "创建工单",
+  "titlePlaceholder": "输入工单标题..."
+}

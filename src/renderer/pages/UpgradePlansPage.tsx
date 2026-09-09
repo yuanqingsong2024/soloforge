@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { formatDateTime } from '../lib/i18n-formatters'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { apiFetch, ApiResponse } from '../lib/api'
@@ -55,6 +56,7 @@ interface UpgradePlan {
 }
 
 export function UpgradePlansPage() {
+  const { t } = useTranslation('upgrade-plans')
   const location = useLocation()
   const navigate = useNavigate()
   const initialQuery = useMemo(() => {
@@ -154,26 +156,26 @@ export function UpgradePlansPage() {
       return
     }
     await refreshAll()
-    alert('操作已进入审批等待，请到审批中心处理。')
+    alert(t('upgrade-plans:approvalPendingAlert'))
   }
 
   if (loading) {
-    return <LoadingState message="加载升级计划中..." />
+    return <LoadingState message={t('upgrade-plans:loading')} />
   }
 
   return (
     <div className="space-y-6">
-      <PageHeader title="升级计划" description="创建升级计划、执行预检查、提交审批并推进升级链路。" />
+      <PageHeader title={t('upgrade-plans:pageTitle')} description={t('upgrade-plans:pageDescription')} />
 
-      <SectionCard title="筛选器" description="按工作区、目标环境与计划状态收敛升级链路。">
+      <SectionCard title={t('upgrade-plans:filterTitle')} description={t('upgrade-plans:filterDescription')}>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-          <ThemeInput value={workspaceId} onChange={e => setWorkspaceId(e.target.value)} placeholder="工作区 ID" />
+          <ThemeInput value={workspaceId} onChange={e => setWorkspaceId(e.target.value)} placeholder={t('upgrade-plans:placeholderWorkspaceId')} />
           <ThemeSelect value={form.targetId} onChange={e => setForm(prev => ({ ...prev, targetId: e.target.value }))}>
-            <option value="">全部目标环境</option>
+            <option value="">{t('upgrade-plans:allTargets')}</option>
             {targets.map(target => <option key={target.id} value={target.id}>{target.name}</option>)}
           </ThemeSelect>
           <ThemeSelect value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
-            <option value="">全部状态</option>
+            <option value="">{t('upgrade-plans:allStatuses')}</option>
             <option value="DRAFT">DRAFT</option>
             <option value="READY">READY</option>
             <option value="PENDING_APPROVAL">PENDING_APPROVAL</option>
@@ -182,18 +184,18 @@ export function UpgradePlansPage() {
             <option value="FAILED">FAILED</option>
             <option value="ROLLED_BACK">ROLLED_BACK</option>
           </ThemeSelect>
-          <button onClick={() => void refreshAll(workspaceId, form.targetId, statusFilter)} className="px-4 py-2 rounded-md bg-[hsl(var(--muted))] hover:opacity-90">应用筛选</button>
+          <button onClick={() => void refreshAll(workspaceId, form.targetId, statusFilter)} className="px-4 py-2 rounded-md bg-[hsl(var(--muted))] hover:opacity-90">{t('upgrade-plans:applyFilter')}</button>
         </div>
       </SectionCard>
 
-      <SectionCard title="创建升级计划" description="按目标环境、组件和目标版本生成升级计划。">
+      <SectionCard title={t('upgrade-plans:createTitle')} description={t('upgrade-plans:createDescription')}>
         <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
           <ThemeSelect value={form.targetId} onChange={e => setForm(prev => ({ ...prev, targetId: e.target.value }))}>
-            <option value="">选择目标环境</option>
+            <option value="">{t('upgrade-plans:selectTarget')}</option>
             {targets.map(target => <option key={target.id} value={target.id}>{target.name}</option>)}
           </ThemeSelect>
           <ThemeSelect value={form.policyId} onChange={e => setForm(prev => ({ ...prev, policyId: e.target.value }))}>
-            <option value="">自动匹配策略</option>
+            <option value="">{t('upgrade-plans:autoMatchPolicy')}</option>
             {policies.map(policy => <option key={policy.id} value={policy.id}>{policy.name}</option>)}
           </ThemeSelect>
           <ThemeSelect value={form.component} onChange={e => setForm(prev => ({ ...prev, component: e.target.value, targetVersion: '' }))}>
@@ -210,17 +212,17 @@ export function UpgradePlansPage() {
             <option value="CUSTOM">CUSTOM</option>
           </ThemeSelect>
           <ThemeSelect value={form.targetVersion} onChange={e => setForm(prev => ({ ...prev, targetVersion: e.target.value }))}>
-            <option value="">选择目标版本</option>
+            <option value="">{t('upgrade-plans:selectVersion')}</option>
             {filteredVersions.map(item => <option key={item.id} value={item.version}>{item.version}</option>)}
           </ThemeSelect>
         </div>
         <div className="mt-4">
-          <button onClick={handleCreatePlan} className="px-4 py-2 rounded-md bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:opacity-90">创建升级计划</button>
+          <button onClick={handleCreatePlan} className="px-4 py-2 rounded-md bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:opacity-90">{t('upgrade-plans:createButton')}</button>
         </div>
       </SectionCard>
 
       <div className="grid grid-cols-1 xl:grid-cols-[minmax(340px,1fr)_minmax(0,2fr)] gap-6">
-        <SectionCard title={`计划列表（${plans.length}）`} description="左侧查看计划状态，右侧查看预检查、审批和执行详情。">
+        <SectionCard title={t('upgrade-plans:planListTitle', { count: plans.length })} description={t('upgrade-plans:planListDescription')}>
           <div className="space-y-3">
             {plans.map(plan => (
               <button key={plan.id} onClick={() => setSelectedPlanId(plan.id)} className={`w-full text-left border rounded-md p-4 ${selectedPlanId === plan.id ? 'border-[hsl(var(--primary))] bg-[hsl(var(--accent))]' : 'border-[hsl(var(--border))] bg-[hsl(var(--background))]'}`}>
@@ -228,64 +230,64 @@ export function UpgradePlansPage() {
                   <div className="min-w-0 flex-1">
                     <div className="text-sm font-semibold text-[hsl(var(--foreground))]">{plan.target.name}</div>
                     <div className="text-xs text-[hsl(var(--muted-foreground))] mt-1">{plan.component} · {plan.currentVersion} → {plan.targetVersion}</div>
-                    <div className="text-xs text-[hsl(var(--muted-foreground))] mt-2">风险等级：{plan.riskLevel}</div>
+                    <div className="text-xs text-[hsl(var(--muted-foreground))] mt-2">{t('upgrade-plans:riskLevel', { level: plan.riskLevel })}</div>
                   </div>
                   <span className="px-2 py-0.5 text-xs rounded-full bg-[hsl(var(--muted))]">{plan.status}</span>
                 </div>
               </button>
             ))}
-            {plans.length === 0 && <EmptyState message="当前筛选条件下暂无升级计划。" />}
+            {plans.length === 0 && <EmptyState message={t('upgrade-plans:noPlans')} />}
           </div>
         </SectionCard>
 
         <SectionCard
-          title={selectedPlan ? `${selectedPlan.target.name} 的升级计划` : '升级计划详情'}
-          description={selectedPlan ? `${selectedPlan.component} · ${selectedPlan.currentVersion} → ${selectedPlan.targetVersion}` : '请选择左侧升级计划查看详情'}
+          title={selectedPlan ? t('upgrade-plans:planTitle', { name: selectedPlan.target.name }) : t('upgrade-plans:planDetailTitle')}
+          description={selectedPlan ? `${selectedPlan.component} · ${selectedPlan.currentVersion} → ${selectedPlan.targetVersion}` : t('upgrade-plans:selectPlanHint')}
           actions={selectedPlan ? (
             <>
-               <button onClick={() => runPlanAction(selectedPlan.id, 'dry-run')} className="px-3 py-2 text-sm rounded-md bg-[hsl(var(--muted))] hover:opacity-90">预检查</button>
-              <button onClick={() => runPlanAction(selectedPlan.id, 'execute')} className="px-3 py-2 text-sm rounded-md bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:opacity-90">执行升级</button>
-              <button onClick={() => runPlanAction(selectedPlan.id, 'rollback')} className="rounded-full border border-[hsl(var(--google-red)_/_0.18)] bg-[hsl(var(--google-red)_/_0.12)] px-3 py-2 text-sm font-medium text-[hsl(var(--destructive))] hover:bg-[hsl(var(--google-red)_/_0.18)] transition-colors">回滚</button>
+               <button onClick={() => runPlanAction(selectedPlan.id, 'dry-run')} className="px-3 py-2 text-sm rounded-md bg-[hsl(var(--muted))] hover:opacity-90">{t('upgrade-plans:precheck')}</button>
+              <button onClick={() => runPlanAction(selectedPlan.id, 'execute')} className="px-3 py-2 text-sm rounded-md bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:opacity-90">{t('upgrade-plans:executeUpgrade')}</button>
+              <button onClick={() => runPlanAction(selectedPlan.id, 'rollback')} className="rounded-full border border-[hsl(var(--google-red)_/_0.18)] bg-[hsl(var(--google-red)_/_0.12)] px-3 py-2 text-sm font-medium text-[hsl(var(--destructive))] hover:bg-[hsl(var(--google-red)_/_0.18)] transition-colors">{t('upgrade-plans:rollback')}</button>
             </>
           ) : undefined}
         >
           {!selectedPlan ? (
-             <EmptyState message="请选择左侧升级计划查看详情。" />
+             <EmptyState message={t('upgrade-plans:selectPlanHint')} />
            ) : (
             <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                 <div>
-                  <div className="text-[hsl(var(--muted-foreground))]">状态</div>
+                  <div className="text-[hsl(var(--muted-foreground))]">{t('upgrade-plans:fieldStatus')}</div>
                   <div>{selectedPlan.status}</div>
                 </div>
                 <div>
-                  <div className="text-[hsl(var(--muted-foreground))]">审批 ID</div>
+                  <div className="text-[hsl(var(--muted-foreground))]">{t('upgrade-plans:fieldApprovalId')}</div>
                   <div className="font-mono break-all">{selectedPlan.approvalId || '—'}</div>
                 </div>
                 <div>
-                    <div className="text-[hsl(var(--muted-foreground))]">操作任务 ID</div>
+                    <div className="text-[hsl(var(--muted-foreground))]">{t('upgrade-plans:fieldOperationId')}</div>
                   <div className="font-mono break-all">{selectedPlan.operationId || '—'}</div>
                 </div>
                 <div>
-                    <div className="text-[hsl(var(--muted-foreground))]">链路 ID</div>
+                    <div className="text-[hsl(var(--muted-foreground))]">{t('upgrade-plans:fieldTraceId')}</div>
                   <div className="font-mono break-all">{selectedPlan.traceId}</div>
                 </div>
               </div>
 
               <div>
-                <div className="text-sm font-medium mb-2">计划详情</div>
+                <div className="text-sm font-medium mb-2">{t('upgrade-plans:planJson')}</div>
                 <pre className="p-3 rounded-md bg-[hsl(var(--muted))] text-xs font-mono overflow-auto max-h-80">{prettyJson(selectedPlan.planJson)}</pre>
               </div>
 
               <div>
-                <div className="text-sm font-medium mb-2">预检查结果</div>
+                <div className="text-sm font-medium mb-2">{t('upgrade-plans:dryRunResult')}</div>
                 <pre className="p-3 rounded-md bg-[hsl(var(--muted))] text-xs font-mono overflow-auto max-h-80">{prettyJson(selectedPlan.dryRunResultJson || '{}')}</pre>
               </div>
 
               <div>
-                <div className="text-sm font-medium mb-2">最近运行</div>
+                <div className="text-sm font-medium mb-2">{t('upgrade-plans:recentRuns')}</div>
                 {selectedPlan.runs.length === 0 ? (
-                  <EmptyState message="暂无运行记录" />
+                  <EmptyState message={t('upgrade-plans:noRuns')} />
                 ) : (
                   <div className="space-y-2">
                     {selectedPlan.runs.map(run => (

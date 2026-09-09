@@ -1,0 +1,11 @@
+{
+  "pageDescription": "Define the allowed time windows for upgrade execution. Currently supports weekly:day:HH:mm-HH:mm rules by default.",
+  "createTitle": "New Maintenance Window",
+  "placeholderName": "Window name",
+  "placeholderTimezone": "Timezone",
+  "enabled": "Enabled",
+  "saveWindow": "Save Maintenance Window",
+  "listTitle": "Maintenance Windows ({{count}})",
+  "statusEnabled": "Enabled",
+  "statusDisabled": "Disabled"
+}

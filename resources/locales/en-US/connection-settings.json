@@ -1,0 +1,11 @@
+{
+  "loading": "Loading connection settings...",
+  "deleteSuccessTitle": "Deleted successfully",
+  "deleteSuccessMessage": "Connection profile deleted",
+  "deleteFailedTitle": "Delete failed",
+  "paginationInfo": "Showing {{pageStart}}-{{pageEnd}} / {{total}} items",
+  "prevPage": "Previous",
+  "nextPage": "Next",
+  "confirmDeleteTitle": "Confirm Delete Connection Profile",
+  "confirmDeleteButton": "Confirm Delete"
+}

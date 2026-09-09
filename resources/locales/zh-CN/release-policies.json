@@ -1,0 +1,18 @@
+{
+  "pageDescription": "定义每个 Workspace 的升级保护规则、备份要求、审批要求与自动回滚策略。",
+  "createTitle": "新建策略",
+  "placeholderName": "策略名称",
+  "enabled": "启用",
+  "disabled": "禁用",
+  "autoDetectUpdates": "自动发现更新",
+  "requireBackup": "强制备份",
+  "requireApproval": "强制审批",
+  "requireMaintenanceWindow": "强制维护窗口",
+  "allowAutoRollback": "允许自动回滚",
+  "saveButton": "保存策略",
+  "saveFailed": "保存失败",
+  "policyListTitle": "策略列表 ({{count}})",
+  "policySummary": "审批: {{approval}} · 备份: {{backup}} · 维护窗口: {{maintenance}}",
+  "yes": "是",
+  "no": "否"
+}

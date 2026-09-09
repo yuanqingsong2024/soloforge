@@ -1,0 +1,43 @@
+{
+  "loading": "加载变更单详情中...",
+  "notFound": "变更单不存在",
+  "loadFailed": "加载失败",
+  "pageTitle": "变更单详情",
+  "pageDescription": "变更单详情 · {{type}} · {{status}}",
+  "backToList": "返回列表",
+  "actionFailed": "操作失败",
+  "actionSuccess": "变更单{{action}}成功",
+  "actionRequested": "变更单{{action}}请求已提交",
+  "submittedForApproval": "已提交审批：{{approvalId}}。请前往审批中心继续。",
+  "unknownApprovalId": "未知审批 ID",
+  "actions": {
+    "execute": "执行",
+    "rollback": "回滚",
+    "executing": "执行中...",
+    "rollingBack": "回滚中...",
+    "executeChange": "执行变更",
+    "rollbackChange": "回滚变更"
+  },
+  "basicInfo": {
+    "title": "基础信息",
+    "description": "变更单的类型、状态、审批与追踪信息。",
+    "changeRequestId": "变更单 ID",
+    "workspace": "Workspace",
+    "status": "状态",
+    "type": "类型",
+    "approvalId": "审批 ID",
+    "jobId": "Job ID",
+    "traceId": "Trace ID",
+    "createdBy": "创建者",
+    "createdAt": "创建时间",
+    "updatedAt": "更新时间"
+  },
+  "description": {
+    "title": "变更说明",
+    "description": "用于人工审阅的业务描述。"
+  },
+  "diff": {
+    "title": "Diff 内容",
+    "description": "原始 diffJson，便于排查与人工核验。"
+  }
+}

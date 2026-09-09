@@ -42,7 +42,11 @@
     "selectType": "Select Deployment Type",
     "configure": "Configure Parameters",
     "precheck": "Pre-check",
-    "deploy": "Start Deployment"
+    "deploy": "Start Deployment",
+    "back": "Back",
+    "next": "Next",
+    "processing": "Processing...",
+    "startDeploy": "Start Deployment"
   },
   "precheck": {
     "title": "Pre-check",
@@ -129,6 +133,17 @@
   "healthCheckFailed": "Health check failed: {{message}}",
   "serviceRunningNormally": "Service is running normally",
   "serviceUnreachable": "Service is unreachable",
+  "deleteSucceeded": "Delete succeeded",
+  "deleteSucceededMessage": "Deployment target \"{{name}}\" deleted",
+  "deleteFailedTitle": "Delete failed",
+  "healthCheckPassedTitle": "Health check passed",
+  "healthCheckFailedTitle": "Health check failed",
+  "targetCount": "Deployment targets in current workspace: {{count}}",
+  "actionColumnStickyHint": "The action column is pinned to the right; scroll horizontally to view all fields.",
+  "check": "Check",
+  "confirmDeleteTitle": "Confirm Delete Deployment Target",
+  "confirmDeleteMessage": "Are you sure you want to delete deployment target \"{{name}}\"? This action cannot be undone.",
+  "confirmDeleteButton": "Confirm Delete",
   "autoHire": {
     "coreTeam": "Core Team",
     "supportPod": "Support Pod",

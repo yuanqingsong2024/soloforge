@@ -1,0 +1,10 @@
+{
+  "updateFailedTitle": "Update Failed",
+  "updateFailedMessage": "Failed to update ticket status, please try again",
+  "createFailedTitle": "Create Failed",
+  "createFailedMessage": "Failed to create ticket, please try again",
+  "dialogDescription": "Enter a ticket title to create a new ticket",
+  "cancel": "Cancel",
+  "createTicket": "Create Ticket",
+  "titlePlaceholder": "Enter ticket title..."
+}

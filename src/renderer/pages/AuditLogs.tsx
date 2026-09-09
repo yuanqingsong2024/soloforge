@@ -23,7 +23,7 @@ interface AuditLog {
 }
 
 export function AuditLogs() {
-  const { t } = useTranslation(['audit', 'common'])
+  const { t } = useTranslation(['audit-logs', 'common'])
   const location = useLocation()
   const initialFilters = useMemo(() => {
     const params = new URLSearchParams(location.search)
@@ -111,7 +111,7 @@ export function AuditLogs() {
         URL.revokeObjectURL(downloadUrl)
       }
     } catch (error) {
-      console.error('导出失败:', error)
+      console.error(t('audit-logs:exportFailed'), error)
     } finally {
       setExporting(false)
     }
@@ -149,7 +149,7 @@ export function AuditLogs() {
         URL.revokeObjectURL(downloadUrl)
       }
     } catch (error) {
-      console.error('报表生成失败:', error)
+      console.error(t('audit-logs:reportFailed'), error)
     } finally {
       setReportGenerating(false)
     }
@@ -157,7 +157,7 @@ export function AuditLogs() {
 
   if (loading) {
     return (
-      <LoadingState message="加载审计日志中..." />
+      <LoadingState message={t('audit-logs:loadingAuditLogs')} />
     )
   }
 
@@ -169,13 +169,13 @@ export function AuditLogs() {
         actions={
           <div className="flex gap-2">
             <Button variant="secondary" size="sm" onClick={() => exportLogs('csv')} loading={exporting} disabled={loading}>
-              导出 CSV
+              {t('audit-logs:exportCsv')}
             </Button>
             <Button variant="secondary" size="sm" onClick={() => exportLogs('json')} loading={exporting} disabled={loading}>
-              导出 JSON
+              {t('audit-logs:exportJson')}
             </Button>
             <Button size="sm" onClick={generateReport} loading={reportGenerating}>
-              生成报表
+              {t('audit-logs:generateReport')}
             </Button>
           </div>
         }

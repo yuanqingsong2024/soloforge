@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { formatDateTime } from '../lib/i18n-formatters'
 import { Link } from 'react-router-dom'
 import { apiFetch, ApiResponse } from '../lib/api'
@@ -35,6 +36,7 @@ function prettyJson(raw: string | null | undefined): string {
 }
 
 export function AgentActionsPage() {
+  const { t } = useTranslation(['agent-actions'])
   const [rows, setRows] = useState<AgentActionRow[]>([])
   const [selectedId, setSelectedId] = useState('')
   const [filters, setFilters] = useState({
@@ -65,9 +67,9 @@ export function AgentActionsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Agent Actions" description="查看结构化 request / result / logs，按 workspace、target、agent、动作类型和状态过滤。" />
+      <PageHeader title="Agent Actions" description={t('agent-actions:pageHeader.description')} />
 
-      <SectionCard title="过滤器" description="只看当前关心的 Agent 动作。">
+      <SectionCard title={t('agent-actions:filters.title')} description={t('agent-actions:filters.description')}>
         <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
           <ThemeInput value={filters.workspaceId} onChange={event => setFilters(prev => ({ ...prev, workspaceId: event.target.value }))} placeholder="Workspace ID" />
           <ThemeInput value={filters.targetId} onChange={event => setFilters(prev => ({ ...prev, targetId: event.target.value }))} placeholder="Target ID" />
@@ -75,13 +77,13 @@ export function AgentActionsPage() {
           <ThemeInput value={filters.actionType} onChange={event => setFilters(prev => ({ ...prev, actionType: event.target.value }))} placeholder="Action Type" />
           <div className="flex gap-2">
             <ThemeInput value={filters.status} onChange={event => setFilters(prev => ({ ...prev, status: event.target.value }))} placeholder="Status" className="flex-1" />
-            <Button variant="secondary" size="sm" onClick={() => void load()}>刷新</Button>
+            <Button variant="secondary" size="sm" onClick={() => void load()}>{t('agent-actions:refresh')}</Button>
           </div>
         </div>
       </SectionCard>
 
       <div className="grid grid-cols-1 xl:grid-cols-[minmax(320px,1fr)_minmax(0,2fr)] gap-6">
-        <SectionCard title={`动作列表 (${rows.length})`} description="左侧快速定位失败 / 阻塞 / 超时动作。">
+        <SectionCard title={t('agent-actions:actions.title', { count: rows.length })} description={t('agent-actions:actions.description')}>
           <div className="space-y-3">
             {rows.map(row => (
               <button key={row.id} onClick={() => setSelectedId(row.id)} className={`w-full text-left p-4 rounded-md border ${selectedId === row.id ? 'border-[hsl(var(--primary))] bg-[hsl(var(--accent))]' : 'border-[hsl(var(--border))]'}`}>
@@ -99,7 +101,7 @@ export function AgentActionsPage() {
                     className="rounded-full px-3 py-1 text-[11px] font-medium text-[hsl(var(--google-blue))] transition-colors hover:bg-[hsl(var(--accent))]"
                     onClick={(event) => event.stopPropagation()}
                   >
-                    查看详情
+                    {t('agent-actions:viewDetail')}
                   </Link>
                 </div>
               </button>
@@ -107,14 +109,14 @@ export function AgentActionsPage() {
           </div>
         </SectionCard>
 
-        <SectionCard title={selected ? selected.actionType : '动作详情'} description={selected ? `${selected.hostAgent.name} · ${selected.traceId}` : '请选择左侧动作查看详情'}>
+        <SectionCard title={selected ? selected.actionType : t('agent-actions:detailTitle')} description={selected ? `${selected.hostAgent.name} · ${selected.traceId}` : t('agent-actions:selectHint')}>
           {!selected ? (
-            <EmptyState message="暂无选中动作。" />
+            <EmptyState message={t('agent-actions:emptySelection')} />
           ) : (
             <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                 <div><div className="text-[hsl(var(--muted-foreground))]">Workspace</div><div className="font-mono">{selected.workspaceId}</div></div>
-                <div><div className="text-[hsl(var(--muted-foreground))]">状态</div><div>{selected.status}</div></div>
+                <div><div className="text-[hsl(var(--muted-foreground))]">{t('agent-actions:status')}</div><div>{selected.status}</div></div>
               </div>
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <pre className="text-xs font-mono p-4 rounded-md bg-[hsl(var(--muted))] overflow-auto whitespace-pre-wrap">{prettyJson(selected.requestJson)}</pre>

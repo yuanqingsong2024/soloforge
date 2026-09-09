@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { formatDateTime } from '../lib/i18n-formatters'
 import { apiFetch, ApiResponse } from '../lib/api'
 import { readWorkspaceId } from '../lib/storage'
@@ -21,6 +22,7 @@ interface UpgradeRun {
 const DEFAULT_WORKSPACE_ID = readWorkspaceId()
 
 export function UpgradeRunsPage() {
+  const { t } = useTranslation(['upgrade-runs'])
   const [runs, setRuns] = useState<UpgradeRun[]>([])
   const [status, setStatus] = useState('')
 
@@ -38,15 +40,15 @@ export function UpgradeRunsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Upgrade Runs" description="查看升级执行历史、失败记录与回滚结果。" />
-      <SectionCard title="过滤器" description="按状态筛选升级运行历史。">
+      <PageHeader title="Upgrade Runs" description={t('upgrade-runs:pageDescription')} />
+      <SectionCard title={t('upgrade-runs:filterTitle')} description={t('upgrade-runs:filterDescription')}>
         <div className="flex gap-3">
-          <ThemeInput value={status} onChange={e => setStatus(e.target.value)} placeholder="状态，如 SUCCEEDED / FAILED" />
-          <button onClick={() => void fetchRuns(status)} className="px-4 py-2 rounded-md bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]">应用</button>
+          <ThemeInput value={status} onChange={e => setStatus(e.target.value)} placeholder={t('upgrade-runs:placeholderStatus')} />
+          <button onClick={() => void fetchRuns(status)} className="px-4 py-2 rounded-md bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]">{t('upgrade-runs:applyFilter')}</button>
         </div>
       </SectionCard>
 
-      <SectionCard title={`运行记录 (${runs.length})`}>
+      <SectionCard title={t('upgrade-runs:runsTitle', { count: runs.length })}>
         <div className="space-y-3">
           {runs.map(run => (
             <div key={run.id} className="border border-[hsl(var(--border))] rounded-md p-4">

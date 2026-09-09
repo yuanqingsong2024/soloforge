@@ -1,0 +1,33 @@
+{
+  "pageTitle": "Contact Management",
+  "pageDescription": "Manage the binding relationship between Contacts and Communication Targets",
+  "sections": {
+    "createContact": "New Contact",
+    "bindTarget": "Bind Communication Target",
+    "contactList": "Contact List"
+  },
+  "form": {
+    "namePlaceholder": "Contact name",
+    "companyPlaceholder": "Company (optional)",
+    "tagsPlaceholder": "Tags, comma separated",
+    "notesPlaceholder": "Notes",
+    "createContact": "Create Contact",
+    "selectContactPlaceholder": "Select contact",
+    "selectTargetPlaceholder": "Select target",
+    "allowlisted": "allowlisted",
+    "notAllowlisted": "not allowlisted",
+    "bindAsPrimary": "Bind as Primary Target"
+  },
+  "hints": {
+    "allowlistedOnly": "Only allowlisted targets are allowed for sending."
+  },
+  "list": {
+    "tags": "Tags: {{tags}}",
+    "notes": "Notes: {{notes}}",
+    "none": "None",
+    "primary": "Primary",
+    "backup": "Backup",
+    "empty": "No contacts",
+    "selected": "Currently selected: {{name}}"
+  }
+}

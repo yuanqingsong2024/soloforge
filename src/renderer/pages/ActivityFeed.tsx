@@ -58,7 +58,8 @@ function renderEventCard(
   event: EventRecord,
   navigate: ReturnType<typeof useNavigate>,
   handleJump: (event: EventRecord) => void,
-  formatSeverity: (severity: string) => string
+  formatSeverity: (severity: string) => string,
+  t: (key: string) => string
 ) {
   return (
     <div key={event.id} className="rounded-lg border border-[hsl(var(--border)_/_0.82)] bg-[hsl(var(--card))] p-4 shadow-sm">
@@ -83,16 +84,16 @@ function renderEventCard(
         <div className="flex flex-col gap-2 shrink-0">
           {event.traceId && (
             <Button variant="outline" size="sm" onClick={() => navigate(`/traces/${encodeURIComponent(event.traceId || '')}`)}>
-              查看链路
+              {t('activity-feed:viewTrace')}
             </Button>
           )}
           <Button size="sm" onClick={() => handleJump(event)}>
-            跳转来源
+            {t('activity-feed:jumpToSource')}
           </Button>
         </div>
       </div>
       <details className="mt-3">
-        <summary className="cursor-pointer text-xs text-[hsl(var(--muted-foreground))]">展开 Payload</summary>
+        <summary className="cursor-pointer text-xs text-[hsl(var(--muted-foreground))]">{t('activity-feed:expandPayload')}</summary>
         <pre className="mt-2 max-h-64 overflow-auto rounded-lg border border-[hsl(var(--border)_/_0.8)] bg-[hsl(var(--muted)_/_0.52)] p-3 text-xs font-mono">{formatJson(event.payload)}</pre>
       </details>
     </div>
@@ -100,7 +101,7 @@ function renderEventCard(
 }
 
 export function ActivityFeed() {
-  const { t } = useTranslation('common')
+  const { t } = useTranslation(['activity-feed', 'common'])
   const navigate = useNavigate()
   const [loading, setLoading] = useState(true)
   const [events, setEvents] = useState<EventRecord[]>([])
@@ -190,34 +191,34 @@ export function ActivityFeed() {
   }
 
   if (loading) {
-    return <LoadingState message="加载活动流中..." />
+    return <LoadingState message={t('activity-feed:loading')} />
   }
 
   return (
     <div className="p-6 space-y-6">
       <PageHeader
         title="Activity Feed"
-        description="统一查看配置、巡检、部署、恢复、通知等运行态事件链路"
+        description={t('activity-feed:pageDescription')}
         actions={
           <div className="flex items-center gap-3">
             <button
               onClick={() => navigate('/investigation-timeline')}
               className="rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--muted)_/_0.62)] px-4 py-2.5 text-sm font-medium text-[hsl(var(--foreground))] hover:bg-[hsl(var(--accent))]"
             >
-              打开调查时间线
+              {t('activity-feed:openInvestigationTimeline')}
             </button>
             <label className="flex items-center gap-2 rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--muted)_/_0.52)] px-3 py-2 text-xs text-[hsl(var(--muted-foreground))]">
               <ThemeCheckbox checked={autoRefresh} onChange={e => setAutoRefresh(e.target.checked)} />
-              <span>事件驱动自动刷新</span>
+              <span>{t('activity-feed:eventDrivenAutoRefresh')}</span>
             </label>
             <Button onClick={handleApplyFilters}>
-              刷新事件流
+              {t('activity-feed:refreshEventStream')}
             </Button>
           </div>
         }
       />
 
-      <SectionCard title="过滤器" description="按 Workspace / Target / Severity / Source / Event Type / Time Range / Trace 查看事件流">
+      <SectionCard title={t('activity-feed:filters.title')} description={t('activity-feed:filters.description')}>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
           <ThemeSelect value={filters.workspaceId} onChange={e => setFilters(prev => ({ ...prev, workspaceId: e.target.value }))} fieldSize="lg" fieldShape="pill">
             {workspaces.map(workspace => (
@@ -226,7 +227,7 @@ export function ActivityFeed() {
           </ThemeSelect>
           <ThemeInput value={filters.targetId} onChange={e => setFilters(prev => ({ ...prev, targetId: e.target.value }))} placeholder="Target ID" fieldSize="lg" fieldShape="pill" />
           <ThemeSelect value={filters.severity} onChange={e => setFilters(prev => ({ ...prev, severity: e.target.value }))} fieldSize="lg" fieldShape="pill">
-            <option value="">全部严重级别</option>
+            <option value="">{t('activity-feed:allSeverities')}</option>
             <option value="INFO">{translateEnum(t, 'severityMap', 'INFO')}</option>
             <option value="WARN">{translateEnum(t, 'severityMap', 'WARN')}</option>
             <option value="ERROR">{translateEnum(t, 'severityMap', 'ERROR')}</option>
@@ -239,15 +240,15 @@ export function ActivityFeed() {
           <ThemeInput type="datetime-local" value={filters.endAt} onChange={e => setFilters(prev => ({ ...prev, endAt: e.target.value }))} fieldSize="lg" fieldShape="pill" />
         </div>
         <div className="mt-3 text-xs text-[hsl(var(--muted-foreground))]">
-          {lastEventPollAt ? `最近事件检查：${new Date(lastEventPollAt).toLocaleTimeString('zh-CN')}` : '尚未进行事件检查'}
+          {lastEventPollAt ? t('activity-feed:lastEventCheck', { time: new Date(lastEventPollAt).toLocaleTimeString('zh-CN') }) : t('activity-feed:noEventCheck')}
         </div>
       </SectionCard>
 
       <div>
-          <SectionCard title={`事件流 (${events.length})`} description="按时间倒序展示，支持查看 Trace 及反向跳转来源模块">
+          <SectionCard title={t('activity-feed:eventStreamCount', { count: events.length })} description={t('activity-feed:eventStream.description')}>
             <div className="space-y-3">
-              {events.map(event => renderEventCard(event, navigate, handleJump, (severity) => translateEnum(t, 'severityMap', severity)))}
-            {events.length === 0 && <EmptyState message="当前筛选条件下暂无事件。" />}
+              {events.map(event => renderEventCard(event, navigate, handleJump, (severity) => translateEnum(t, 'severityMap', severity), t))}
+            {events.length === 0 && <EmptyState message={t('activity-feed:noEvents')} />}
           </div>
         </SectionCard>
       </div>

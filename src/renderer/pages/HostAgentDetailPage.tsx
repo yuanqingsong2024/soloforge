@@ -1,4 +1,5 @@
 import { formatDateTime } from '../lib/i18n-formatters'
+import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 import { ApiResponse } from '../lib/api'
 import { PageHeader } from '../components/ui/PageHeader'
@@ -62,6 +63,7 @@ function prettyJson(raw: string | null | undefined): string {
 
 export function HostAgentDetailPage() {
   const { id } = useParams<{ id: string }>()
+  const { t } = useTranslation(['host-agent-detail', 'common'])
   
   const { data: detail, loading, error, refetch } = useApiQuery<ApiResponse<HostAgentDetail>>(
     id ? `/api/host-agents/${id}` : '/api/invalid',
@@ -71,11 +73,11 @@ export function HostAgentDetailPage() {
   const agentData = detail?.success ? detail.data : null
 
   if (loading) {
-    return <LoadingState message="加载 Agent 详情中..." />
+    return <LoadingState message={t('host-agent-detail:loading')} />
   }
 
   if (error || !agentData) {
-    return <ErrorState message={error || '加载失败'} onRetry={refetch} />
+    return <ErrorState message={error || t('host-agent-detail:loadFailed')} onRetry={refetch} />
   }
 
   const renderDetailList = (
@@ -103,28 +105,28 @@ export function HostAgentDetailPage() {
     <div className="space-y-6">
       <PageHeader
         title={agentData.name}
-        description={`Host Agent 详情 · ${agentData.hostname} · ${agentData.status}`}
-        actions={<Link to="/agent-actions"><Button variant="secondary" size="sm">查看全部 Actions</Button></Link>}
+        description={t('host-agent-detail:pageHeaderDescription', { hostname: agentData.hostname, status: agentData.status })}
+        actions={<Link to="/agent-actions"><Button variant="secondary" size="sm">{t('host-agent-detail:viewAllActions')}</Button></Link>}
       />
 
-      <SectionCard title="基础信息" description="Agent、Workspace、Target 与安全边界说明。">
+      <SectionCard title={t('host-agent-detail:basicInfo.title')} description={t('host-agent-detail:basicInfo.description')}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
           <div><div className="text-[hsl(var(--muted-foreground))]">Workspace</div><div className="font-mono">{agentData.workspaceId}</div></div>
-          <div><div className="text-[hsl(var(--muted-foreground))]">Target</div><div>{agentData.target?.name || '未绑定'} {agentData.target ? `· ${agentData.target.envType} · ${agentData.target.targetType}` : ''}</div></div>
-          <div><div className="text-[hsl(var(--muted-foreground))]">系统</div><div>{agentData.osType} / {agentData.arch}</div></div>
-          <div><div className="text-[hsl(var(--muted-foreground))]">版本</div><div>{agentData.agentVersion}</div></div>
-          <div><div className="text-[hsl(var(--muted-foreground))]">最近心跳</div><div>{agentData.lastHeartbeatAt ? formatDateTime(agentData.lastHeartbeatAt) : '从未'}</div></div>
-          <div><div className="text-[hsl(var(--muted-foreground))]">允许的安全动作说明</div><div>默认仅白名单动作；任意 shell 未开放；高危动作仍受审批、解锁和 policy 约束。</div></div>
+          <div><div className="text-[hsl(var(--muted-foreground))]">Target</div><div>{agentData.target?.name || t('host-agent-detail:basicInfo.unbound')} {agentData.target ? `· ${agentData.target.envType} · ${agentData.target.targetType}` : ''}</div></div>
+          <div><div className="text-[hsl(var(--muted-foreground))]">{t('host-agent-detail:basicInfo.system')}</div><div>{agentData.osType} / {agentData.arch}</div></div>
+          <div><div className="text-[hsl(var(--muted-foreground))]">{t('host-agent-detail:basicInfo.version')}</div><div>{agentData.agentVersion}</div></div>
+          <div><div className="text-[hsl(var(--muted-foreground))]">{t('host-agent-detail:basicInfo.lastHeartbeat')}</div><div>{agentData.lastHeartbeatAt ? formatDateTime(agentData.lastHeartbeatAt) : t('host-agent-detail:basicInfo.never')}</div></div>
+          <div><div className="text-[hsl(var(--muted-foreground))]">{t('host-agent-detail:basicInfo.securityActionsLabel')}</div><div>{t('host-agent-detail:basicInfo.securityActionsDescription')}</div></div>
         </div>
       </SectionCard>
 
-      <SectionCard title="能力列表" description="capabilities_json 原始声明。">
+      <SectionCard title={t('host-agent-detail:capabilities.title')} description={t('host-agent-detail:capabilities.description')}>
         <pre className="text-xs font-mono whitespace-pre-wrap p-4 rounded-md bg-[hsl(var(--muted))] overflow-auto">{prettyJson(agentData.capabilitiesJson)}</pre>
       </SectionCard>
 
       {renderDetailList(
-        `最近动作 (${agentData.actions.length})`,
-        '最近派发/执行过的 Agent Actions。',
+        t('host-agent-detail:recentActions.title', { count: agentData.actions.length }),
+        t('host-agent-detail:recentActions.description'),
         agentData.actions.map(action => ({
           id: action.id,
           content: (
@@ -140,7 +142,7 @@ export function HostAgentDetailPage() {
                   className="rounded-full px-2.5 py-1 text-[11px] font-medium text-[hsl(var(--google-blue))] transition-colors hover:bg-[hsl(var(--accent))]"
                   onClick={(event) => event.stopPropagation()}
                 >
-                  查看详情
+                  {t('host-agent-detail:viewDetails')}
                 </Link>
               </div>
             </div>
@@ -156,8 +158,8 @@ export function HostAgentDetailPage() {
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         {renderDetailList(
-          `最近心跳 (${agentData.heartbeats.length})`,
-          '最新 heartbeat 样本。',
+          t('host-agent-detail:recentHeartbeats.title', { count: agentData.heartbeats.length }),
+          t('host-agent-detail:recentHeartbeats.description'),
           agentData.heartbeats.map(heartbeat => ({
             id: heartbeat.id,
             content: <div className="text-sm">{formatDateTime(heartbeat.createdAt)}</div>,
@@ -166,8 +168,8 @@ export function HostAgentDetailPage() {
         )}
 
         {renderDetailList(
-          `最近日志 (${agentData.logs.length})`,
-          'Agent 结构化日志回传。',
+          t('host-agent-detail:recentLogs.title', { count: agentData.logs.length }),
+          t('host-agent-detail:recentLogs.description'),
           agentData.logs.map(log => ({
             id: log.id,
             content: <summary className="cursor-pointer text-sm">[{log.level}] {log.message}</summary>,

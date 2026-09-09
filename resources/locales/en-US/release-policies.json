@@ -1,0 +1,18 @@
+{
+  "pageDescription": "Define upgrade protection rules, backup requirements, approval requirements, and automatic rollback strategy for each Workspace.",
+  "createTitle": "Create Policy",
+  "placeholderName": "Policy name",
+  "enabled": "Enabled",
+  "disabled": "Disabled",
+  "autoDetectUpdates": "Auto-detect updates",
+  "requireBackup": "Require backup",
+  "requireApproval": "Require approval",
+  "requireMaintenanceWindow": "Require maintenance window",
+  "allowAutoRollback": "Allow automatic rollback",
+  "saveButton": "Save Policy",
+  "saveFailed": "Save failed",
+  "policyListTitle": "Policy List ({{count}})",
+  "policySummary": "Approval: {{approval}} · Backup: {{backup}} · Maintenance window: {{maintenance}}",
+  "yes": "Yes",
+  "no": "No"
+}

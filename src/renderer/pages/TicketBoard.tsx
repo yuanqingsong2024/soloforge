@@ -31,7 +31,7 @@ interface Ticket {
   createdAt: string
 }
 export function TicketBoard() {
-  const { t } = useTranslation(['tickets', 'common'])
+  const { t } = useTranslation(['tickets', 'common', 'ticket-board'])
   const [tickets, setTickets] = useState<Ticket[]>([])
   const [activeId, setActiveId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -82,7 +82,7 @@ export function TicketBoard() {
         setTickets(prev =>
           prev.map(t => (t.id === ticketId ? ticket : t))
         )
-        showError('更新失败', '工单状态更新失败，请重试')
+        showError(t('ticket-board:updateFailedTitle'), t('ticket-board:updateFailedMessage'))
       }
     }
   }
@@ -111,7 +111,7 @@ export function TicketBoard() {
       setTickets(prev => [...prev, newTicket])
       handleCloseCreateDialog()
     } catch (err) {
-      showError('创建失败', '工单创建失败，请重试')
+      showError(t('ticket-board:createFailedTitle'), t('ticket-board:createFailedMessage'))
     } finally {
       setCreating(false)
     }
@@ -181,15 +181,15 @@ export function TicketBoard() {
         open={createDialogOpen}
         onClose={handleCloseCreateDialog}
         title={t('tickets:board.createTicket')}
-        description="输入工单标题创建新的工单"
+        description={t('ticket-board:dialogDescription')}
         size="md"
         footer={
           <>
             <Button variant="outline" onClick={handleCloseCreateDialog} disabled={creating}>
-              取消
+              {t('ticket-board:cancel')}
             </Button>
             <Button onClick={handleCreateTicket} disabled={!newTicketTitle.trim() || creating} loading={creating}>
-              创建工单
+              {t('ticket-board:createTicket')}
             </Button>
           </>
         }
@@ -198,7 +198,7 @@ export function TicketBoard() {
           <ThemeInput
             value={newTicketTitle}
             onChange={e => setNewTicketTitle(e.target.value)}
-            placeholder="输入工单标题..."
+            placeholder={t('ticket-board:titlePlaceholder')}
             onKeyDown={e => {
               if (e.key === 'Enter' && newTicketTitle.trim()) {
                 void handleCreateTicket()

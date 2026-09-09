@@ -1,0 +1,8 @@
+{
+  "status": {
+    "pending": "Configuration change requires approval, approval ID: {{approvalId}}",
+    "rollbackPending": "Configuration rollback requires approval, approval ID: {{approvalId}}",
+    "validationError": "Validation failed: {{errors}}",
+    "applyFailed": "Apply failed: {{error}}"
+  }
+}

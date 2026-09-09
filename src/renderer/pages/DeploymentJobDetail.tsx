@@ -61,7 +61,7 @@ function parseResultMeta(text?: string | null): ParsedDeploymentJobResult | null
 }
 
 export function DeploymentJobDetail() {
-  const { t } = useTranslation(['common'])
+  const { t } = useTranslation(['common', 'deployment-job-detail'])
   const { id } = useParams<{ id: string }>()
 
   const { data: job, loading, error, refetch } = useApiQuery<DeploymentJob>(
@@ -70,11 +70,11 @@ export function DeploymentJobDetail() {
   )
 
   if (loading) {
-    return <LoadingState message="加载 Deployment Job 中..." />
+    return <LoadingState message={t('deployment-job-detail:loading')} />
   }
 
   if (error || !job) {
-    return <ErrorState message={error || '加载失败'} onRetry={refetch} />
+    return <ErrorState message={error || t('deployment-job-detail:loadFailed')} onRetry={refetch} />
   }
 
   const parsedResult = parseResultMeta(job.resultJson)
@@ -88,27 +88,27 @@ export function DeploymentJobDetail() {
         actions={
           <div className="flex items-center gap-2">
             <Link to="/deployments">
-              <Button variant="secondary" size="sm">返回部署管理</Button>
+              <Button variant="secondary" size="sm">{t('deployment-job-detail:actions.backToDeployments')}</Button>
             </Link>
             <Link to={`/deployments/${job.targetId}`}>
-              <Button size="sm">查看部署详情</Button>
+              <Button size="sm">{t('deployment-job-detail:actions.viewDeployment')}</Button>
             </Link>
           </div>
         }
       />
 
-      <SectionCard title="Deployment Job 概览" description="查看作业的目标、状态与时间信息。">
+      <SectionCard title={t('deployment-job-detail:overview.title')} description={t('deployment-job-detail:overview.description')}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
           <div><div className="text-[hsl(var(--muted-foreground))]">Job ID</div><div className="font-mono text-[hsl(var(--foreground))]">{job.id}</div></div>
-          <div><div className="text-[hsl(var(--muted-foreground))]">状态</div><div className="text-[hsl(var(--foreground))]">{jobStatusText}</div></div>
+          <div><div className="text-[hsl(var(--muted-foreground))]">{t('deployment-job-detail:overview.status')}</div><div className="text-[hsl(var(--foreground))]">{jobStatusText}</div></div>
           <div><div className="text-[hsl(var(--muted-foreground))]">Target</div><div className="text-[hsl(var(--foreground))]">{job.target.name}</div></div>
           <div><div className="text-[hsl(var(--muted-foreground))]">Trace ID</div><div className="font-mono text-[hsl(var(--foreground))]">{job.traceId}</div></div>
-          <div><div className="text-[hsl(var(--muted-foreground))]">创建时间</div><div className="text-[hsl(var(--foreground))]">{formatDateTime(job.createdAt)}</div></div>
-          <div><div className="text-[hsl(var(--muted-foreground))]">更新时间</div><div className="text-[hsl(var(--foreground))]">{formatDateTime(job.updatedAt)}</div></div>
-          <div className="md:col-span-2"><div className="text-[hsl(var(--muted-foreground))]">错误</div><div className="text-[hsl(var(--foreground))]">{job.lastError || '—'}</div></div>
+          <div><div className="text-[hsl(var(--muted-foreground))]">{t('deployment-job-detail:overview.createdAt')}</div><div className="text-[hsl(var(--foreground))]">{formatDateTime(job.createdAt)}</div></div>
+          <div><div className="text-[hsl(var(--muted-foreground))]">{t('deployment-job-detail:overview.updatedAt')}</div><div className="text-[hsl(var(--foreground))]">{formatDateTime(job.updatedAt)}</div></div>
+          <div className="md:col-span-2"><div className="text-[hsl(var(--muted-foreground))]">{t('deployment-job-detail:overview.error')}</div><div className="text-[hsl(var(--foreground))]">{job.lastError || '—'}</div></div>
           {parsedResult?.actionId && (
             <div>
-              <div className="text-[hsl(var(--muted-foreground))]">关联 Agent Action</div>
+              <div className="text-[hsl(var(--muted-foreground))]">{t('deployment-job-detail:overview.relatedAction')}</div>
               <Link to={`/agent-actions/${parsedResult.actionId}`} className="text-[hsl(var(--google-blue))] hover:underline">
                 {parsedResult.actionId}
               </Link>
@@ -116,7 +116,7 @@ export function DeploymentJobDetail() {
           )}
           {parsedResult?.hostAgentId && (
             <div>
-              <div className="text-[hsl(var(--muted-foreground))]">关联 Host Agent</div>
+              <div className="text-[hsl(var(--muted-foreground))]">{t('deployment-job-detail:overview.relatedHostAgent')}</div>
               <Link to={`/host-agents/${parsedResult.hostAgentId}`} className="text-[hsl(var(--google-blue))] hover:underline">
                 {parsedResult.hostAgentId}
               </Link>
@@ -125,20 +125,20 @@ export function DeploymentJobDetail() {
         </div>
       </SectionCard>
 
-      <SectionCard title="请求 / 结果 / 日志" description="用于排查部署作业的完整上下文。">
+      <SectionCard title={t('deployment-job-detail:details.title')} description={t('deployment-job-detail:details.description')}>
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
           <div>
-            <div className="text-xs font-medium text-[hsl(var(--muted-foreground))] mb-2">请求</div>
+            <div className="text-xs font-medium text-[hsl(var(--muted-foreground))] mb-2">{t('deployment-job-detail:details.request')}</div>
             <pre className="text-xs font-mono p-3 rounded-md bg-[hsl(var(--muted))] overflow-auto max-h-80">{parseJsonText(job.requestJson)}</pre>
           </div>
           <div>
-            <div className="text-xs font-medium text-[hsl(var(--muted-foreground))] mb-2">结果</div>
+            <div className="text-xs font-medium text-[hsl(var(--muted-foreground))] mb-2">{t('deployment-job-detail:details.result')}</div>
             <pre className="text-xs font-mono p-3 rounded-md bg-[hsl(var(--muted))] overflow-auto max-h-80">{parseJsonText(job.resultJson)}</pre>
           </div>
         </div>
         {job.logs && (
           <div className="mt-4">
-            <div className="text-xs font-medium text-[hsl(var(--muted-foreground))] mb-2">日志</div>
+            <div className="text-xs font-medium text-[hsl(var(--muted-foreground))] mb-2">{t('deployment-job-detail:details.logs')}</div>
             <pre className="text-xs font-mono p-3 rounded-md bg-[hsl(var(--muted))] overflow-auto max-h-80 whitespace-pre-wrap">{job.logs}</pre>
           </div>
         )}

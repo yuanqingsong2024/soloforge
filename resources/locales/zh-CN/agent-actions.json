@@ -1,0 +1,19 @@
+{
+  "pageHeader": {
+    "description": "查看结构化 request / result / logs，按 workspace、target、agent、动作类型和状态过滤。"
+  },
+  "filters": {
+    "title": "过滤器",
+    "description": "只看当前关心的 Agent 动作。"
+  },
+  "refresh": "刷新",
+  "actions": {
+    "title": "动作列表 ({{count}})",
+    "description": "左侧快速定位失败 / 阻塞 / 超时动作。"
+  },
+  "viewDetail": "查看详情",
+  "detailTitle": "动作详情",
+  "selectHint": "请选择左侧动作查看详情",
+  "emptySelection": "暂无选中动作。",
+  "status": "状态"
+}

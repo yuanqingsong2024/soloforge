@@ -1,0 +1,43 @@
+{
+  "loading": "Loading change request details...",
+  "notFound": "Change request not found",
+  "loadFailed": "Failed to load",
+  "pageTitle": "Change Request Details",
+  "pageDescription": "Change request details · {{type}} · {{status}}",
+  "backToList": "Back to list",
+  "actionFailed": "Action failed",
+  "actionSuccess": "Change request {{action}} succeeded",
+  "actionRequested": "Change request {{action}} request submitted",
+  "submittedForApproval": "Submitted for approval: {{approvalId}}. Please continue in the Approval Center.",
+  "unknownApprovalId": "Unknown approval ID",
+  "actions": {
+    "execute": "Execute",
+    "rollback": "Rollback",
+    "executing": "Executing...",
+    "rollingBack": "Rolling back...",
+    "executeChange": "Execute Change",
+    "rollbackChange": "Rollback Change"
+  },
+  "basicInfo": {
+    "title": "Basic Information",
+    "description": "Type, status, approval, and tracking information for this change request.",
+    "changeRequestId": "Change Request ID",
+    "workspace": "Workspace",
+    "status": "Status",
+    "type": "Type",
+    "approvalId": "Approval ID",
+    "jobId": "Job ID",
+    "traceId": "Trace ID",
+    "createdBy": "Created By",
+    "createdAt": "Created At",
+    "updatedAt": "Updated At"
+  },
+  "description": {
+    "title": "Change Description",
+    "description": "Business description for manual review."
+  },
+  "diff": {
+    "title": "Diff Content",
+    "description": "Raw diffJson for troubleshooting and manual verification."
+  }
+}

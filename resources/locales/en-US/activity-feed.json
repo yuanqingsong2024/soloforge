@@ -1,0 +1,22 @@
+{
+  "loading": "Loading activity stream...",
+  "pageDescription": "View runtime event chains for configuration, inspection, deployment, recovery, and notification in one place",
+  "openInvestigationTimeline": "Open Investigation Timeline",
+  "eventDrivenAutoRefresh": "Event-driven auto refresh",
+  "refreshEventStream": "Refresh event stream",
+  "allSeverities": "All severities",
+  "viewTrace": "View Trace",
+  "jumpToSource": "Jump to source",
+  "expandPayload": "Expand Payload",
+  "lastEventCheck": "Last event check: {{time}}",
+  "noEventCheck": "No event check yet",
+  "eventStreamCount": "Event Stream ({{count}})",
+  "noEvents": "No events under the current filters.",
+  "filters": {
+    "title": "Filters",
+    "description": "View the event stream by Workspace / Target / Severity / Source / Event Type / Time Range / Trace"
+  },
+  "eventStream": {
+    "description": "Displayed in reverse chronological order; supports viewing Trace and reverse-jumping to source modules"
+  }
+}

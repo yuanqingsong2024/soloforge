@@ -1,0 +1,8 @@
+{
+  "pageDescription": "View upgrade execution history, failure records, and rollback results.",
+  "filterTitle": "Filters",
+  "filterDescription": "Filter upgrade run history by status.",
+  "placeholderStatus": "Status, e.g. SUCCEEDED / FAILED",
+  "applyFilter": "Apply",
+  "runsTitle": "Run Records ({{count}})"
+}

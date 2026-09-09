@@ -52,7 +52,8 @@ i18n
       'operations',
       'help',
       'hermes',
-      'auto-setup'
+      'auto-setup',
+      'workspace-settings'
     ],
     defaultNS: 'common',
     interpolation: {

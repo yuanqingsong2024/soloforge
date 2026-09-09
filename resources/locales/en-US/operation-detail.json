@@ -1,0 +1,49 @@
+{
+  "loading": "Loading operation details...",
+  "notFound": "Operation task not found",
+  "actions": {
+    "backToOperations": "Back to Operations"
+  },
+  "overview": {
+    "title": "Operation Overview",
+    "description": "View the core information and execution status of this operation.",
+    "workspace": "Workspace",
+    "target": "Target",
+    "traceId": "Trace ID",
+    "status": "Status",
+    "summary": "Summary",
+    "noSummary": "No summary"
+  },
+  "related": {
+    "title": "Related Objects",
+    "description": "Quickly view deployment jobs, change requests, and alerts related to this operation.",
+    "deploymentJobs": "Deployment Jobs",
+    "noDeploymentJobs": "No related deployment jobs",
+    "changeRequests": "Change Requests",
+    "noChangeRequests": "No related change requests",
+    "alerts": "Alerts",
+    "noAlerts": "No related alerts"
+  },
+  "timeline": {
+    "title": "Execution Timeline",
+    "description": "View the step progression of this operation in chronological order.",
+    "taskLink": "Task: {{id}}",
+    "changeLink": "Change: {{id}}",
+    "alertLink": "Alert: {{id}}",
+    "empty": "No execution steps yet"
+  },
+  "phases": {
+    "title": "Phases & Steps",
+    "description": "Expand execution structure, requests, and results by phase and step.",
+    "phaseTitle": "Phase {{order}}: {{name}}",
+    "startedAt": "Started: {{time}}",
+    "endedAt": "Ended: {{time}}",
+    "notStarted": "Not started",
+    "deploymentJob": "Deployment Job: {{id}}",
+    "changeRequest": "Change Request: {{id}}",
+    "alert": "Alert: {{id}}",
+    "request": "Request",
+    "result": "Result",
+    "logs": "Logs"
+  }
+}

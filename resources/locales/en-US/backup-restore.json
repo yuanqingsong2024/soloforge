@@ -1,0 +1,73 @@
+{
+  "page": {
+    "title": "Backup & Restore",
+    "description": "Export/import sanitized backup packages (JSON) per Workspace"
+  },
+  "exportSection": {
+    "title": "Export Backup Package",
+    "currentWorkspace": "Current Workspace: ",
+    "includeChangeRequests": "Include change request history",
+    "includeSnapshots": "Include latest snapshots (DESIRED / ACTUAL)",
+    "generateButton": "Generate Backup",
+    "copyJsonButton": "Copy JSON",
+    "placeholder": "After clicking \"Generate Backup\", the copyable backup JSON will appear here.",
+    "tips": {
+      "tip1": "The exported package is a sanitized JSON backup and does not contain plaintext credentials from Keychain",
+      "tip2": "Suitable for cross-device migration, troubleshooting, and manual review",
+      "tip3": "To restore credentials, re-enter token / password / edge token after import"
+    }
+  },
+  "importSection": {
+    "title": "Import Backup Package",
+    "importAsNewWorkspace": "Import as a new Workspace (recommended)",
+    "targetWorkspacePlaceholder": "Target Workspace ID",
+    "placeholder": "Paste the exported backup package JSON",
+    "importButton": "Import Backup",
+    "tips": {
+      "tip1": "Prefer importing as a new Workspace to avoid overwriting existing data",
+      "tip2": "If credentials are missing after import, re-enter them in Connection Settings or the related page",
+      "tip3": "Only backup package JSON exported by this system is supported"
+    }
+  },
+  "history": {
+    "title": "Backup History",
+    "description": "Recent export records of the current Workspace.",
+    "empty": "No backup history yet",
+    "itemMeta": "Exported by: {{exportedBy}} · Items: {{itemCount}} · {{exportedAt}}",
+    "noHash": "No hash"
+  },
+  "confirmExport": {
+    "title": "Confirm Export Backup",
+    "description": "Export the backup package of the current Workspace?",
+    "confirmText": "Confirm Export"
+  },
+  "confirmImport": {
+    "title": "Confirm Import Backup",
+    "description": "Warning: Importing will write Workspace data. Continue?",
+    "confirmText": "Confirm Import"
+  },
+  "toast": {
+    "exportSuccessTitle": "Export successful",
+    "exportSuccessMessage": "Backup package for Workspace \"{{workspaceName}}\" has been generated",
+    "exportFailedTitle": "Export failed",
+    "copiedTitle": "Copied",
+    "copiedMessage": "Backup package JSON copied to clipboard",
+    "inputErrorTitle": "Input error",
+    "inputErrorMessage": "Please paste the backup package JSON",
+    "importSuccessTitle": "Import successful",
+    "importSuccessSimple": "Backup package has been imported",
+    "importCompletedTitle": "Import completed",
+    "importWorkspaceId": "Workspace ID: {{workspaceId}}",
+    "importWarnings": "Warnings: {{warnings}}",
+    "importCredentials": "Credentials to re-enter: {{credentials}}",
+    "importFailedTitle": "Import failed"
+  },
+  "errors": {
+    "exportResultEmpty": "Export result is empty",
+    "importResultEmpty": "Import result is empty"
+  },
+  "separators": {
+    "semicolon": "; ",
+    "ideographicComma": ", "
+  }
+}

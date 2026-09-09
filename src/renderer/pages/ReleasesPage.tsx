@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { apiFetch, ApiResponse } from '../lib/api'
 import { PageHeader } from '../components/ui/PageHeader'
 import { SectionCard } from '../components/ui/SectionCard'
@@ -44,6 +45,7 @@ interface DeploymentTarget {
 const DEFAULT_WORKSPACE_ID = readWorkspaceId()
 
 export function ReleasesPage() {
+  const { t } = useTranslation('releases')
   const [loading, setLoading] = useState(true)
   const [catalog, setCatalog] = useState<VersionCatalogItem[]>([])
   const [installed, setInstalled] = useState<InstalledVersionItem[]>([])
@@ -56,7 +58,16 @@ export function ReleasesPage() {
     metadataJson: '{}',
     releaseNotesSummary: ''
   })
-  const [manifestText, setManifestText] = useState('[\n  {\n    "component": "GATEWAY",\n    "version": "0.9.2",\n    "releaseChannel": "STABLE",\n    "source": "LOCAL_MANIFEST",\n    "metadataJson": "{}",\n    "releaseNotesSummary": "示例清单导入版本"\n  }\n]')
+  const [manifestText, setManifestText] = useState(`[
+  {
+    "component": "GATEWAY",
+    "version": "0.9.2",
+    "releaseChannel": "STABLE",
+    "source": "LOCAL_MANIFEST",
+    "metadataJson": "{}",
+    "releaseNotesSummary": "${t('releases:manifestExample')}"
+  }
+]`)
 
   useEffect(() => {
     void (async () => {
@@ -99,9 +110,9 @@ export function ReleasesPage() {
       <td className="py-2 pr-4 font-mono">{latest?.version || '—'}</td>
       <td className="py-2 pr-4">
         {latest && latest.version !== item.installedVersion ? (
-          <span className="text-[hsl(var(--google-yellow))]">可升级</span>
+          <span className="text-[hsl(var(--google-yellow))]">{t('releases:upgradeable')}</span>
         ) : (
-          <span className="text-[hsl(var(--success))]">已是最新</span>
+          <span className="text-[hsl(var(--success))]">{t('releases:upToDate')}</span>
         )}
       </td>
     </tr>
@@ -129,20 +140,20 @@ export function ReleasesPage() {
             <div className="text-base font-semibold text-[hsl(var(--foreground))]">{target.name}</div>
             <div className="text-sm text-[hsl(var(--muted-foreground))]">{target.targetType} · {target.envType}</div>
           </div>
-          <button onClick={() => handleDetect(target.id)} className="px-3 py-2 text-sm rounded-md bg-[hsl(var(--muted))] hover:opacity-90">重新检测</button>
+          <button onClick={() => handleDetect(target.id)} className="px-3 py-2 text-sm rounded-md bg-[hsl(var(--muted))] hover:opacity-90">{t('releases:redetect')}</button>
         </div>
 
         {rows.length === 0 ? (
-          <div className="mt-4 text-sm text-[hsl(var(--muted-foreground))]">尚未检测到安装版本。</div>
+          <div className="mt-4 text-sm text-[hsl(var(--muted-foreground))]">{t('releases:noInstalledVersion')}</div>
         ) : (
           <div className="mt-4 overflow-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-[hsl(var(--border))] text-left text-[hsl(var(--muted-foreground))]">
-                  <th className="py-2 pr-4">组件</th>
-                  <th className="py-2 pr-4">当前版本</th>
-                  <th className="py-2 pr-4">目标建议</th>
-                  <th className="py-2 pr-4">状态</th>
+                  <th className="py-2 pr-4">{t('releases:thComponent')}</th>
+                  <th className="py-2 pr-4">{t('releases:thCurrentVersion')}</th>
+                  <th className="py-2 pr-4">{t('releases:thSuggestedTarget')}</th>
+                  <th className="py-2 pr-4">{t('releases:thStatus')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -183,9 +194,9 @@ export function ReleasesPage() {
         return
       }
       await refreshAll()
-      alert(`已导入 ${response.data?.count ?? 0} 条版本目录`) 
+      alert(t('releases:importedCount', { count: response.data?.count ?? 0 }))
     } catch (error) {
-      alert(error instanceof Error ? error.message : '清单 JSON 解析失败')
+      alert(error instanceof Error ? error.message : t('releases:manifestParseFailed'))
     }
   }
 
@@ -202,26 +213,26 @@ export function ReleasesPage() {
   }
 
   if (loading) {
-    return <LoadingState message="加载 Release Center 中..." />
+    return <LoadingState message={t('releases:loading')} />
   }
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Releases"
-        description="统一查看版本目录、目标已安装版本与可升级差异"
+        description={t('releases:pageDescription')}
         actions={
           <button
             onClick={() => refreshAll()}
             className="px-4 py-2 rounded-md bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:opacity-90"
           >
-            刷新
+            {t('releases:refresh')}
           </button>
         }
       />
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <SectionCard title="手动录入版本" description="先支持手工维护版本目录，后续可扩展 GitHub Release / Docker Registry。">
+        <SectionCard title={t('releases:manualEntryTitle')} description={t('releases:manualEntryDescription')}>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <ThemeSelect value={catalogForm.component} onChange={e => setCatalogForm(prev => ({ ...prev, component: e.target.value }))}>
               <option value="OPENCLAW">OPENCLAW</option>
@@ -230,40 +241,40 @@ export function ReleasesPage() {
               <option value="RUNNER">RUNNER</option>
               <option value="CUSTOM">CUSTOM</option>
             </ThemeSelect>
-            <ThemeInput value={catalogForm.version} onChange={e => setCatalogForm(prev => ({ ...prev, version: e.target.value }))} placeholder="版本号或镜像标签" />
+            <ThemeInput value={catalogForm.version} onChange={e => setCatalogForm(prev => ({ ...prev, version: e.target.value }))} placeholder={t('releases:placeholderVersionTag')} />
             <ThemeSelect value={catalogForm.releaseChannel} onChange={e => setCatalogForm(prev => ({ ...prev, releaseChannel: e.target.value }))}>
               <option value="STABLE">STABLE</option>
               <option value="BETA">BETA</option>
               <option value="PINNED">PINNED</option>
               <option value="CUSTOM">CUSTOM</option>
             </ThemeSelect>
-            <ThemeInput value={catalogForm.source} onChange={e => setCatalogForm(prev => ({ ...prev, source: e.target.value }))} placeholder="来源" />
+            <ThemeInput value={catalogForm.source} onChange={e => setCatalogForm(prev => ({ ...prev, source: e.target.value }))} placeholder={t('releases:placeholderSource')} />
             <ThemeTextarea value={catalogForm.metadataJson} onChange={e => setCatalogForm(prev => ({ ...prev, metadataJson: e.target.value }))} rows={4} variant="code" className="md:col-span-2" />
-            <ThemeTextarea value={catalogForm.releaseNotesSummary} onChange={e => setCatalogForm(prev => ({ ...prev, releaseNotesSummary: e.target.value }))} placeholder="发布说明摘要" rows={3} fieldShape="soft" className="md:col-span-2" />
+            <ThemeTextarea value={catalogForm.releaseNotesSummary} onChange={e => setCatalogForm(prev => ({ ...prev, releaseNotesSummary: e.target.value }))} placeholder={t('releases:placeholderReleaseNotes')} rows={3} fieldShape="soft" className="md:col-span-2" />
           </div>
           <div className="mt-4">
-            <button onClick={handleCreateCatalog} className="px-4 py-2 rounded-md bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:opacity-90">录入版本</button>
+            <button onClick={handleCreateCatalog} className="px-4 py-2 rounded-md bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:opacity-90">{t('releases:submitCatalogEntry')}</button>
           </div>
         </SectionCard>
 
-        <SectionCard title="导入本地版本清单" description="使用 JSON 数组批量导入版本目录。">
+        <SectionCard title={t('releases:importTitle')} description={t('releases:importDescription')}>
           <ThemeTextarea value={manifestText} onChange={e => setManifestText(e.target.value)} rows={14} variant="code" className="w-full" />
           <div className="mt-4">
-            <button onClick={handleImportManifest} className="px-4 py-2 rounded-md bg-[hsl(var(--muted))] hover:opacity-90">导入清单</button>
+            <button onClick={handleImportManifest} className="px-4 py-2 rounded-md bg-[hsl(var(--muted))] hover:opacity-90">{t('releases:importButton')}</button>
           </div>
         </SectionCard>
       </div>
 
-      <SectionCard title={`版本目录 (${catalog.length})`} description="已知可用版本目录。">
+      <SectionCard title={t('releases:catalogTitle', { count: catalog.length })} description={t('releases:catalogDescription')}>
         <div className="overflow-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-[hsl(var(--border))] text-left text-[hsl(var(--muted-foreground))]">
-                <th className="py-3 pr-4">组件</th>
-                <th className="py-3 pr-4">版本</th>
-                <th className="py-3 pr-4">通道</th>
-                <th className="py-3 pr-4">来源</th>
-                <th className="py-3 pr-4">摘要</th>
+                <th className="py-3 pr-4">{t('releases:thComponent')}</th>
+                <th className="py-3 pr-4">{t('releases:thVersion')}</th>
+                <th className="py-3 pr-4">{t('releases:thChannel')}</th>
+                <th className="py-3 pr-4">{t('releases:thSource')}</th>
+                <th className="py-3 pr-4">{t('releases:thSummary')}</th>
               </tr>
             </thead>
             <tbody>
@@ -273,7 +284,7 @@ export function ReleasesPage() {
         </div>
       </SectionCard>
 
-      <SectionCard title={`已安装版本 (${installed.length})`} description="按 Target 展示当前检测到的真实版本，以及是否存在新版本。">
+      <SectionCard title={t('releases:installedTitle', { count: installed.length })} description={t('releases:installedDescription')}>
         <div className="space-y-4">
           {targets.map(target => renderInstalledTargetCard(target))}
         </div>

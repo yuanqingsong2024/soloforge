@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { ApiResponse } from '../lib/api'
 import { PageHeader } from '../components/ui/PageHeader'
 import { SectionCard } from '../components/ui/SectionCard'
@@ -41,6 +42,7 @@ function prettyJson(raw: string | null | undefined): string {
 
 export function AgentActionDetail() {
   const { id } = useParams<{ id: string }>()
+  const { t } = useTranslation(['agent-action-detail'])
 
   const { data, loading, error, refetch } = useApiQuery<ApiResponse<AgentAction>>(
     id ? `/api/agent-actions/${id}` : '/api/invalid',
@@ -50,11 +52,11 @@ export function AgentActionDetail() {
   const action = data?.success ? data.data : null
 
   if (loading) {
-    return <LoadingState message="加载 Agent Action 中..." />
+    return <LoadingState message={t('agent-action-detail:loading')} />
   }
 
   if (error || !action) {
-    return <ErrorState message={error || 'Agent Action 不存在'} onRetry={refetch} />
+    return <ErrorState message={error || t('agent-action-detail:notFound')} onRetry={refetch} />
   }
 
   return (
@@ -65,26 +67,26 @@ export function AgentActionDetail() {
         actions={
           <div className="flex items-center gap-2">
             <Link to="/agent-actions">
-              <Button variant="secondary" size="sm">返回 Agent Actions</Button>
+              <Button variant="secondary" size="sm">{t('agent-action-detail:backToList')}</Button>
             </Link>
             <Link to={`/host-agents/${action.hostAgent.id}`}>
-              <Button size="sm">查看 Host Agent</Button>
+              <Button size="sm">{t('agent-action-detail:viewHostAgent')}</Button>
             </Link>
           </div>
         }
       />
 
-      <SectionCard title="动作概览" description="查看动作状态、目标和追踪信息。">
+      <SectionCard title={t('agent-action-detail:overview.title')} description={t('agent-action-detail:overview.description')}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
           <div><div className="text-[hsl(var(--muted-foreground))]">Workspace</div><div className="font-mono">{action.workspaceId}</div></div>
           <div><div className="text-[hsl(var(--muted-foreground))]">Target</div><div>{action.target.name}</div></div>
           <div><div className="text-[hsl(var(--muted-foreground))]">Trace ID</div><div className="font-mono">{action.traceId}</div></div>
-          <div><div className="text-[hsl(var(--muted-foreground))]">状态</div><div>{action.status}</div></div>
-          <div className="md:col-span-2"><div className="text-[hsl(var(--muted-foreground))]">错误摘要</div><div>{action.errorSummary || '—'}</div></div>
+          <div><div className="text-[hsl(var(--muted-foreground))]">{t('agent-action-detail:overview.status')}</div><div>{action.status}</div></div>
+          <div className="md:col-span-2"><div className="text-[hsl(var(--muted-foreground))]">{t('agent-action-detail:overview.errorSummary')}</div><div>{action.errorSummary || '—'}</div></div>
         </div>
       </SectionCard>
 
-      <SectionCard title="请求 / 结果 / 日志" description="用于排查动作执行链路的完整上下文。">
+      <SectionCard title={t('agent-action-detail:requestLog.title')} description={t('agent-action-detail:requestLog.description')}>
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
           <pre className="text-xs font-mono p-4 rounded-md bg-[hsl(var(--muted))] overflow-auto whitespace-pre-wrap">{prettyJson(action.requestJson)}</pre>
           <pre className="text-xs font-mono p-4 rounded-md bg-[hsl(var(--muted))] overflow-auto whitespace-pre-wrap">{prettyJson(action.resultJson || action.errorSummary || null)}</pre>

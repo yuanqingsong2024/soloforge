@@ -50,7 +50,7 @@ const emptyForm: FormData = {
 const PAGE_SIZE = 6
 
 export function ConnectionSettings() {
-  const { t } = useTranslation(['config', 'common'])
+  const { t } = useTranslation(['config', 'common', 'connection-settings'])
   const translateStatus = useEnumTranslation('commonStatusMap')
   const { success, error: showError } = useToast()
   
@@ -201,10 +201,10 @@ export function ConnectionSettings() {
       setCredentials(null)
       setFormData({ ...emptyForm })
       await fetchProfiles()
-      success('删除成功', '连接档案已删除')
+      success(t('connection-settings:deleteSuccessTitle'), t('connection-settings:deleteSuccessMessage'))
     } catch (err) {
       console.error('Failed to delete profile:', err)
-      showError('删除失败', t('common:errors.deleteFailed'))
+      showError(t('connection-settings:deleteFailedTitle'), t('common:errors.deleteFailed'))
     } finally {
       setDeleting(false)
     }
@@ -266,7 +266,7 @@ export function ConnectionSettings() {
 
 
   if (loading) {
-    return <LoadingState message="加载连接设置中..." fullPage className="min-h-screen" />
+    return <LoadingState message={t('connection-settings:loading')} fullPage className="min-h-screen" />
   }
 
   return (
@@ -314,14 +314,14 @@ export function ConnectionSettings() {
             <div className="border-t border-[hsl(var(--border)_/_0.8)] space-y-3 p-3">
               {profiles.length > 0 && (
                 <div className="flex items-center justify-between gap-3 text-xs text-[hsl(var(--muted-foreground))]">
-                  <span>显示 {pageStart}-{pageEnd} / 共 {profiles.length} 条</span>
+                  <span>{t('connection-settings:paginationInfo', { pageStart, pageEnd, total: profiles.length })}</span>
                   <div className="flex items-center gap-2">
                     <Button variant="secondary" size="sm" onClick={() => setCurrentPage(page => Math.max(1, page - 1))} disabled={currentPage === 1}>
-                      上一页
+                      {t('connection-settings:prevPage')}
                     </Button>
                     <span>{currentPage} / {totalPages}</span>
                     <Button variant="secondary" size="sm" onClick={() => setCurrentPage(page => Math.min(totalPages, page + 1))} disabled={currentPage === totalPages}>
-                      下一页
+                      {t('connection-settings:nextPage')}
                     </Button>
                   </div>
                 </div>
@@ -545,9 +545,9 @@ export function ConnectionSettings() {
       open={showDeleteConfirm}
       onClose={() => setShowDeleteConfirm(false)}
       onConfirm={handleDelete}
-      title="确认删除连接档案"
+      title={t('connection-settings:confirmDeleteTitle')}
       description={t('config:connection.confirmDelete')}
-      confirmText="确认删除"
+      confirmText={t('connection-settings:confirmDeleteButton')}
       variant="danger"
       loading={deleting}
     />

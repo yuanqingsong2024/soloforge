@@ -157,9 +157,9 @@ export function Deployments() {
       }
 
       setTargets(prev => prev.filter(t => t.id !== id))
-      success('删除成功', `部署目标 "${name}" 已删除`)
+      success(t('deployment:deleteSucceeded'), t('deployment:deleteSucceededMessage', { name }))
     } catch (err) {
-      showError('删除失败', err instanceof Error ? err.message : t('deployment:errors.deleteFailed'))
+      showError(t('deployment:deleteFailedTitle'), err instanceof Error ? err.message : t('deployment:errors.deleteFailed'))
     } finally {
       setDeleting(false)
     }
@@ -170,14 +170,14 @@ export function Deployments() {
       const result = await apiFetch<{ healthy: boolean; message?: string }>(`/api/deployment-targets/${id}/health`)
       
       if (result.healthy) {
-        success('健康检查通过', result.message || t('deployment:serviceRunningNormally'))
+        success(t('deployment:healthCheckPassedTitle'), result.message || t('deployment:serviceRunningNormally'))
       } else {
-        showWarning('健康检查失败', result.message || t('deployment:serviceUnreachable'))
+        showWarning(t('deployment:healthCheckFailedTitle'), result.message || t('deployment:serviceUnreachable'))
       }
 
       await fetchTargets()
     } catch (err) {
-      showError('健康检查失败', t('deployment:errors.healthCheckFailed'))
+      showError(t('deployment:healthCheckFailedTitle'), t('deployment:errors.healthCheckFailed'))
     }
   }
 
@@ -427,8 +427,8 @@ export function Deployments() {
       ) : (
         <div className="rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-sm">
           <div className="flex items-center justify-between gap-3 border-b border-[hsl(var(--border))] px-5 py-3 text-sm text-[hsl(var(--muted-foreground))]">
-            <span>当前 Workspace 部署目标 {targets.length} 个</span>
-            <span className="hidden sm:inline">操作列已固定在右侧，可横向滚动查看完整字段</span>
+            <span>{t('deployment:targetCount', { count: targets.length })}</span>
+            <span className="hidden sm:inline">{t('deployment:actionColumnStickyHint')}</span>
           </div>
           <div className="overflow-x-auto pb-2">
           <table className="min-w-[1120px] w-full table-fixed">
@@ -497,7 +497,7 @@ export function Deployments() {
                       }}
                       className="rounded-full border border-[hsl(var(--google-blue)_/_0.2)] px-3 py-1.5 text-xs text-[hsl(var(--primary))] transition-colors hover:bg-[hsl(var(--google-blue)_/_0.08)]"
                     >
-                      {t('deployment:check', { defaultValue: '检查' })}
+                      {t('deployment:check')}
                     </button>
                     <button
                       onClick={(e) => {
@@ -523,9 +523,9 @@ export function Deployments() {
       open={deleteTarget !== null}
       onClose={() => setDeleteTarget(null)}
       onConfirm={handleDeleteConfirm}
-      title="确认删除部署目标"
-      description={deleteTarget ? `确定要删除部署目标 "${deleteTarget.name}" 吗？此操作不可撤销。` : ''}
-      confirmText="确认删除"
+      title={t('deployment:confirmDeleteTitle')}
+      description={deleteTarget ? t('deployment:confirmDeleteMessage', { name: deleteTarget.name }) : ''}
+      confirmText={t('deployment:confirmDeleteButton')}
       variant="danger"
       loading={deleting}
     />

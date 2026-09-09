@@ -1,0 +1,8 @@
+{
+  "pageDescription": "查看升级执行历史、失败记录与回滚结果。",
+  "filterTitle": "过滤器",
+  "filterDescription": "按状态筛选升级运行历史。",
+  "placeholderStatus": "状态，如 SUCCEEDED / FAILED",
+  "applyFilter": "应用",
+  "runsTitle": "运行记录 ({{count}})"
+}

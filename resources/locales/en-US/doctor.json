@@ -1,0 +1,30 @@
+{
+  "title": "System Diagnostics (Doctor)",
+  "subtitle": "Run system health checks and view diagnostic reports",
+  "workspaceLabel": " (Workspace: {{workspaceId}})",
+  "runAll": "Run All Diagnostics",
+  "running": "Running...",
+  "loadingHealthData": "Loading health check data...",
+  "retry": "Retry",
+  "reportsTitle": "Diagnostic Reports",
+  "reportsCount": "Total {{count}}",
+  "noReports": "No diagnostic reports",
+  "noReportsHint": "Click \"Run All Diagnostics\" in the top right to start",
+  "reportDetail": "Report Details",
+  "close": "Close",
+  "availableChecks": "Available Checks",
+  "enabledCount": "{{count}} enabled",
+  "noAvailableChecks": "No available checks",
+  "checkItem": "Check Item",
+  "checkCategory": "Category",
+  "checkCategoryWithValue": "Category: {{value}}",
+  "status": "Status",
+  "severity": "Severity",
+  "message": "Message",
+  "details": "Details",
+  "executedAt": "Executed At",
+  "run": "Run",
+  "errors": {
+    "unknown": "Unknown error"
+  }
+}

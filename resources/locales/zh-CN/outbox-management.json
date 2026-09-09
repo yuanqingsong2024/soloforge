@@ -1,0 +1,18 @@
+{
+  "pageTitle": "Outbox 管理",
+  "loading": "加载 Outbox 事件中...",
+  "filterAll": "全部状态",
+  "bulkRetryButton": "批量重试到期事件",
+  "eventListTitle": "Outbox 事件列表 ({{count}})",
+  "createdAt": "创建时间：{{time}}",
+  "attempts": "尝试次数：{{count}}",
+  "nextRetry": "下次重试：{{time}}",
+  "errorLabel": "错误信息：",
+  "retryButton": "手动重试",
+  "empty": "暂无 Outbox 事件",
+  "retrySubmitted": "重试已提交",
+  "retryFailed": "重试失败",
+  "confirmBulkRetry": "确定要批量重试所有到期的事件吗？",
+  "retriedCount": "已重试 {{count}} 个事件",
+  "bulkRetryFailed": "批量重试失败"
+}

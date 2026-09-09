@@ -1,0 +1,18 @@
+{
+  "pageTitle": "Outbox Management",
+  "loading": "Loading outbox events...",
+  "filterAll": "All statuses",
+  "bulkRetryButton": "Bulk retry due events",
+  "eventListTitle": "Outbox event list ({{count}})",
+  "createdAt": "Created at: {{time}}",
+  "attempts": "Attempts: {{count}}",
+  "nextRetry": "Next retry: {{time}}",
+  "errorLabel": "Error:",
+  "retryButton": "Retry",
+  "empty": "No outbox events",
+  "retrySubmitted": "Retry submitted",
+  "retryFailed": "Retry failed",
+  "confirmBulkRetry": "Are you sure you want to bulk retry all due events?",
+  "retriedCount": "Retried {{count}} events",
+  "bulkRetryFailed": "Bulk retry failed"
+}

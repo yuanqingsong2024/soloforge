@@ -50,7 +50,7 @@ function resolveDisplayMode(): DisplayMode {
 }
 
 export function ConfigCenter() {
-  const { t } = useTranslation(['config', 'common'])
+  const { t } = useTranslation(['config-center', 'config', 'common'])
   const navigate = useNavigate()
   const displayMode = resolveDisplayMode()
   const canUseRawJson = displayMode !== 'basic'
@@ -266,7 +266,7 @@ export function ConfigCenter() {
         setSnapshots(snapshotsData)
         await fetchRateLimit(selectedProfileId)
       } else if (result.status === 'pending_approval') {
-        setApplyStatus({ type: 'pending', message: `配置变更需要审批，审批ID: ${result.approvalId}` })
+        setApplyStatus({ type: 'pending', message: t('config-center:status.pending', { approvalId: result.approvalId }) })
         setPendingApproval({ action: 'apply', approvalId: result.approvalId || '' })
       } else if (result.status === 'rate_limited') {
         setApplyStatus({ type: 'rate_limited', message: result.message ?? '' })
@@ -274,13 +274,13 @@ export function ConfigCenter() {
           setCountdown(Math.ceil(result.resetIn / 1000))
         }
       } else if (result.status === 'validation_error') {
-        setApplyStatus({ type: 'error', message: `校验失败: ${result.errors?.join('; ')}` })
+        setApplyStatus({ type: 'error', message: t('config-center:status.validationError', { errors: result.errors?.join('; ') }) })
       } else {
         setApplyStatus({ type: 'error', message: t('config:status.applyFailed') })
       }
     } catch (err) {
       console.error('Failed to apply config:', err)
-      setApplyStatus({ type: 'error', message: `应用失败: ${String(err)}` })
+      setApplyStatus({ type: 'error', message: t('config-center:status.applyFailed', { error: String(err) }) })
     } finally {
       setApplying(false)
     }
@@ -308,7 +308,7 @@ export function ConfigCenter() {
         setApplyStatus({ type: 'success', message: t('config:status.rollbackSuccess') })
         await fetchConfig(selectedProfileId)
       } else if (result.status === 'pending_approval') {
-        setApplyStatus({ type: 'pending', message: `配置回滚需要审批，审批ID: ${result.approvalId}` })
+        setApplyStatus({ type: 'pending', message: t('config-center:status.rollbackPending', { approvalId: result.approvalId }) })
         setPendingApproval({ action: 'rollback', approvalId: result.approvalId || '' })
       } else if (result.status === 'rate_limited') {
         setApplyStatus({ type: 'rate_limited', message: result.message ?? '' })

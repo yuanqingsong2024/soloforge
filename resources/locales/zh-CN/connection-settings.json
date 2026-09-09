@@ -1,0 +1,11 @@
+{
+  "loading": "加载连接设置中...",
+  "deleteSuccessTitle": "删除成功",
+  "deleteSuccessMessage": "连接档案已删除",
+  "deleteFailedTitle": "删除失败",
+  "paginationInfo": "显示 {{pageStart}}-{{pageEnd}} / 共 {{total}} 条",
+  "prevPage": "上一页",
+  "nextPage": "下一页",
+  "confirmDeleteTitle": "确认删除连接档案",
+  "confirmDeleteButton": "确认删除"
+}

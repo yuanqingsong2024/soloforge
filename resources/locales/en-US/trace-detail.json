@@ -1,0 +1,23 @@
+{
+  "loading": "Loading trace details...",
+  "title": "Trace Details",
+  "actions": {
+    "backToTimeline": "Back to Investigation Timeline",
+    "backToEvents": "Back to Activity Feed"
+  },
+  "summary": {
+    "operations": "Related Operations",
+    "deploymentJobs": "Related Deployment Jobs",
+    "alerts": "Related Alerts",
+    "hostAgents": "Related Host Agents",
+    "noObjects": "No related objects",
+    "moreObjects": "{{preview}} and {{count}} more objects"
+  },
+  "events": {
+    "title": "Trace Events ({{count}})",
+    "description": "View the full object chain and event payloads under this trace in chronological order.",
+    "groupSummary": "{{count}} objects · {{events}} events",
+    "objectLabel": "Object",
+    "empty": "No events in this trace."
+  }
+}

@@ -1,4 +1,4 @@
-import { formatDateTime } from '../lib/i18n-formatters'
+import { formatDateTime, getCurrentLocale } from '../lib/i18n-formatters'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 import { ApiResponse } from '../lib/api'
@@ -80,7 +80,7 @@ function statusBgClass(status: string): string {
 
 function formatTimeCompact(time?: string | null): string {
   if (!time) return '—'
-  return new Date(time).toLocaleString('zh-CN', { 
+  return new Date(time).toLocaleString(getCurrentLocale(), { 
     month: '2-digit', day: '2-digit', 
     hour: '2-digit', minute: '2-digit', second: '2-digit' 
   })
@@ -96,7 +96,7 @@ function parseJsonText(text?: string | null): string {
 }
 
 export function OperationDetail() {
-  const { t } = useTranslation(['common'])
+  const { t } = useTranslation(['common', 'operation-detail'])
   const { id } = useParams<{ id: string }>()
 
   const { data, loading, error, refetch } = useApiQuery<ApiResponse<Operation>>(
@@ -107,11 +107,11 @@ export function OperationDetail() {
   const operation = data?.success ? data.data : null
 
   if (loading) {
-    return <div className="p-6"><LoadingState message="加载操作详情中..." /></div>
+    return <div className="p-6"><LoadingState message={t('operation-detail:loading')} /></div>
   }
 
   if (error || !operation) {
-    return <div className="p-6"><ErrorState message={error || '操作任务不存在'} onRetry={refetch} /></div>
+    return <div className="p-6"><ErrorState message={error || t('operation-detail:notFound')} onRetry={refetch} /></div>
   }
 
   const relatedDeploymentJobs = Array.from(new Set(operation.phases.flatMap(phase => phase.steps.map(step => step.deploymentJobId).filter(Boolean) as string[])))
@@ -145,30 +145,30 @@ export function OperationDetail() {
         description={`${operation.type} · ${translateEnum(t, 'operationStatusMap', operation.status)}`}
         actions={
           <Link to="/operations">
-            <Button variant="secondary" size="sm">返回操作中心</Button>
+            <Button variant="secondary" size="sm">{t('operation-detail:actions.backToOperations')}</Button>
           </Link>
         }
       />
 
-      <SectionCard title="操作概览" description="查看当前操作任务的核心信息与执行状态。">
+      <SectionCard title={t('operation-detail:overview.title')} description={t('operation-detail:overview.description')}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-          <div><div className="text-[hsl(var(--muted-foreground))]">工作区</div><div className="font-mono text-[hsl(var(--foreground))]">{operation.workspaceId}</div></div>
-          <div><div className="text-[hsl(var(--muted-foreground))]">目标环境</div><div className="font-mono text-[hsl(var(--foreground))]">{operation.targetId || '—'}</div></div>
-          <div><div className="text-[hsl(var(--muted-foreground))]">链路 ID</div><div className="font-mono text-[hsl(var(--foreground))]">{operation.traceId}</div></div>
-          <div><div className="text-[hsl(var(--muted-foreground))]">状态</div><StatusBadge label={translateEnum(t, 'operationStatusMap', operation.status)} tone={getStatusTone(operation.status)} /></div>
-          <div className="md:col-span-2"><div className="text-[hsl(var(--muted-foreground))]">摘要</div><div className="text-[hsl(var(--foreground))]">{operation.summary || '暂无摘要'}</div></div>
+          <div><div className="text-[hsl(var(--muted-foreground))]">{t('operation-detail:overview.workspace')}</div><div className="font-mono text-[hsl(var(--foreground))]">{operation.workspaceId}</div></div>
+          <div><div className="text-[hsl(var(--muted-foreground))]">{t('operation-detail:overview.target')}</div><div className="font-mono text-[hsl(var(--foreground))]">{operation.targetId || '—'}</div></div>
+          <div><div className="text-[hsl(var(--muted-foreground))]">{t('operation-detail:overview.traceId')}</div><div className="font-mono text-[hsl(var(--foreground))]">{operation.traceId}</div></div>
+          <div><div className="text-[hsl(var(--muted-foreground))]">{t('operation-detail:overview.status')}</div><StatusBadge label={translateEnum(t, 'operationStatusMap', operation.status)} tone={getStatusTone(operation.status)} /></div>
+          <div className="md:col-span-2"><div className="text-[hsl(var(--muted-foreground))]">{t('operation-detail:overview.summary')}</div><div className="text-[hsl(var(--foreground))]">{operation.summary || t('operation-detail:overview.noSummary')}</div></div>
         </div>
       </SectionCard>
 
-      <SectionCard title="关联对象概览" description="快速查看本次操作任务关联的部署作业、变更单和告警。">
+      <SectionCard title={t('operation-detail:related.title')} description={t('operation-detail:related.description')}>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          {renderRelatedBox('部署任务', relatedDeploymentJobs.length, '无关联部署任务', relatedDeploymentJobs, '/deployment-jobs')}
-          {renderRelatedBox('变更单', relatedChangeRequests.length, '无关联变更单', relatedChangeRequests, '/changes')}
-          {renderRelatedBox('告警', relatedAlerts.length, '无关联告警', relatedAlerts, '/alerts')}
+          {renderRelatedBox(t('operation-detail:related.deploymentJobs'), relatedDeploymentJobs.length, t('operation-detail:related.noDeploymentJobs'), relatedDeploymentJobs, '/deployment-jobs')}
+          {renderRelatedBox(t('operation-detail:related.changeRequests'), relatedChangeRequests.length, t('operation-detail:related.noChangeRequests'), relatedChangeRequests, '/changes')}
+          {renderRelatedBox(t('operation-detail:related.alerts'), relatedAlerts.length, t('operation-detail:related.noAlerts'), relatedAlerts, '/alerts')}
         </div>
       </SectionCard>
 
-      <SectionCard title="执行时间线" description="按发生顺序查看本次操作任务的步骤推进过程。">
+      <SectionCard title={t('operation-detail:timeline.title')} description={t('operation-detail:timeline.description')}>
         <div className="relative pl-4 space-y-6 before:absolute before:inset-y-2 before:left-[11px] before:w-px before:bg-[hsl(var(--border))]">
           {operation.phases.flatMap(phase => 
             phase.steps.map(step => ({ ...step, phaseName: phase.name, phaseOrder: phase.orderNo }))
@@ -188,13 +188,13 @@ export function OperationDetail() {
                   <div className="text-xs text-[hsl(var(--muted-foreground))] mt-0.5 flex items-center gap-2">
                     <span className="font-mono">{step.stepType}</span>
                     {step.deploymentJobId && (
-                    <>· <Link to={`/deployment-jobs/${step.deploymentJobId}`} className="text-[hsl(var(--google-blue))] hover:underline">任务: {step.deploymentJobId.slice(0, 8)}</Link></>
+                    <>· <Link to={`/deployment-jobs/${step.deploymentJobId}`} className="text-[hsl(var(--google-blue))] hover:underline">{t('operation-detail:timeline.taskLink', { id: step.deploymentJobId.slice(0, 8) })}</Link></>
                     )}
                     {step.changeRequestId && (
-                    <>· <Link to={`/changes/${step.changeRequestId}`} className="text-[hsl(var(--google-blue))] hover:underline">变更单: {step.changeRequestId.slice(0, 8)}</Link></>
+                    <>· <Link to={`/changes/${step.changeRequestId}`} className="text-[hsl(var(--google-blue))] hover:underline">{t('operation-detail:timeline.changeLink', { id: step.changeRequestId.slice(0, 8) })}</Link></>
                     )}
                     {step.alertId && (
-                    <>· <Link to={`/alerts/${step.alertId}`} className="text-[hsl(var(--google-blue))] hover:underline">告警: {step.alertId.slice(0, 8)}</Link></>
+                    <>· <Link to={`/alerts/${step.alertId}`} className="text-[hsl(var(--google-blue))] hover:underline">{t('operation-detail:timeline.alertLink', { id: step.alertId.slice(0, 8) })}</Link></>
                     )}
                   </div>
                 </div>
@@ -208,19 +208,19 @@ export function OperationDetail() {
             </div>
           ))}
           {operation.phases.length === 0 && (
-            <EmptyState message="暂无执行步骤" />
+            <EmptyState message={t('operation-detail:timeline.empty')} />
           )}
         </div>
       </SectionCard>
 
-      <SectionCard title="阶段与步骤" description="按阶段与步骤展开执行结构、请求和结果。">
+      <SectionCard title={t('operation-detail:phases.title')} description={t('operation-detail:phases.description')}>
         <div className="space-y-4">
           {operation.phases.map(phase => (
             <div key={phase.id} className="border border-[hsl(var(--border))] rounded-md overflow-hidden">
               <div className="px-4 py-3 bg-[hsl(var(--muted))] flex items-center justify-between gap-3">
                 <div>
-                  <div className="font-semibold text-[hsl(var(--foreground))]">阶段 {phase.orderNo}: {phase.name}</div>
-                  <div className="text-xs text-[hsl(var(--muted-foreground))]">{phase.startedAt ? `开始：${formatDateTime(phase.startedAt)}` : '未开始'}{phase.endedAt ? ` · 结束：${formatDateTime(phase.endedAt)}` : ''}</div>
+                  <div className="font-semibold text-[hsl(var(--foreground))]">{t('operation-detail:phases.phaseTitle', { order: phase.orderNo, name: phase.name })}</div>
+                  <div className="text-xs text-[hsl(var(--muted-foreground))]">{phase.startedAt ? t('operation-detail:phases.startedAt', { time: formatDateTime(phase.startedAt) }) : t('operation-detail:phases.notStarted')}{phase.endedAt ? ` · ${t('operation-detail:phases.endedAt', { time: formatDateTime(phase.endedAt) })}` : ''}</div>
                 </div>
                 <StatusBadge label={translateEnum(t, 'operationStatusMap', phase.status)} tone={getStatusTone(phase.status)} />
               </div>
@@ -234,17 +234,17 @@ export function OperationDetail() {
                           <span>{step.stepType}</span>
                           {step.deploymentJobId && (
                             <Link to={`/deployment-jobs/${step.deploymentJobId}`} className="text-[hsl(var(--google-blue))] hover:underline" onClick={(event) => event.stopPropagation()}>
-                              部署任务: {step.deploymentJobId}
+                              {t('operation-detail:phases.deploymentJob', { id: step.deploymentJobId })}
                             </Link>
                           )}
                           {step.changeRequestId && (
                             <Link to={`/changes/${step.changeRequestId}`} className="text-[hsl(var(--google-blue))] hover:underline" onClick={(event) => event.stopPropagation()}>
-                              变更单: {step.changeRequestId}
+                              {t('operation-detail:phases.changeRequest', { id: step.changeRequestId })}
                             </Link>
                           )}
                           {step.alertId && (
                             <Link to={`/alerts/${step.alertId}`} className="text-[hsl(var(--google-blue))] hover:underline" onClick={(event) => event.stopPropagation()}>
-                              告警: {step.alertId}
+                              {t('operation-detail:phases.alert', { id: step.alertId })}
                             </Link>
                           )}
                         </div>
@@ -254,17 +254,17 @@ export function OperationDetail() {
                     <div className="px-4 pb-4 space-y-3 bg-[hsl(var(--background))]">
                       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                         <div>
-                          <div className="text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1">请求</div>
+                          <div className="text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1">{t('operation-detail:phases.request')}</div>
                           <pre className="text-xs font-mono p-3 rounded-md bg-[hsl(var(--muted))] overflow-auto max-h-56">{parseJsonText(step.requestJson)}</pre>
                         </div>
                         <div>
-                          <div className="text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1">结果</div>
+                          <div className="text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1">{t('operation-detail:phases.result')}</div>
                           <pre className="text-xs font-mono p-3 rounded-md bg-[hsl(var(--muted))] overflow-auto max-h-56">{parseJsonText(step.resultJson)}</pre>
                         </div>
                       </div>
                       {step.logs && (
                         <div>
-                          <div className="text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1">日志</div>
+                          <div className="text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1">{t('operation-detail:phases.logs')}</div>
                           <pre className="text-xs font-mono p-3 rounded-md bg-[hsl(var(--muted))] overflow-auto max-h-56 whitespace-pre-wrap">{step.logs}</pre>
                         </div>
                       )}

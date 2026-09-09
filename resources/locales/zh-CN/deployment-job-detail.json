@@ -1,0 +1,25 @@
+{
+  "loading": "加载 Deployment Job 中...",
+  "loadFailed": "加载失败",
+  "actions": {
+    "backToDeployments": "返回部署管理",
+    "viewDeployment": "查看部署详情"
+  },
+  "overview": {
+    "title": "Deployment Job 概览",
+    "description": "查看作业的目标、状态与时间信息。",
+    "status": "状态",
+    "createdAt": "创建时间",
+    "updatedAt": "更新时间",
+    "error": "错误",
+    "relatedAction": "关联 Agent Action",
+    "relatedHostAgent": "关联 Host Agent"
+  },
+  "details": {
+    "title": "请求 / 结果 / 日志",
+    "description": "用于排查部署作业的完整上下文。",
+    "request": "请求",
+    "result": "结果",
+    "logs": "日志"
+  }
+}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import { DoctorTab } from '../components/health/DoctorTab'
 import { AlertsTab } from '../components/health/AlertsTab'
@@ -25,6 +26,7 @@ function getWorkspaceId(searchParams: URLSearchParams): string {
 }
 
 export function HealthMonitoringPage() {
+  const { t } = useTranslation(['health-monitoring'])
   const [searchParams, setSearchParams] = useSearchParams()
   const [workspaceId, setWorkspaceId] = useState(() => getWorkspaceId(searchParams))
 
@@ -47,9 +49,9 @@ export function HealthMonitoringPage() {
   return (
     <div className="p-6 space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">健康监控</h1>
+        <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">{t('health-monitoring:title')}</h1>
         <p className="text-sm text-[hsl(var(--muted-foreground))]">
-          系统诊断、告警管理与调度配置
+          {t('health-monitoring:subtitle')}
         </p>
       </div>
 
@@ -63,7 +65,7 @@ export function HealthMonitoringPage() {
                 : 'border-transparent text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]'
             }`}
           >
-            诊断中心
+            {t('health-monitoring:tabDoctor')}
           </button>
           <button
             onClick={() => switchTab('alerts')}
@@ -73,7 +75,7 @@ export function HealthMonitoringPage() {
                 : 'border-transparent text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]'
             }`}
           >
-            告警中心
+            {t('health-monitoring:tabAlerts')}
           </button>
           <button
             onClick={() => switchTab('scheduler')}
@@ -83,7 +85,7 @@ export function HealthMonitoringPage() {
                 : 'border-transparent text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]'
             }`}
           >
-            调度器
+            {t('health-monitoring:tabScheduler')}
           </button>
         </nav>
       </div>

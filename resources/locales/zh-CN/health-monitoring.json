@@ -1,0 +1,7 @@
+{
+  "title": "健康监控",
+  "subtitle": "系统诊断、告警管理与调度配置",
+  "tabDoctor": "诊断中心",
+  "tabAlerts": "告警中心",
+  "tabScheduler": "调度器"
+}

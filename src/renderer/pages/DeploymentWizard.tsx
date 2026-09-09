@@ -447,14 +447,14 @@ export function DeploymentWizard() {
               disabled={currentStep === 1 || loading}
               className="rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--muted)_/_0.62)] px-6 py-2.5 text-sm font-medium text-[hsl(var(--foreground))] transition-colors hover:bg-[hsl(var(--accent))] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              上一步
+              {t('deployment:wizard.back')}
             </button>
             <button
               onClick={handleNext}
               disabled={!canProceed() || loading}
               className="rounded-full bg-[hsl(var(--primary))] px-6 py-2.5 text-sm font-medium text-[hsl(var(--primary-foreground))] hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 transition-opacity"
             >
-              {loading ? '处理中...' : currentStep === 3 ? '开始部署' : '下一步'}
+              {loading ? t('deployment:wizard.processing') : currentStep === 3 ? t('deployment:wizard.startDeploy') : t('deployment:wizard.next')}
             </button>
           </div>
         )}

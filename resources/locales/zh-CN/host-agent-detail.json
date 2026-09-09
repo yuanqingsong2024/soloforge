@@ -1,0 +1,34 @@
+{
+  "loading": "加载 Agent 详情中...",
+  "loadFailed": "加载失败",
+  "pageHeaderDescription": "Host Agent 详情 · {{hostname}} · {{status}}",
+  "viewAllActions": "查看全部 Actions",
+  "basicInfo": {
+    "title": "基础信息",
+    "description": "Agent、Workspace、Target 与安全边界说明。",
+    "system": "系统",
+    "version": "版本",
+    "lastHeartbeat": "最近心跳",
+    "never": "从未",
+    "unbound": "未绑定",
+    "securityActionsLabel": "允许的安全动作说明",
+    "securityActionsDescription": "默认仅白名单动作；任意 shell 未开放；高危动作仍受审批、解锁和 policy 约束。"
+  },
+  "capabilities": {
+    "title": "能力列表",
+    "description": "capabilities_json 原始声明。"
+  },
+  "recentActions": {
+    "title": "最近动作 ({{count}})",
+    "description": "最近派发/执行过的 Agent Actions。"
+  },
+  "viewDetails": "查看详情",
+  "recentHeartbeats": {
+    "title": "最近心跳 ({{count}})",
+    "description": "最新 heartbeat 样本。"
+  },
+  "recentLogs": {
+    "title": "最近日志 ({{count}})",
+    "description": "Agent 结构化日志回传。"
+  }
+}

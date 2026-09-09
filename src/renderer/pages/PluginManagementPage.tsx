@@ -4,6 +4,7 @@
 // ============================================
 
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { PageHeader } from '../components/ui/PageHeader'
 import { SectionCard } from '../components/ui/SectionCard'
 import { Button } from '../components/ui/Button'
@@ -12,6 +13,7 @@ import { StatusBadge } from '../components/ui/StatusBadge'
 import { getPluginManager, type Plugin } from '../components/plugin'
 
 export function PluginManagementPage() {
+  const { t } = useTranslation(['plugin-management'])
   const [plugins, setPlugins] = useState<Plugin[]>(() => getPluginManager().getPlugins())
   const [selectedPlugin, setSelectedPlugin] = useState<Plugin | null>(null)
 
@@ -30,7 +32,7 @@ export function PluginManagementPage() {
   }
 
   const handleUninstall = async (pluginId: string) => {
-    if (!confirm('确定要卸载此插件吗？')) return
+    if (!confirm(t('plugin-management:uninstallConfirm'))) return
     await getPluginManager().unregisterPlugin(pluginId)
     setSelectedPlugin(null)
     handleRefresh()
@@ -39,11 +41,11 @@ export function PluginManagementPage() {
   return (
     <div className="p-6 space-y-6">
       <PageHeader
-        title="插件管理"
-        description="管理 SoloForge 的插件扩展"
+        title={t('plugin-management:title')}
+        description={t('plugin-management:description')}
         actions={
           <Button variant="secondary" onClick={handleRefresh}>
-            刷新
+            {t('plugin-management:refresh')}
           </Button>
         }
       />
@@ -51,9 +53,9 @@ export function PluginManagementPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* 插件列表 */}
         <div className="lg:col-span-1">
-          <SectionCard title="已安装的插件" className="h-fit">
+          <SectionCard title={t('plugin-management:installedPlugins')} className="h-fit">
             {plugins.length === 0 ? (
-              <EmptyState message="暂无已安装的插件" />
+              <EmptyState message={t('plugin-management:noInstalledPlugins')} />
             ) : (
               <div className="space-y-2">
                 {plugins.map(plugin => (
@@ -72,7 +74,7 @@ export function PluginManagementPage() {
                         <p className="text-xs text-[hsl(var(--muted-foreground))]">v{plugin.manifest.version}</p>
                       </div>
                       <StatusBadge
-                        label={plugin.enabled ? '已启用' : '已禁用'}
+                        label={plugin.enabled ? t('plugin-management:enabled') : t('plugin-management:disabled')}
                         tone={plugin.enabled ? 'success' : 'muted'}
                         size="sm"
                       />
@@ -86,46 +88,46 @@ export function PluginManagementPage() {
 
         {/* 插件详情 */}
         <div className="lg:col-span-2">
-          <SectionCard title="插件详情" className="h-fit">
+          <SectionCard title={t('plugin-management:pluginDetails')} className="h-fit">
             {selectedPlugin ? (
               <div className="space-y-4">
                 <div className="flex items-start justify-between">
                   <div>
                     <h3 className="text-lg font-semibold">{selectedPlugin.manifest.name}</h3>
                     <p className="text-sm text-[hsl(var(--muted-foreground))]">
-                      {selectedPlugin.manifest.description || '暂无描述'}
+                      {selectedPlugin.manifest.description || t('plugin-management:noDescription')}
                     </p>
                   </div>
                   <StatusBadge
-                    label={selectedPlugin.enabled ? '已启用' : '已禁用'}
+                    label={selectedPlugin.enabled ? t('plugin-management:enabled') : t('plugin-management:disabled')}
                     tone={selectedPlugin.enabled ? 'success' : 'muted'}
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-4 text-sm">
                   <div>
-                    <span className="text-[hsl(var(--muted-foreground))]">插件 ID：</span>
+                    <span className="text-[hsl(var(--muted-foreground))]">{t('plugin-management:pluginId')}</span>
                     <code className="ml-1 text-[hsl(var(--foreground))]">{selectedPlugin.manifest.id}</code>
                   </div>
                   <div>
-                    <span className="text-[hsl(var(--muted-foreground))]">版本：</span>
+                    <span className="text-[hsl(var(--muted-foreground))]">{t('plugin-management:version')}</span>
                     <span className="ml-1">{selectedPlugin.manifest.version}</span>
                   </div>
                   {selectedPlugin.manifest.author && (
                     <div>
-                      <span className="text-[hsl(var(--muted-foreground))]">作者：</span>
+                      <span className="text-[hsl(var(--muted-foreground))]">{t('plugin-management:author')}</span>
                       <span className="ml-1">{selectedPlugin.manifest.author}</span>
                     </div>
                   )}
                   <div>
-                    <span className="text-[hsl(var(--muted-foreground))]">入口文件：</span>
+                    <span className="text-[hsl(var(--muted-foreground))]">{t('plugin-management:entryFile')}</span>
                     <code className="ml-1 text-xs">{selectedPlugin.manifest.main}</code>
                   </div>
                 </div>
 
                 {selectedPlugin.pages && selectedPlugin.pages.length > 0 && (
                   <div>
-                    <h4 className="text-sm font-medium mb-2">提供的页面</h4>
+                    <h4 className="text-sm font-medium mb-2">{t('plugin-management:providedPages')}</h4>
                     <div className="flex flex-wrap gap-2">
                       {selectedPlugin.pages.map(page => (
                         <span
@@ -141,7 +143,7 @@ export function PluginManagementPage() {
 
                 {selectedPlugin.menuItems && selectedPlugin.menuItems.length > 0 && (
                   <div>
-                    <h4 className="text-sm font-medium mb-2">菜单项</h4>
+                    <h4 className="text-sm font-medium mb-2">{t('plugin-management:menuItems')}</h4>
                     <div className="flex flex-wrap gap-2">
                       {selectedPlugin.menuItems.map(item => (
                         <span
@@ -159,37 +161,31 @@ export function PluginManagementPage() {
                   <Button
                     onClick={() => handleToggle(selectedPlugin)}
                   >
-                    {selectedPlugin.enabled ? '禁用插件' : '启用插件'}
+                    {selectedPlugin.enabled ? t('plugin-management:disablePlugin') : t('plugin-management:enablePlugin')}
                   </Button>
                   <Button
                     variant="destructive"
                     onClick={() => handleUninstall(selectedPlugin.manifest.id)}
                   >
-                    卸载插件
+                    {t('plugin-management:uninstallPlugin')}
                   </Button>
                 </div>
               </div>
             ) : (
               <div className="py-12 text-center text-[hsl(var(--muted-foreground))]">
-                选择一个插件查看详情
+                {t('plugin-management:selectPluginHint')}
               </div>
             )}
           </SectionCard>
 
           {/* 开发工具提示 */}
           {process.env.NODE_ENV !== 'production' && (
-            <SectionCard title="开发者工具" className="mt-4">
+            <SectionCard title={t('plugin-management:devTools')} className="mt-4">
               <p className="text-sm text-[hsl(var(--muted-foreground))] mb-4">
-                在开发模式下，您可以通过控制台手动加载插件：
+                {t('plugin-management:devToolsHint')}
               </p>
               <pre className="p-3 rounded bg-[hsl(var(--muted))] text-xs overflow-auto">
-{`import { getPluginManager, createHelloWorldPlugin } from './components/plugin/example-plugin'
-
-// 注册示例插件
-getPluginManager().registerPlugin(createHelloWorldPlugin())
-
-// 启用插件
-getPluginManager().enablePlugin('hello-world')`}
+{t('plugin-management:devToolsCode')}
               </pre>
             </SectionCard>
           )}

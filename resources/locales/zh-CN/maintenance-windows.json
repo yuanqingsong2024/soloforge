@@ -1,0 +1,11 @@
+{
+  "pageDescription": "定义升级执行允许的时间窗口。当前默认支持 weekly:day:HH:mm-HH:mm 规则。",
+  "createTitle": "新建维护窗口",
+  "placeholderName": "窗口名称",
+  "placeholderTimezone": "时区",
+  "enabled": "启用",
+  "saveWindow": "保存维护窗口",
+  "listTitle": "维护窗口 ({{count}})",
+  "statusEnabled": "启用",
+  "statusDisabled": "禁用"
+}

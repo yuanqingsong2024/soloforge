@@ -1,0 +1,33 @@
+{
+  "pageTitle": "Outbound Message Center",
+  "pageDescription": "Manage drafts, pending approvals, sent messages and failed retries",
+  "loading": "Loading outbound messages...",
+  "filterAll": "All",
+  "allChannels": "All channels",
+  "noSubject": "No subject",
+  "createdAt": "Created at: {{time}}",
+  "sentAt": "Sent at: {{time}}",
+  "attempts": "Attempts: {{count}}",
+  "nextRetry": "Next retry: {{time}}",
+  "error": "Error: {{message}}",
+  "sendButton": "Send (requires approval)",
+  "retryButton": "Retry send",
+  "sendPendingApproval": "Submitted for approval, approval ID: {{approvalId}}",
+  "sendSuccess": "Message sent successfully",
+  "retrySuccess": "Retry sent successfully",
+  "retryNotExecuted": "Retry not executed",
+  "sections": {
+    "draftTitle": "Draft ({{count}})",
+    "draftEmpty": "No draft messages",
+    "pendingApprovalTitle": "Pending approval ({{count}})",
+    "pendingApprovalEmpty": "No pending approval messages",
+    "sendingTitle": "Sending ({{count}})",
+    "sendingEmpty": "No messages sending",
+    "sentTitle": "Sent ({{count}})",
+    "sentEmpty": "No sent messages",
+    "failedTitle": "Failed ({{count}})",
+    "failedEmpty": "No failed messages",
+    "canceledTitle": "Canceled ({{count}})",
+    "canceledEmpty": "No canceled messages"
+  }
+}

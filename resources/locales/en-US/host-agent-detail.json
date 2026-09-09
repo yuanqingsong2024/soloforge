@@ -1,0 +1,34 @@
+{
+  "loading": "Loading agent details...",
+  "loadFailed": "Failed to load",
+  "pageHeaderDescription": "Host Agent Details · {{hostname}} · {{status}}",
+  "viewAllActions": "View All Actions",
+  "basicInfo": {
+    "title": "Basic Information",
+    "description": "Agent, Workspace, Target and security boundary description.",
+    "system": "System",
+    "version": "Version",
+    "lastHeartbeat": "Last Heartbeat",
+    "never": "Never",
+    "unbound": "Unbound",
+    "securityActionsLabel": "Allowed Security Actions",
+    "securityActionsDescription": "Whitelist actions only by default; arbitrary shell is not open; high-risk actions are still subject to approval, unlock and policy constraints."
+  },
+  "capabilities": {
+    "title": "Capabilities",
+    "description": "Raw declaration of capabilities_json."
+  },
+  "recentActions": {
+    "title": "Recent Actions ({{count}})",
+    "description": "Agent Actions recently dispatched/executed."
+  },
+  "viewDetails": "View Details",
+  "recentHeartbeats": {
+    "title": "Recent Heartbeats ({{count}})",
+    "description": "Latest heartbeat samples."
+  },
+  "recentLogs": {
+    "title": "Recent Logs ({{count}})",
+    "description": "Structured agent log feedback."
+  }
+}

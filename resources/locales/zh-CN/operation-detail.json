@@ -1,0 +1,49 @@
+{
+  "loading": "加载操作详情中...",
+  "notFound": "操作任务不存在",
+  "actions": {
+    "backToOperations": "返回操作中心"
+  },
+  "overview": {
+    "title": "操作概览",
+    "description": "查看当前操作任务的核心信息与执行状态。",
+    "workspace": "工作区",
+    "target": "目标环境",
+    "traceId": "链路 ID",
+    "status": "状态",
+    "summary": "摘要",
+    "noSummary": "暂无摘要"
+  },
+  "related": {
+    "title": "关联对象概览",
+    "description": "快速查看本次操作任务关联的部署作业、变更单和告警。",
+    "deploymentJobs": "部署任务",
+    "noDeploymentJobs": "无关联部署任务",
+    "changeRequests": "变更单",
+    "noChangeRequests": "无关联变更单",
+    "alerts": "告警",
+    "noAlerts": "无关联告警"
+  },
+  "timeline": {
+    "title": "执行时间线",
+    "description": "按发生顺序查看本次操作任务的步骤推进过程。",
+    "taskLink": "任务: {{id}}",
+    "changeLink": "变更单: {{id}}",
+    "alertLink": "告警: {{id}}",
+    "empty": "暂无执行步骤"
+  },
+  "phases": {
+    "title": "阶段与步骤",
+    "description": "按阶段与步骤展开执行结构、请求和结果。",
+    "phaseTitle": "阶段 {{order}}: {{name}}",
+    "startedAt": "开始：{{time}}",
+    "endedAt": "结束：{{time}}",
+    "notStarted": "未开始",
+    "deploymentJob": "部署任务: {{id}}",
+    "changeRequest": "变更单: {{id}}",
+    "alert": "告警: {{id}}",
+    "request": "请求",
+    "result": "结果",
+    "logs": "日志"
+  }
+}

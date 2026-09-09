@@ -1,0 +1,25 @@
+{
+  "loading": "加载 Investigation Timeline 中...",
+  "pageDescription": "统一查看跨对象事件轨迹，按 Trace 聚合 Operation / Deployment Job / Host Agent / Alert 链路",
+  "refreshTimeline": "刷新时间线",
+  "allSeverities": "全部严重级别",
+  "viewFullTrace": "查看完整链路",
+  "expand": "展开",
+  "collapse": "折叠",
+  "source": "来源 →",
+  "noEvents": "当前筛选条件下暂无事件。",
+  "eventCount": "{{count}} 条事件",
+  "filters": {
+    "title": "过滤器",
+    "description": "按 Workspace / Target / Severity / Source / Event Type / Trace 过滤调查时间线。"
+  },
+  "traceGroups": {
+    "title": "Trace 分组 ({{count}})",
+    "description": "按 Trace 聚合事件，先看整体链路，再深入单条事件。"
+  },
+  "summary": {
+    "status": "状态",
+    "changeRequest": "变更单",
+    "type": "类型"
+  }
+}

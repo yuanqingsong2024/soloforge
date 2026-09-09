@@ -1,0 +1,19 @@
+{
+  "pageHeader": {
+    "description": "View structured request / result / logs, filtered by workspace, target, agent, action type and status."
+  },
+  "filters": {
+    "title": "Filters",
+    "description": "Only show the Agent actions you care about."
+  },
+  "refresh": "Refresh",
+  "actions": {
+    "title": "Actions ({{count}})",
+    "description": "Quickly locate failed / blocked / timed-out actions on the left."
+  },
+  "viewDetail": "View Details",
+  "detailTitle": "Action Details",
+  "selectHint": "Select an action on the left to view details",
+  "emptySelection": "No action selected.",
+  "status": "Status"
+}

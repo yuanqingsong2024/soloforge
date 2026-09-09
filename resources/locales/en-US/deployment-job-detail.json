@@ -1,0 +1,25 @@
+{
+  "loading": "Loading Deployment Job...",
+  "loadFailed": "Load failed",
+  "actions": {
+    "backToDeployments": "Back to Deployments",
+    "viewDeployment": "View Deployment"
+  },
+  "overview": {
+    "title": "Deployment Job Overview",
+    "description": "View the target, status, and time information of this job.",
+    "status": "Status",
+    "createdAt": "Created At",
+    "updatedAt": "Updated At",
+    "error": "Error",
+    "relatedAction": "Related Agent Action",
+    "relatedHostAgent": "Related Host Agent"
+  },
+  "details": {
+    "title": "Request / Result / Logs",
+    "description": "Complete context for troubleshooting this deployment job.",
+    "request": "Request",
+    "result": "Result",
+    "logs": "Logs"
+  }
+}

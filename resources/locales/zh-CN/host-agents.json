@@ -1,0 +1,47 @@
+{
+  "pageTitle": "主机代理中心",
+  "description": "统一查看远程宿主机代理的注册状态、心跳健康、动作派发与执行情况。",
+  "createToken": "创建引导令牌",
+  "recentRegistered": {
+    "title": "最近注册的代理",
+    "description": "最近注册成功并开始上报心跳的主机代理。"
+  },
+  "overview": {
+    "online": "在线代理",
+    "degraded": "降级代理",
+    "offline": "离线代理",
+    "failedActions": "失败动作",
+    "heartbeatHealth": "心跳健康度"
+  },
+  "unbound": "未绑定",
+  "unboundTarget": "未绑定目标环境",
+  "never": "从未",
+  "testAction": "执行测试动作",
+  "revoke": "撤销代理",
+  "filter": {
+    "title": "筛选器",
+    "description": "按工作区、目标环境与状态收敛主机代理列表。",
+    "workspacePlaceholder": "工作区 ID",
+    "targetPlaceholder": "目标环境 ID",
+    "allStatuses": "全部状态",
+    "apply": "应用筛选",
+    "lastEventCheck": "最近事件检查：{{time}}",
+    "noEventCheck": "尚未进行事件检查",
+    "autoRefresh": "事件驱动自动刷新"
+  },
+  "list": {
+    "title": "主机代理列表（{{count}}）",
+    "description": "查看代理与目标环境的绑定关系、能力声明和最近心跳。"
+  },
+  "loading": "加载主机代理中...",
+  "empty": "当前工作区暂无主机代理。",
+  "table": {
+    "agent": "代理",
+    "target": "目标环境",
+    "status": "状态",
+    "version": "版本",
+    "capabilities": "能力",
+    "lastHeartbeat": "最后心跳",
+    "actions": "操作"
+  }
+}

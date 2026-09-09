@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { formatDateTime } from '../lib/i18n-formatters'
 import { apiFetch } from '../lib/api'
 import { LoadingState, Button } from '../components/ui'
@@ -31,6 +32,7 @@ function getActionErrorMessage(result: ActionResult, fallback: string) {
 }
 
 export function WorkspaceSettings() {
+  const { t } = useTranslation('workspace-settings')
   const [workspace, setWorkspace] = useState<Workspace | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -60,8 +62,8 @@ export function WorkspaceSettings() {
       setEnvType((data.envType || 'DEV') as 'DEV' | 'STAGING' | 'PROD')
       setIsReadOnly(data.isReadOnlyDefault || false)
     } catch (error) {
-      console.error('获取 Workspace 失败:', error)
-      setMessage({ type: 'error', text: '获取 Workspace 失败' })
+      console.error('Failed to fetch workspace:', error)
+      setMessage({ type: 'error', text: t('workspace-settings:errors.fetchWorkspace') })
     } finally {
       setLoading(false)
     }
@@ -77,16 +79,16 @@ export function WorkspaceSettings() {
         body: JSON.stringify({ envType })
       })
       if (result.status === 'pending_approval') {
-        setMessage({ type: 'success', text: `环境类型变更已提交审批（审批 ID: ${result.approvalId}）` })
+        setMessage({ type: 'success', text: t('workspace-settings:messages.envChangeSubmittedApproval', { approvalId: result.approvalId }) })
       } else if (result.success) {
-        setMessage({ type: 'success', text: '环境类型已更新' })
+        setMessage({ type: 'success', text: t('workspace-settings:messages.envTypeUpdated') })
         await fetchWorkspace()
       } else {
-        setMessage({ type: 'error', text: getActionErrorMessage(result, '更新失败') })
+        setMessage({ type: 'error', text: getActionErrorMessage(result, t('workspace-settings:messages.updateFailed')) })
       }
     } catch (error) {
-      console.error('更新环境类型失败:', error)
-      setMessage({ type: 'error', text: '更新环境类型失败' })
+      console.error('Failed to update environment type:', error)
+      setMessage({ type: 'error', text: t('workspace-settings:errors.updateEnvTypeFailed') })
     } finally {
       setSaving(false)
     }
@@ -102,14 +104,14 @@ export function WorkspaceSettings() {
         body: JSON.stringify({ isReadOnlyDefault: isReadOnly })
       })
       if (result.success) {
-        setMessage({ type: 'success', text: '只读模式已更新' })
+        setMessage({ type: 'success', text: t('workspace-settings:messages.readOnlyUpdated') })
         await fetchWorkspace()
       } else {
-        setMessage({ type: 'error', text: getActionErrorMessage(result, '更新失败') })
+        setMessage({ type: 'error', text: getActionErrorMessage(result, t('workspace-settings:messages.updateFailed')) })
       }
     } catch (error) {
-      console.error('更新只读模式失败:', error)
-      setMessage({ type: 'error', text: '更新只读模式失败' })
+      console.error('Failed to update read-only mode:', error)
+      setMessage({ type: 'error', text: t('workspace-settings:errors.updateReadOnlyFailed') })
     } finally {
       setSaving(false)
     }
@@ -125,16 +127,16 @@ export function WorkspaceSettings() {
         body: JSON.stringify({ durationMinutes: unlockDuration })
       })
       if (result.status === 'pending_approval') {
-        setMessage({ type: 'success', text: `临时解锁已提交审批（审批 ID: ${result.approvalId}）` })
+        setMessage({ type: 'success', text: t('workspace-settings:messages.unlockSubmittedApproval', { approvalId: result.approvalId }) })
       } else if (result.success) {
-        setMessage({ type: 'success', text: `已解锁 ${unlockDuration} 分钟` })
+        setMessage({ type: 'success', text: t('workspace-settings:messages.unlockedDuration', { minutes: unlockDuration }) })
         await fetchWorkspace()
       } else {
-        setMessage({ type: 'error', text: getActionErrorMessage(result, '解锁失败') })
+        setMessage({ type: 'error', text: getActionErrorMessage(result, t('workspace-settings:errors.unlockFailed')) })
       }
     } catch (error) {
-      console.error('临时解锁失败:', error)
-      setMessage({ type: 'error', text: '临时解锁失败' })
+      console.error('Failed to unlock temporarily:', error)
+      setMessage({ type: 'error', text: t('workspace-settings:errors.unlockFailed') })
     } finally {
       setUnlocking(false)
     }
@@ -143,13 +145,13 @@ export function WorkspaceSettings() {
   const isUnlocked = workspace?.unlockUntil && new Date(workspace.unlockUntil) > new Date()
 
   if (loading) {
-    return <LoadingState message="加载 Workspace 设置中..." />
+    return <LoadingState message={t('workspace-settings:loading')} />
   }
 
   if (!workspace) {
     return (
       <div className="p-6">
-        <EmptyState message="未找到 Workspace" />
+        <EmptyState message={t('workspace-settings:empty.notFound')} />
       </div>
     )
   }
@@ -157,9 +159,9 @@ export function WorkspaceSettings() {
   return (
     <div className="space-y-6 p-6">
       <div className="rounded-lg border border-[hsl(var(--border)_/_0.82)] bg-[hsl(var(--card)_/_0.76)] px-6 py-5 shadow-sm backdrop-blur">
-        <h1 className="text-2xl font-semibold tracking-tight text-[hsl(var(--foreground))]">Workspace 设置</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-[hsl(var(--foreground))]">{t('workspace-settings:pageTitle')}</h1>
         <p className="mt-1 text-sm text-[hsl(var(--muted-foreground))]">
-          管理 Workspace 环境类型、只读模式和临时解锁
+          {t('workspace-settings:pageDescription')}
         </p>
       </div>
 
@@ -171,30 +173,30 @@ export function WorkspaceSettings() {
 
       {/* Workspace 信息 */}
       <div className="rounded-lg border border-[hsl(var(--border)_/_0.82)] bg-[hsl(var(--card))] p-6 shadow-sm">
-        <h2 className="mb-4 text-lg font-semibold text-[hsl(var(--foreground))]">基本信息</h2>
+        <h2 className="mb-4 text-lg font-semibold text-[hsl(var(--foreground))]">{t('workspace-settings:sections.basicInfo')}</h2>
         <div className="space-y-3">
           <div className="flex items-center justify-between rounded-lg border border-[hsl(var(--border)_/_0.8)] bg-[hsl(var(--muted)_/_0.52)] px-4 py-3">
-            <span className="text-sm text-[hsl(var(--muted-foreground))]">名称</span>
+            <span className="text-sm text-[hsl(var(--muted-foreground))]">{t('workspace-settings:fields.name')}</span>
             <span className="text-sm font-medium text-[hsl(var(--foreground))]">{workspace.name}</span>
           </div>
           <div className="flex items-center justify-between rounded-lg border border-[hsl(var(--border)_/_0.8)] bg-[hsl(var(--muted)_/_0.52)] px-4 py-3">
-            <span className="text-sm text-[hsl(var(--muted-foreground))]">环境类型</span>
+            <span className="text-sm text-[hsl(var(--muted-foreground))]">{t('workspace-settings:fields.envType')}</span>
             <StatusBadge
-              label={workspace.envType === 'DEV' ? '开发' : workspace.envType === 'STAGING' ? '预发布' : workspace.envType === 'PROD' ? '生产' : workspace.envType}
+              label={t(`workspace-settings:envTypes.${workspace.envType}`)}
               tone={workspace.envType === 'DEV' ? 'info' : workspace.envType === 'STAGING' ? 'warning' : workspace.envType === 'PROD' ? 'danger' : 'muted'}
             />
           </div>
           <div className="flex items-center justify-between rounded-lg border border-[hsl(var(--border)_/_0.8)] bg-[hsl(var(--muted)_/_0.52)] px-4 py-3">
-            <span className="text-sm text-[hsl(var(--muted-foreground))]">只读模式</span>
+            <span className="text-sm text-[hsl(var(--muted-foreground))]">{t('workspace-settings:fields.readOnlyMode')}</span>
             <span className="text-sm font-medium text-[hsl(var(--foreground))]">
-              {workspace.isReadOnlyDefault ? '已启用' : '已禁用'}
+              {workspace.isReadOnlyDefault ? t('workspace-settings:status.enabled') : t('workspace-settings:status.disabled')}
             </span>
           </div>
           {isUnlocked && (
             <div className="flex items-center justify-between rounded-lg border border-[hsl(var(--google-green)_/_0.18)] bg-[hsl(var(--google-green)_/_0.12)] px-4 py-3">
-              <span className="text-sm text-[hsl(var(--muted-foreground))]">解锁状态</span>
+              <span className="text-sm text-[hsl(var(--muted-foreground))]">{t('workspace-settings:fields.unlockStatus')}</span>
               <span className="text-sm font-medium text-[hsl(var(--success))]">
-                已解锁至 {formatDateTime(workspace.unlockUntil!)}
+                {t('workspace-settings:status.unlockedUntil', { time: formatDateTime(workspace.unlockUntil!) })}
               </span>
             </div>
           )}
@@ -203,9 +205,9 @@ export function WorkspaceSettings() {
 
       {/* 环境类型设置 */}
       <div className="rounded-lg border border-[hsl(var(--border)_/_0.82)] bg-[hsl(var(--card))] p-6 shadow-sm">
-        <h2 className="mb-4 text-lg font-semibold text-[hsl(var(--foreground))]">环境类型</h2>
+        <h2 className="mb-4 text-lg font-semibold text-[hsl(var(--foreground))]">{t('workspace-settings:sections.envType')}</h2>
         <p className="mb-4 text-sm text-[hsl(var(--muted-foreground))]">
-          选择 Workspace 的环境类型。PROD 环境默认启用只读模式，需要审批才能变更。
+          {t('workspace-settings:envTypeSectionDescription')}
         </p>
         <div className={actionRowClass}>
           <ThemeSelect
@@ -213,29 +215,29 @@ export function WorkspaceSettings() {
             onChange={(e) => setEnvType(e.target.value as 'DEV' | 'STAGING' | 'PROD')}
             className={selectControlClass}
           >
-            <option value="DEV">开发环境（DEV）</option>
-            <option value="STAGING">预发布环境（STAGING）</option>
-            <option value="PROD">生产环境（PROD）</option>
+            <option value="DEV">{t('workspace-settings:envTypeOptions.DEV')}</option>
+            <option value="STAGING">{t('workspace-settings:envTypeOptions.STAGING')}</option>
+            <option value="PROD">{t('workspace-settings:envTypeOptions.PROD')}</option>
           </ThemeSelect>
           <Button onClick={handleUpdateEnvType} loading={saving} disabled={envType === workspace.envType}>
-            保存
+            {t('workspace-settings:buttons.save')}
           </Button>
         </div>
       </div>
 
       {/* 只读模式设置 */}
       <div className="rounded-lg border border-[hsl(var(--border)_/_0.82)] bg-[hsl(var(--card))] p-6 shadow-sm">
-        <h2 className="mb-4 text-lg font-semibold text-[hsl(var(--foreground))]">只读模式</h2>
+        <h2 className="mb-4 text-lg font-semibold text-[hsl(var(--foreground))]">{t('workspace-settings:sections.readOnlyMode')}</h2>
         <p className="mb-4 text-sm text-[hsl(var(--muted-foreground))]">
-          启用只读模式后，禁止执行任何配置变更、策略变更等高危操作。
+          {t('workspace-settings:readOnlyDescription')}
         </p>
         <div className={actionRowClass}>
           <label className="flex w-full cursor-pointer items-center gap-2 rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--muted)_/_0.52)] px-3 py-2 sm:w-auto">
             <ThemeCheckbox checked={isReadOnly} onChange={(e) => setIsReadOnly(e.target.checked)} />
-            <span className="text-sm text-[hsl(var(--foreground))]">启用只读模式</span>
+            <span className="text-sm text-[hsl(var(--foreground))]">{t('workspace-settings:enableReadOnly')}</span>
           </label>
           <Button onClick={handleUpdateReadOnly} loading={saving} disabled={isReadOnly === workspace.isReadOnlyDefault}>
-            保存
+            {t('workspace-settings:buttons.save')}
           </Button>
         </div>
       </div>
@@ -243,9 +245,9 @@ export function WorkspaceSettings() {
       {/* 临时解锁 */}
       {workspace.isReadOnlyDefault && (
         <div className="rounded-lg border border-[hsl(var(--border)_/_0.82)] bg-[hsl(var(--card))] p-6 shadow-sm">
-          <h2 className="mb-4 text-lg font-semibold text-[hsl(var(--foreground))]">临时解锁</h2>
+          <h2 className="mb-4 text-lg font-semibold text-[hsl(var(--foreground))]">{t('workspace-settings:sections.temporaryUnlock')}</h2>
           <p className="mb-4 text-sm text-[hsl(var(--muted-foreground))]">
-            临时解锁只读模式，允许在指定时间内执行变更操作。解锁需要审批。
+            {t('workspace-settings:unlockDescription')}
           </p>
           <div className={actionRowClass}>
             <ThemeSelect
@@ -253,21 +255,21 @@ export function WorkspaceSettings() {
               onChange={(e) => setUnlockDuration(Number(e.target.value) as 15 | 30 | 60)}
               className={selectControlClass}
             >
-              <option value={15}>15 分钟</option>
-              <option value={30}>30 分钟</option>
-              <option value={60}>60 分钟</option>
+              <option value={15}>{t('workspace-settings:durations.minutes', { minutes: 15 })}</option>
+              <option value={30}>{t('workspace-settings:durations.minutes', { minutes: 30 })}</option>
+              <option value={60}>{t('workspace-settings:durations.minutes', { minutes: 60 })}</option>
             </ThemeSelect>
             <button
               onClick={handleUnlock}
               disabled={unlocking || !!isUnlocked}
               className={`${actionButtonClass} bg-[hsl(var(--warning))] text-[hsl(var(--warning-foreground))] hover:opacity-90`}
             >
-              {unlocking ? '申请中...' : isUnlocked ? '已解锁' : '申请解锁'}
+              {unlocking ? t('workspace-settings:buttons.unlockRequesting') : isUnlocked ? t('workspace-settings:status.unlocked') : t('workspace-settings:buttons.unlockRequest')}
             </button>
           </div>
           {isUnlocked && (
             <p className="mt-2 text-sm text-[hsl(var(--success))]">
-              当前已解锁，将于 {formatDateTime(workspace.unlockUntil!)} 自动恢复只读
+              {t('workspace-settings:status.unlockedUntilAuto', { time: formatDateTime(workspace.unlockUntil!) })}
             </p>
           )}
         </div>

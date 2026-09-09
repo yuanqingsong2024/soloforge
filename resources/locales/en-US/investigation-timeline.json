@@ -1,0 +1,25 @@
+{
+  "loading": "Loading Investigation Timeline...",
+  "pageDescription": "View cross-object event trajectories unified, aggregated by Trace across Operation / Deployment Job / Host Agent / Alert chains",
+  "refreshTimeline": "Refresh Timeline",
+  "allSeverities": "All severities",
+  "viewFullTrace": "View full trace",
+  "expand": "Expand",
+  "collapse": "Collapse",
+  "source": "Source →",
+  "noEvents": "No events under the current filters.",
+  "eventCount": "{{count}} events",
+  "filters": {
+    "title": "Filters",
+    "description": "Filter the investigation timeline by Workspace / Target / Severity / Source / Event Type / Trace."
+  },
+  "traceGroups": {
+    "title": "Trace Groups ({{count}})",
+    "description": "Events aggregated by Trace — review the overall chain first, then drill into individual events."
+  },
+  "summary": {
+    "status": "Status",
+    "changeRequest": "Change Request",
+    "type": "Type"
+  }
+}

@@ -51,7 +51,7 @@ function eventObjectLabel(event: EventRecord): string {
 }
 
 export function TraceDetailPage() {
-  const { t } = useTranslation('common')
+  const { t } = useTranslation(['common', 'trace-detail'])
   const { traceId = '' } = useParams<{ traceId: string }>()
   const navigate = useNavigate()
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({})
@@ -86,7 +86,7 @@ export function TraceDetailPage() {
   }
 
   if (loading) {
-    return <LoadingState message="加载 Trace 详情中..." />
+    return <LoadingState message={t('trace-detail:loading')} />
   }
 
   if (error) {
@@ -139,9 +139,9 @@ export function TraceDetailPage() {
   }
 
   const summaryPreview = (items: string[]) => {
-    if (items.length === 0) return '无关联对象'
+    if (items.length === 0) return t('trace-detail:summary.noObjects')
     if (items.length <= 2) return items.join(' · ')
-    return `${items.slice(0, 2).join(' · ')} 等 ${items.length} 个对象`
+    return t('trace-detail:summary.moreObjects', { preview: items.slice(0, 2).join(' · '), count: items.length })
   }
 
   const latestObjectLabels = (sourceType: string) => {
@@ -176,15 +176,15 @@ export function TraceDetailPage() {
   return (
     <div className="p-6 space-y-6">
       <PageHeader
-        title="链路详情"
+        title={t('trace-detail:title')}
         description={traceId}
         actions={
           <div className="flex items-center gap-2">
             <Link to="/investigation-timeline">
-              <Button variant="secondary" size="sm">返回调查时间线</Button>
+              <Button variant="secondary" size="sm">{t('trace-detail:actions.backToTimeline')}</Button>
             </Link>
             <Link to="/activity-feed">
-              <Button size="sm">返回事件流</Button>
+              <Button size="sm">{t('trace-detail:actions.backToEvents')}</Button>
             </Link>
           </div>
         }
@@ -193,35 +193,35 @@ export function TraceDetailPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <SectionCard className="!p-0">
           <button type="button" onClick={() => jumpToSummaryTarget('operations')} className="w-full px-6 py-5 text-left transition-colors hover:bg-[hsl(var(--accent))]">
-            <div className="text-sm text-[hsl(var(--muted-foreground))]">关联操作</div>
+            <div className="text-sm text-[hsl(var(--muted-foreground))]">{t('trace-detail:summary.operations')}</div>
             <div className="mt-2 text-3xl font-bold text-[hsl(var(--foreground))]">{operationCount}</div>
             <div className="mt-2 text-xs text-[hsl(var(--muted-foreground))] line-clamp-2">{summaryPreview(latestObjectLabels('SYSTEM'))}</div>
           </button>
         </SectionCard>
         <SectionCard className="!p-0">
           <button type="button" onClick={() => jumpToSummaryTarget('jobs')} className="w-full px-6 py-5 text-left transition-colors hover:bg-[hsl(var(--accent))]">
-            <div className="text-sm text-[hsl(var(--muted-foreground))]">关联部署任务</div>
+            <div className="text-sm text-[hsl(var(--muted-foreground))]">{t('trace-detail:summary.deploymentJobs')}</div>
             <div className="mt-2 text-3xl font-bold text-[hsl(var(--foreground))]">{deploymentJobCount}</div>
             <div className="mt-2 text-xs text-[hsl(var(--muted-foreground))] line-clamp-2">{summaryPreview(latestObjectLabels('DEPLOYMENT_JOB'))}</div>
           </button>
         </SectionCard>
         <SectionCard className="!p-0">
           <button type="button" onClick={() => jumpToSummaryTarget('alerts')} className="w-full px-6 py-5 text-left transition-colors hover:bg-[hsl(var(--accent))]">
-            <div className="text-sm text-[hsl(var(--muted-foreground))]">关联告警</div>
+            <div className="text-sm text-[hsl(var(--muted-foreground))]">{t('trace-detail:summary.alerts')}</div>
             <div className="mt-2 text-3xl font-bold text-[hsl(var(--foreground))]">{alertCount}</div>
             <div className="mt-2 text-xs text-[hsl(var(--muted-foreground))] line-clamp-2">{summaryPreview(latestObjectLabels('ALERT'))}</div>
           </button>
         </SectionCard>
         <SectionCard className="!p-0">
           <button type="button" onClick={() => jumpToSummaryTarget('agents')} className="w-full px-6 py-5 text-left transition-colors hover:bg-[hsl(var(--accent))]">
-            <div className="text-sm text-[hsl(var(--muted-foreground))]">关联宿主机 Agent</div>
+            <div className="text-sm text-[hsl(var(--muted-foreground))]">{t('trace-detail:summary.hostAgents')}</div>
             <div className="mt-2 text-3xl font-bold text-[hsl(var(--foreground))]">{hostAgentCount}</div>
             <div className="mt-2 text-xs text-[hsl(var(--muted-foreground))] line-clamp-2">{summaryPreview(latestObjectLabels('HOST_AGENT'))}</div>
           </button>
         </SectionCard>
       </div>
 
-      <SectionCard title={`Trace 事件 (${events.length})`} description="按时间顺序查看该 Trace 下的完整对象链和事件载荷。">
+      <SectionCard title={t('trace-detail:events.title', { count: events.length })} description={t('trace-detail:events.description')}>
         <div className="space-y-4">
           {groupedBySourceType.map(([sourceType, sourceEvents]) => {
             const uniqueObjectCount = new Set(sourceEvents.map(event => event.sourceId)).size
@@ -231,14 +231,14 @@ export function TraceDetailPage() {
               <EventGroupCard
                 key={groupKey}
                 title={sourceType}
-                subtitle={`${uniqueObjectCount} 个对象 · ${sourceEvents.length} 条事件`}
+                subtitle={t('trace-detail:events.groupSummary', { count: uniqueObjectCount, events: sourceEvents.length })}
                 groupKey={groupKey}
                 collapsed={isCollapsed}
                 onToggle={toggleGroup}
                 events={sourceEvents}
                 getSummaryEntries={(event) => {
                   const preview = eventObjectLabel(event)
-                  return preview && preview !== event.title ? [{ label: '对象', value: preview }] : []
+                  return preview && preview !== event.title ? [{ label: t('trace-detail:events.objectLabel'), value: preview }] : []
                 }}
                 onJump={handleJump}
                 renderPayload={(event) => formatJson(event.payload)}
@@ -246,7 +246,7 @@ export function TraceDetailPage() {
               />
             )
           })}
-          {events.length === 0 && <div className="text-sm text-[hsl(var(--muted-foreground))]">当前 Trace 没有事件。</div>}
+          {events.length === 0 && <div className="text-sm text-[hsl(var(--muted-foreground))]">{t('trace-detail:events.empty')}</div>}
         </div>
       </SectionCard>
     </div>

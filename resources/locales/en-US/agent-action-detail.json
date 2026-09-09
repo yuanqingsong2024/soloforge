@@ -1,0 +1,16 @@
+{
+  "loading": "Loading Agent Action...",
+  "notFound": "Agent Action not found",
+  "backToList": "Back to Agent Actions",
+  "viewHostAgent": "View Host Agent",
+  "overview": {
+    "title": "Action Overview",
+    "description": "View action status, target and trace information.",
+    "status": "Status",
+    "errorSummary": "Error Summary"
+  },
+  "requestLog": {
+    "title": "Request / Result / Logs",
+    "description": "Complete context for tracing the action execution chain."
+  }
+}

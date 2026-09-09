@@ -1,0 +1,8 @@
+{
+  "loadingAuditLogs": "加载审计日志中...",
+  "exportCsv": "导出 CSV",
+  "exportJson": "导出 JSON",
+  "generateReport": "生成报表",
+  "exportFailed": "导出失败:",
+  "reportFailed": "报表生成失败:"
+}

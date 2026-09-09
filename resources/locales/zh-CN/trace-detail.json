@@ -1,0 +1,23 @@
+{
+  "loading": "加载 Trace 详情中...",
+  "title": "链路详情",
+  "actions": {
+    "backToTimeline": "返回调查时间线",
+    "backToEvents": "返回事件流"
+  },
+  "summary": {
+    "operations": "关联操作",
+    "deploymentJobs": "关联部署任务",
+    "alerts": "关联告警",
+    "hostAgents": "关联宿主机 Agent",
+    "noObjects": "无关联对象",
+    "moreObjects": "{{preview}} 等 {{count}} 个对象"
+  },
+  "events": {
+    "title": "Trace 事件 ({{count}})",
+    "description": "按时间顺序查看该 Trace 下的完整对象链和事件载荷。",
+    "groupSummary": "{{count}} 个对象 · {{events}} 条事件",
+    "objectLabel": "对象",
+    "empty": "当前 Trace 没有事件。"
+  }
+}

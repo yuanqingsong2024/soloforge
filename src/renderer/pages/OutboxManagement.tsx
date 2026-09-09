@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { formatDateTime } from '../lib/i18n-formatters'
 import { apiFetch, ApiResponse } from '../lib/api'
 import { PageHeader } from '../components/ui/PageHeader'
@@ -20,6 +21,7 @@ interface OutboxEvent {
 }
 
 export function OutboxManagement() {
+  const { t } = useTranslation(['common', 'outbox-management'])
   const [events, setEvents] = useState<OutboxEvent[]>([])
   const [loading, setLoading] = useState(true)
   const [statusFilter, setStatusFilter] = useState<string>('all')
@@ -54,16 +56,16 @@ export function OutboxManagement() {
       await apiFetch(`/api/outbox/${eventId}/retry`, {
         method: 'POST'
       })
-      alert('重试已提交')
+      alert(t('outbox-management:retrySubmitted'))
       await fetchEvents(statusFilter === 'all' ? undefined : statusFilter)
     } catch (error) {
       console.error('Failed to retry event:', error)
-      alert('重试失败')
+      alert(t('outbox-management:retryFailed'))
     }
   }
 
   const handleRetryDue = async () => {
-    if (!confirm('确定要批量重试所有到期的事件吗？')) return
+    if (!confirm(t('outbox-management:confirmBulkRetry'))) return
     try {
       const result = await apiFetch<ApiResponse<{ retried?: number; processed?: number }>>('/api/outbox/retry-due', {
         method: 'POST'
@@ -74,11 +76,11 @@ export function OutboxManagement() {
       }
 
       const retriedCount = result.data?.retried ?? result.data?.processed ?? 0
-      alert(`已重试 ${retriedCount} 个事件`)
+      alert(t('outbox-management:retriedCount', { count: retriedCount }))
       await fetchEvents(statusFilter === 'all' ? undefined : statusFilter)
     } catch (error) {
       console.error('Failed to retry due events:', error)
-      alert(error instanceof Error ? error.message : '批量重试失败')
+      alert(error instanceof Error ? error.message : t('outbox-management:bulkRetryFailed'))
     }
   }
 
@@ -90,15 +92,15 @@ export function OutboxManagement() {
   if (loading) {
     return (
       <div className="p-6">
-        <PageHeader title="Outbox 管理" />
-        <LoadingState message="加载 Outbox 事件中..." />
+        <PageHeader title={t('outbox-management:pageTitle')} />
+        <LoadingState message={t('outbox-management:loading')} />
       </div>
     )
   }
 
   return (
     <div className="p-6">
-      <PageHeader title="Outbox 管理" />
+      <PageHeader title={t('outbox-management:pageTitle')} />
       
       <div className="mb-6 flex gap-4 items-center">
         <select
@@ -106,7 +108,7 @@ export function OutboxManagement() {
           onChange={e => handleFilterChange(e.target.value)}
           className="px-3 py-2 text-sm rounded-md bg-[hsl(var(--background))] text-[hsl(var(--foreground))] border border-[hsl(var(--border))]"
         >
-          <option value="all">全部状态</option>
+          <option value="all">{t('outbox-management:filterAll')}</option>
           <option value="PENDING">PENDING</option>
           <option value="SENDING">SENDING</option>
           <option value="SUCCEEDED">SUCCEEDED</option>
@@ -117,11 +119,11 @@ export function OutboxManagement() {
           onClick={handleRetryDue}
           className="px-4 py-2 bg-[hsl(var(--warning))] text-[hsl(var(--warning-foreground))] rounded-md hover:opacity-90"
         >
-          批量重试到期事件
+          {t('outbox-management:bulkRetryButton')}
         </button>
       </div>
 
-      <SectionCard title={`Outbox 事件列表 (${events.length})`}>
+      <SectionCard title={t('outbox-management:eventListTitle', { count: events.length })}>
         <div className="space-y-3">
           {events.map(event => (
             <div key={event.id} className="p-4 border border-[hsl(var(--border))] rounded-md">
@@ -129,14 +131,14 @@ export function OutboxManagement() {
                 <div>
                   <span className="font-semibold text-sm text-[hsl(var(--foreground))]">{event.kind}</span>
                   <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">
-                    创建时间：{formatDateTime(event.createdAt)}
+                    {t('outbox-management:createdAt', { time: formatDateTime(event.createdAt) })}
                   </p>
                   <p className="text-xs text-[hsl(var(--muted-foreground))]">
-                    尝试次数：{event.attempts}
+                    {t('outbox-management:attempts', { count: event.attempts })}
                   </p>
                   {event.nextRetryAt && (
                     <p className="text-xs text-[hsl(var(--muted-foreground))]">
-                      下次重试：{formatDateTime(event.nextRetryAt)}
+                      {t('outbox-management:nextRetry', { time: formatDateTime(event.nextRetryAt) })}
                     </p>
                   )}
                 </div>
@@ -145,7 +147,7 @@ export function OutboxManagement() {
 
               {event.lastError && (
                 <div className="mt-2 rounded-md bg-[hsl(var(--muted))] p-2 text-xs border border-[hsl(var(--border))]">
-                  <p className="font-medium text-[hsl(var(--destructive))]">错误信息：</p>
+                  <p className="font-medium text-[hsl(var(--destructive))]">{t('outbox-management:errorLabel')}</p>
                   <p className="text-[hsl(var(--muted-foreground))] mt-1">{event.lastError}</p>
                 </div>
               )}
@@ -155,14 +157,14 @@ export function OutboxManagement() {
                   onClick={() => handleRetry(event.id)}
                   className="mt-2 px-3 py-1 text-xs bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] rounded-md hover:opacity-90"
                 >
-                  手动重试
+                  {t('outbox-management:retryButton')}
                 </button>
               )}
             </div>
           ))}
 
           {events.length === 0 && (
-            <EmptyState message="暂无 Outbox 事件" />
+            <EmptyState message={t('outbox-management:empty')} />
           )}
         </div>
       </SectionCard>

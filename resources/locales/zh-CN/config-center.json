@@ -1,0 +1,8 @@
+{
+  "status": {
+    "pending": "配置变更需要审批，审批ID: {{approvalId}}",
+    "rollbackPending": "配置回滚需要审批，审批ID: {{approvalId}}",
+    "validationError": "校验失败: {{errors}}",
+    "applyFailed": "应用失败: {{error}}"
+  }
+}

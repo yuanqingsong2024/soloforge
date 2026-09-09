@@ -1,0 +1,63 @@
+{
+  "pageTitle": "Workspace Settings",
+  "pageDescription": "Manage workspace environment type, read-only mode, and temporary unlock",
+  "loading": "Loading workspace settings...",
+  "sections": {
+    "basicInfo": "Basic Information",
+    "envType": "Environment Type",
+    "readOnlyMode": "Read-Only Mode",
+    "temporaryUnlock": "Temporary Unlock"
+  },
+  "fields": {
+    "name": "Name",
+    "envType": "Environment Type",
+    "readOnlyMode": "Read-Only Mode",
+    "unlockStatus": "Unlock Status"
+  },
+  "envTypes": {
+    "DEV": "Development",
+    "STAGING": "Staging",
+    "PROD": "Production"
+  },
+  "envTypeOptions": {
+    "DEV": "Development (DEV)",
+    "STAGING": "Staging (STAGING)",
+    "PROD": "Production (PROD)"
+  },
+  "envTypeSectionDescription": "Select the environment type of the workspace. PROD environments enable read-only mode by default and require approval to change.",
+  "readOnlyDescription": "When read-only mode is enabled, high-risk operations such as configuration changes and policy changes are prohibited.",
+  "enableReadOnly": "Enable read-only mode",
+  "unlockDescription": "Temporarily unlock read-only mode to allow change operations within a specified period. Unlock requires approval.",
+  "durations": {
+    "minutes": "{{minutes}} minutes"
+  },
+  "status": {
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "unlocked": "Unlocked",
+    "unlockedUntil": "Unlocked until {{time}}",
+    "unlockedUntilAuto": "Currently unlocked, will automatically restore read-only at {{time}}"
+  },
+  "buttons": {
+    "save": "Save",
+    "unlockRequest": "Request Unlock",
+    "unlockRequesting": "Requesting..."
+  },
+  "messages": {
+    "envChangeSubmittedApproval": "Environment type change submitted for approval (Approval ID: {{approvalId}})",
+    "envTypeUpdated": "Environment type updated",
+    "readOnlyUpdated": "Read-only mode updated",
+    "unlockSubmittedApproval": "Temporary unlock submitted for approval (Approval ID: {{approvalId}})",
+    "unlockedDuration": "Unlocked for {{minutes}} minutes",
+    "updateFailed": "Update failed"
+  },
+  "errors": {
+    "fetchWorkspace": "Failed to fetch workspace",
+    "updateEnvTypeFailed": "Failed to update environment type",
+    "updateReadOnlyFailed": "Failed to update read-only mode",
+    "unlockFailed": "Failed to unlock"
+  },
+  "empty": {
+    "notFound": "Workspace not found"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "pageTitle": "Workspace 设置",
+  "pageDescription": "管理 Workspace 环境类型、只读模式和临时解锁",
+  "loading": "加载 Workspace 设置中...",
+  "sections": {
+    "basicInfo": "基本信息",
+    "envType": "环境类型",
+    "readOnlyMode": "只读模式",
+    "temporaryUnlock": "临时解锁"
+  },
+  "fields": {
+    "name": "名称",
+    "envType": "环境类型",
+    "readOnlyMode": "只读模式",
+    "unlockStatus": "解锁状态"
+  },
+  "envTypes": {
+    "DEV": "开发",
+    "STAGING": "预发布",
+    "PROD": "生产"
+  },
+  "envTypeOptions": {
+    "DEV": "开发环境（DEV）",
+    "STAGING": "预发布环境（STAGING）",
+    "PROD": "生产环境（PROD）"
+  },
+  "envTypeSectionDescription": "选择 Workspace 的环境类型。PROD 环境默认启用只读模式，需要审批才能变更。",
+  "readOnlyDescription": "启用只读模式后，禁止执行任何配置变更、策略变更等高危操作。",
+  "enableReadOnly": "启用只读模式",
+  "unlockDescription": "临时解锁只读模式，允许在指定时间内执行变更操作。解锁需要审批。",
+  "durations": {
+    "minutes": "{{minutes}} 分钟"
+  },
+  "status": {
+    "enabled": "已启用",
+    "disabled": "已禁用",
+    "unlocked": "已解锁",
+    "unlockedUntil": "已解锁至 {{time}}",
+    "unlockedUntilAuto": "当前已解锁，将于 {{time}} 自动恢复只读"
+  },
+  "buttons": {
+    "save": "保存",
+    "unlockRequest": "申请解锁",
+    "unlockRequesting": "申请中..."
+  },
+  "messages": {
+    "envChangeSubmittedApproval": "环境类型变更已提交审批（审批 ID: {{approvalId}}）",
+    "envTypeUpdated": "环境类型已更新",
+    "readOnlyUpdated": "只读模式已更新",
+    "unlockSubmittedApproval": "临时解锁已提交审批（审批 ID: {{approvalId}}）",
+    "unlockedDuration": "已解锁 {{minutes}} 分钟",
+    "updateFailed": "更新失败"
+  },
+  "errors": {
+    "fetchWorkspace": "获取 Workspace 失败",
+    "updateEnvTypeFailed": "更新环境类型失败",
+    "updateReadOnlyFailed": "更新只读模式失败",
+    "unlockFailed": "临时解锁失败"
+  },
+  "empty": {
+    "notFound": "未找到 Workspace"
+  }
+}

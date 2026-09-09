@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { apiFetch } from '../lib/api'
 import { PageHeader } from '../components/ui/PageHeader'
 import { SectionCard } from '../components/ui/SectionCard'
@@ -32,6 +33,7 @@ interface Contact {
 }
 
 export function Contacts() {
+  const { t } = useTranslation(['contacts'])
   const [contacts, setContacts] = useState<Contact[]>([])
   const [targets, setTargets] = useState<CommsTarget[]>([])
   const [selectedContactId, setSelectedContactId] = useState('')
@@ -91,56 +93,56 @@ export function Contacts() {
 
   return (
     <div>
-      <PageHeader title="联系人管理" description="管理 Contact 与通讯 Targets 的绑定关系" />
+      <PageHeader title={t('contacts:pageTitle')} description={t('contacts:pageDescription')} />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        <SectionCard title="新增联系人">
+        <SectionCard title={t('contacts:sections.createContact')}>
           <div className="space-y-3">
-            <ThemeInput value={name} onChange={e => setName(e.target.value)} placeholder="联系人姓名" />
-            <ThemeInput value={company} onChange={e => setCompany(e.target.value)} placeholder="公司（可选）" />
-            <ThemeInput value={tagsText} onChange={e => setTagsText(e.target.value)} placeholder="标签，逗号分隔" />
-            <ThemeTextarea value={notes} onChange={e => setNotes(e.target.value)} placeholder="备注" rows={4} className="resize-y" />
-            <Button className="w-full" onClick={handleCreate}>创建联系人</Button>
+            <ThemeInput value={name} onChange={e => setName(e.target.value)} placeholder={t('contacts:form.namePlaceholder')} />
+            <ThemeInput value={company} onChange={e => setCompany(e.target.value)} placeholder={t('contacts:form.companyPlaceholder')} />
+            <ThemeInput value={tagsText} onChange={e => setTagsText(e.target.value)} placeholder={t('contacts:form.tagsPlaceholder')} />
+            <ThemeTextarea value={notes} onChange={e => setNotes(e.target.value)} placeholder={t('contacts:form.notesPlaceholder')} rows={4} className="resize-y" />
+            <Button className="w-full" onClick={handleCreate}>{t('contacts:form.createContact')}</Button>
           </div>
         </SectionCard>
 
-        <SectionCard title="绑定通讯目标">
+        <SectionCard title={t('contacts:sections.bindTarget')}>
           <div className="space-y-3">
             <ThemeSelect value={selectedContactId} onChange={e => setSelectedContactId(e.target.value)}>
-              <option value="">选择联系人</option>
+              <option value="">{t('contacts:form.selectContactPlaceholder')}</option>
               {contacts.map(contact => <option key={contact.id} value={contact.id}>{contact.name}</option>)}
             </ThemeSelect>
 
             <ThemeSelect value={bindTargetId} onChange={e => setBindTargetId(e.target.value)}>
-              <option value="">选择目标</option>
+              <option value="">{t('contacts:form.selectTargetPlaceholder')}</option>
               {targets.map(target => (
-                <option key={target.id} value={target.id}>{target.displayName} / {target.channel} / {target.allowlisted ? 'allowlisted' : '未allowlist'}</option>
+                <option key={target.id} value={target.id}>{target.displayName} / {target.channel} / {target.allowlisted ? t('contacts:form.allowlisted') : t('contacts:form.notAllowlisted')}</option>
               ))}
             </ThemeSelect>
 
-            <Button variant="secondary" className="w-full" onClick={handleBindTarget}>绑定为主目标</Button>
+            <Button variant="secondary" className="w-full" onClick={handleBindTarget}>{t('contacts:form.bindAsPrimary')}</Button>
 
-            <div className="text-xs text-[hsl(var(--muted-foreground))]">仅 allowlisted 目标允许最终发送。</div>
+            <div className="text-xs text-[hsl(var(--muted-foreground))]">{t('contacts:hints.allowlistedOnly')}</div>
           </div>
         </SectionCard>
       </div>
 
-      <SectionCard title="联系人列表">
+      <SectionCard title={t('contacts:sections.contactList')}>
         <div className="space-y-3">
           {contacts.map(contact => (
             <div key={contact.id} className="p-3 border border-[hsl(var(--border))] rounded-md">
               <p className="font-medium">{contact.name} {contact.company ? ` / ${contact.company}` : ''}</p>
-              <p className="text-xs text-[hsl(var(--muted-foreground))]">标签：{contact.tags.join(', ') || '无'}</p>
-              <p className="text-xs text-[hsl(var(--muted-foreground))]">备注：{contact.notes || '无'}</p>
+              <p className="text-xs text-[hsl(var(--muted-foreground))]">{t('contacts:list.tags', { tags: contact.tags.join(', ') || t('contacts:list.none') })}</p>
+              <p className="text-xs text-[hsl(var(--muted-foreground))]">{t('contacts:list.notes', { notes: contact.notes || t('contacts:list.none') })}</p>
               <div className="mt-2 space-y-1">
                 {contact.contactTargets.map(target => (
-                  <p key={target.id} className="text-xs">{target.isPrimary ? '主目标' : '备选'} / {target.displayName} / {target.channel} / {target.toMasked}</p>
+                  <p key={target.id} className="text-xs">{target.isPrimary ? t('contacts:list.primary') : t('contacts:list.backup')} / {target.displayName} / {target.channel} / {target.toMasked}</p>
                 ))}
               </div>
             </div>
           ))}
-          {contacts.length === 0 && <EmptyState message="暂无联系人" />}
-          {selectedContact && <p className="text-xs text-[hsl(var(--muted-foreground))]">当前选中：{selectedContact.name}</p>}
+          {contacts.length === 0 && <EmptyState message={t('contacts:list.empty')} />}
+          {selectedContact && <p className="text-xs text-[hsl(var(--muted-foreground))]">{t('contacts:list.selected', { name: selectedContact.name })}</p>}
         </div>
       </SectionCard>
     </div>
