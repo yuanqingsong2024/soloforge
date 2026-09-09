@@ -75,3 +75,10 @@ export async function switchWorkspace(page: Page, workspaceId: string): Promise<
   await page.getByTestId('dashboard-workspace-mode-current').click()
   await page.getByTestId('dashboard-workspace-switcher').selectOption(workspaceId)
 }
+
+export async function openPage(page: Page, path: string): Promise<void> {
+  await page.evaluate((p) => {
+    window.location.hash = `#${p}`
+  }, path)
+  await page.waitForLoadState('domcontentloaded')
+}
