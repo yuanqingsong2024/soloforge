@@ -24,6 +24,7 @@ const OutboundMessageCenter = lazy(() => import('./pages/OutboundMessageCenter')
 const Contacts = lazy(() => import('./pages/Contacts').then((module) => ({ default: module.Contacts })))
 const OutboxManagement = lazy(() => import('./pages/OutboxManagement').then((module) => ({ default: module.OutboxManagement })))
 const BackupRestore = lazy(() => import('./pages/BackupRestore').then((module) => ({ default: module.BackupRestore })))
+const ImportExport = lazy(() => import('./pages/ImportExport').then((module) => ({ default: module.ImportExport })))
 const Changes = lazy(() => import('./pages/Changes').then((module) => ({ default: module.Changes })))
 const ChangeRequestDetail = lazy(() => import('./pages/ChangeRequestDetail').then((module) => ({ default: module.ChangeRequestDetail })))
 const WorkspaceSettings = lazy(() => import('./pages/WorkspaceSettings').then((module) => ({ default: module.WorkspaceSettings })))
@@ -107,6 +108,7 @@ function App() {
                 <Route path="/outbound-messages" element={<OutboundMessageCenter />} />
                 <Route path="/outbox" element={<OutboxManagement />} />
                 <Route path="/backup" element={<BackupRestore />} />
+                <Route path="/data-io" element={<ImportExport />} />
                 <Route path="/changes" element={<Changes />} />
                 <Route path="/changes/:id" element={<ChangeRequestDetail />} />
                 <Route path="/health-monitoring" element={<HealthMonitoringPage />} />

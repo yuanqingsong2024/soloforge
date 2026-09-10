@@ -4,5 +4,11 @@
   "exportJson": "Export JSON",
   "generateReport": "Generate Report",
   "exportFailed": "Export failed:",
-  "reportFailed": "Report generation failed:"
+  "reportFailed": "Report generation failed:",
+  "exportPending": "Approval required for export",
+  "exportPendingDesc": "An approval request was created. Approve it in the Approval Center, then export again.",
+  "approvalCreateFailed": "Failed to create approval request. Please try again later.",
+  "exportPendingNoticeDesc": "Approve the request in the Approval Center, then click Export again.",
+  "goApproval": "Go to Approval",
+  "dismiss": "Dismiss"
 }

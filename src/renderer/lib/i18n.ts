@@ -53,7 +53,8 @@ i18n
       'help',
       'hermes',
       'auto-setup',
-      'workspace-settings'
+      'workspace-settings',
+      'import-export'
     ],
     defaultNS: 'common',
     interpolation: {

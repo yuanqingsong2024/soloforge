@@ -1,0 +1,56 @@
+{
+  "pageTitle": "数据导入/导出",
+  "pageDescription": "统一管理数据的导出与导入，支持数据迁移与归档",
+  "tabs": {
+    "export": "数据导出",
+    "import": "数据导入"
+  },
+  "export": {
+    "title": "导出数据",
+    "description": "选择要导出的数据类型",
+    "selectTypes": "选择数据类型",
+    "selectAllHint": "勾选「全部数据」将导出当前工作区的所有可用数据",
+    "approvalHint": "导出属于高危操作，需要审批通过后才能执行",
+    "exportButton": "开始导出",
+    "exporting": "导出中...",
+    "successTitle": "导出完成",
+    "successDesc": "数据已导出并开始下载",
+    "emptyTypes": "暂无可导出的数据类型",
+    "approvalDescription": "请在审批中心完成审批后，返回本页点击「重试」完成导出",
+    "goApproval": "前往审批",
+    "retry": "重试"
+  },
+  "import": {
+    "title": "导入数据",
+    "description": "选择导出的 JSON 数据文件进行校验并导入",
+    "selectFile": "选择数据文件",
+    "validateButton": "校验数据",
+    "validating": "校验中...",
+    "validateResult": "校验结果",
+    "version": "数据版本",
+    "exportedAt": "导出时间",
+    "sourceWorkspace": "来源工作区 ID",
+    "sourceWorkspaceName": "来源工作区",
+    "dataStats": "各类型数据量",
+    "noFile": "请先选择数据文件",
+    "invalidFile": "文件解析失败，请选择有效的 JSON 数据文件",
+    "importButton": "开始导入",
+    "importing": "导入中...",
+    "successTitle": "导入完成",
+    "successDesc": "数据导入成功",
+    "approvalDescription": "请在审批中心完成审批后，返回本页点击「重试」完成导入",
+    "goApproval": "前往审批",
+    "retry": "重试",
+    "approvalHint": "导入属于高危操作，需要审批通过后才能执行"
+  },
+  "toast": {
+    "exportFailed": "导出失败",
+    "importFailed": "导入失败",
+    "validateFailed": "校验失败",
+    "fileReadFailed": "文件读取失败"
+  },
+  "approval": {
+    "pendingTitle": "操作需要审批",
+    "pendingDescription": "已创建审批请求，请在审批中心审批通过后重试"
+  }
+}

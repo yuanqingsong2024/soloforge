@@ -325,6 +325,7 @@ export function Sidebar() {
     { path: '/workspace-settings', label: t('navigation:menu.workspaceSettings'), icon: Icons.settings },
     { path: '/outbox', label: t('navigation:menu.outbox'), icon: Icons.outbox },
     { path: '/backup', label: t('navigation:menu.backup'), icon: Icons.backup },
+    { path: '/data-io', label: t('navigation:menu.importExport'), icon: Icons.backup },
     { path: '/connection', label: t('navigation:menu.connection'), icon: Icons.connection },
     { path: '/hermes-workers', label: t('navigation:menu.hermesWorkers'), icon: Icons.hermes },
     { path: '/plugins', label: t('navigation:menu.plugins'), icon: Icons.plugins },
@@ -382,7 +383,7 @@ export function Sidebar() {
     {
       key: 'operations',
       title: t('navigation:groups.operations'),
-      items: pickNavItems(['/operations', '/health-monitoring', '/doctor', '/activity-feed', '/backup', { path: '/outbox', minMode: 'expert' }])
+      items: pickNavItems(['/operations', '/health-monitoring', '/doctor', '/activity-feed', '/backup', '/data-io', { path: '/outbox', minMode: 'expert' }])
     },
     {
       key: 'governance',

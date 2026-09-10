@@ -21,6 +21,7 @@ function getTitleContext(pathname: string, t: (key: string) => string): { sectio
   if (pathname.startsWith('/outbound-messages')) return { section: t('navigation:sections.communications'), page: t('navigation:pageTitle.outboundMessages') }
   if (pathname.startsWith('/outbox')) return { section: t('navigation:sections.communications'), page: t('navigation:pageTitle.outbox') }
   if (pathname.startsWith('/backup')) return { section: t('navigation:sections.data'), page: t('navigation:pageTitle.backup') }
+  if (pathname.startsWith('/data-io')) return { section: t('navigation:sections.data'), page: t('navigation:pageTitle.importExport') }
   if (pathname.startsWith('/changes/')) return { section: t('navigation:sections.changes'), page: t('navigation:pageTitle.changeDetail') }
   if (pathname.startsWith('/changes')) return { section: t('navigation:sections.changes'), page: t('navigation:pageTitle.changes') }
   if (pathname.startsWith('/health-monitoring')) return { section: t('navigation:sections.inspection'), page: t('navigation:pageTitle.healthMonitoring') }

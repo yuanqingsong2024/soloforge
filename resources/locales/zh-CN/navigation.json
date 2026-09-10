@@ -44,6 +44,8 @@
     "workspaceSettings": "工作区设置",
     "outbox": "Outbox 管理",
     "backup": "备份恢复",
+    "importExport": "数据导入/导出",
+    "dataIO": "数据导入/导出",
     "connection": "连接设置",
     "help": "帮助中心",
     "claude-codeConfig": "Claude Code 配置",
@@ -234,6 +236,7 @@
     "deploymentWizard": "部署向导",
     "deploymentDetail": "部署详情",
     "deployments": "部署管理",
+    "importExport": "数据导入/导出",
     "controlCenter": "控制中心"
   },
   "breadcrumb": {

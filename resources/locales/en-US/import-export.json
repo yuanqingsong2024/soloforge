@@ -1,0 +1,56 @@
+{
+  "pageTitle": "Data Import/Export",
+  "pageDescription": "Unified data export and import for migration and archival",
+  "tabs": {
+    "export": "Export Data",
+    "import": "Import Data"
+  },
+  "export": {
+    "title": "Export Data",
+    "description": "Select the data types to export",
+    "selectTypes": "Data Types",
+    "selectAllHint": "Checking “All Data” exports all available data in the current workspace",
+    "approvalHint": "Exporting is a high-risk operation and requires approval before execution",
+    "exportButton": "Start Export",
+    "exporting": "Exporting...",
+    "successTitle": "Export Complete",
+    "successDesc": "Data exported and download started",
+    "emptyTypes": "No exportable data types",
+    "approvalDescription": "Approve the request in the Approval Center, then click “Retry” on this page to finish the export",
+    "goApproval": "Go to Approval",
+    "retry": "Retry"
+  },
+  "import": {
+    "title": "Import Data",
+    "description": "Select an exported JSON data file to validate and import",
+    "selectFile": "Select Data File",
+    "validateButton": "Validate",
+    "validating": "Validating...",
+    "validateResult": "Validation Result",
+    "version": "Data Version",
+    "exportedAt": "Exported At",
+    "sourceWorkspace": "Source Workspace ID",
+    "sourceWorkspaceName": "Source Workspace",
+    "dataStats": "Records per Type",
+    "noFile": "Please select a data file first",
+    "invalidFile": "Failed to parse file. Please select a valid JSON data file",
+    "importButton": "Start Import",
+    "importing": "Importing...",
+    "successTitle": "Import Complete",
+    "successDesc": "Data imported successfully",
+    "approvalDescription": "Approve the request in the Approval Center, then click “Retry” on this page to finish the import",
+    "goApproval": "Go to Approval",
+    "retry": "Retry",
+    "approvalHint": "Importing is a high-risk operation and requires approval before execution"
+  },
+  "toast": {
+    "exportFailed": "Export failed",
+    "importFailed": "Import failed",
+    "validateFailed": "Validation failed",
+    "fileReadFailed": "Failed to read file"
+  },
+  "approval": {
+    "pendingTitle": "Approval Required",
+    "pendingDescription": "An approval request was created. Approve it in the Approval Center, then retry."
+  }
+}

@@ -4,5 +4,11 @@
   "exportJson": "导出 JSON",
   "generateReport": "生成报表",
   "exportFailed": "导出失败:",
-  "reportFailed": "报表生成失败:"
+  "reportFailed": "报表生成失败:",
+  "exportPending": "导出需要审批",
+  "exportPendingDesc": "已创建审批请求，请到审批中心审批后重试",
+  "approvalCreateFailed": "创建审批请求失败，请稍后重试",
+  "exportPendingNoticeDesc": "请先在审批中心完成审批，审批通过后再次点击导出",
+  "goApproval": "前往审批",
+  "dismiss": "关闭"
 }
