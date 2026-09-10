@@ -555,11 +555,11 @@ server {
 - [x] 事件中心（Activity Feed + Event Records）
 
 ### 🚧 待实现（1.0 前需完成）
-- [ ] E2E 测试覆盖（当前仅 Dashboard 基线，需扩展至 Jobs/Policy/HostAgents）
-- [ ] 多语言支持（i18next 已引入，UI 字符串仍需提取）
-- [ ] 主题切换（基础实现存在，非生产就绪）
-- [ ] 插件系统（数据模型 + 路由 + UI 存在，动态加载器刚实现）
-- [ ] 数据导入/导出（部分存在，缺统一 UI 页面）
+- [x] E2E 测试覆盖（Jobs/Policy/HostAgents/Config/Deployments/Releases 31 tests）
+- [x] 多语言支持（50+ 页面完成 i18n 提取）
+- [x] 主题切换（已修复 FOUC、CSS 变量、color-scheme 支持）
+- [ ] 插件系统完善（动态加载器已实现）
+- [ ] 数据导入/导出 UI 统一
 - [ ] Windows/macOS 平台构建验证
 
 ---

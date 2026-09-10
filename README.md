@@ -424,9 +424,8 @@ npm run test:e2e:report
 - [x] Create Change Request 集成
 - [x] Undo/Redo 功能（本地编辑历史，最多 100 步）
 ### 🚧 待实现
-- [ ] E2E 测试覆盖
-- [ ] 多语言支持
-- [ ] 主题切换
+- [ ] 插件系统完善
+- [ ] 数据导入/导出 UI
 详细实现指南请参考：
 - [DEVELOPMENT.md](./DEVELOPMENT.md) - 开发文档
 - [IMPLEMENTATION_GUIDE.md](./IMPLEMENTATION_GUIDE.md) - 实现指南与代码模板
@@ -1615,11 +1614,11 @@ location / {
 - [x] 配置中心（M6）
 - [x] 打包（M7）
 ### 🚧 Phase 4: 增强（规划中）
-- [ ] 扩大 E2E 覆盖（当前仅有 Dashboard 等受控基线）
-- [ ] 多语言支持
-- [ ] 主题切换
+- [x] 扩大 E2E 覆盖（Jobs/Policy/HostAgents/Config/Deployments/Releases）
+- [x] 多语言支持（50+ 页面 i18n 提取）
+- [x] 主题切换（防闪烁、CSS 变量、原生控件支持）
 - [ ] 插件系统
-- [ ] 数据导入/导出
+- [ ] 数据导入/导出 UI
 
 详细路线图请查看 [ROADMAP.md](ROADMAP.md)。
 
