@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react'
+import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react'
 import { readLocalStorage, writeLocalStorage } from '../lib/storage'
 
 // 主题类型定义
@@ -55,10 +55,11 @@ function applyTheme(effectiveTheme: 'light' | 'dark'): void {
 // ThemeProvider 组件
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(getSavedTheme)
-  const [effectiveTheme, setEffectiveTheme] = useState<'light' | 'dark'>(() => {
-    const saved = getSavedTheme()
-    return saved === 'system' ? getSystemTheme() : saved
-  })
+
+  // 使用 useMemo 计算 effectiveTheme，避免 useEffect 导致的单帧延迟
+  const effectiveTheme = useMemo<'light' | 'dark'>(() => {
+    return theme === 'system' ? getSystemTheme() : theme
+  }, [theme])
 
   // 设置主题（保存到 localStorage 并更新状态）
   const setTheme = useCallback((newTheme: Theme) => {
@@ -74,12 +75,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     setTheme(themeOrder[nextIndex])
   }, [theme, setTheme])
 
-  // 监听主题变化，计算实际应用的主题
+  // 监听主题变化，应用主题到 DOM
   useEffect(() => {
-    const resolvedTheme = theme === 'system' ? getSystemTheme() : theme
-    setEffectiveTheme(resolvedTheme)
-    applyTheme(resolvedTheme)
-  }, [theme])
+    applyTheme(effectiveTheme)
+  }, [effectiveTheme])
 
   // 监听系统主题变化（仅当用户选择 system 时）
   useEffect(() => {
@@ -88,7 +87,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
     const handleChange = (e: MediaQueryListEvent) => {
       const newSystemTheme = e.matches ? 'dark' : 'light'
-      setEffectiveTheme(newSystemTheme)
       applyTheme(newSystemTheme)
     }
 

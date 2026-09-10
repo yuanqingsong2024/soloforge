@@ -644,6 +644,15 @@ textarea::placeholder {
 /* ============================================
    ✨ 页面切换动画
    ============================================ */
+
+/* color-scheme 支持原生控件 */
+html {
+  color-scheme: light dark;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
 .page-enter {
   opacity: 0;
   transform: translateY(10px);

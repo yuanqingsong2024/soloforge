@@ -4,7 +4,27 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
     <title>SoloForge - Team OS</title>
+    <script>
+      // 防止主题闪烁 (FOUC) - 在首帧渲染前设置正确的主题
+      (function() {
+        try {
+          var theme = localStorage.getItem('soloforge-theme');
+          var validThemes = ['light', 'dark', 'system'];
+          if (!validThemes.includes(theme)) {
+            theme = 'system';
+          }
+          var effectiveTheme = theme;
+          if (theme === 'system') {
+            effectiveTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+          document.documentElement.setAttribute('data-theme', effectiveTheme);
+        } catch (e) {
+          // 忽略存储错误，静默降级
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
