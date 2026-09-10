@@ -61,7 +61,7 @@ export function HostAgentBootstrapWizardPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" data-testid="host-agent-bootstrap-page">
       <PageHeader
         title="Agent Bootstrap Wizard"
         description={t('host-agent-bootstrap:description')}

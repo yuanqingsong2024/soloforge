@@ -400,9 +400,13 @@ export function OperationsPage() {
           ))}
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-3 xl:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-3 xl:grid-cols-2" data-testid="operations-list">
           {unifiedTasks.slice(0, 12).map(task => (
-            <div key={`${task.source}-${task.id}`} className="rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] p-4">
+            <div
+              key={`${task.source}-${task.id}`}
+              data-testid={`operations-task-${task.source}-${task.id}`}
+              className="rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] p-4"
+            >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -412,6 +416,7 @@ export function OperationsPage() {
                   <div className="mt-2 truncate text-sm font-semibold text-[hsl(var(--foreground))]">{task.title}</div>
                   <div className="mt-1 line-clamp-2 text-xs text-[hsl(var(--muted-foreground))]">{task.summary}</div>
                   {task.traceId && <div className="mt-2 truncate font-mono text-[11px] text-[hsl(var(--muted-foreground))]">{t('operations:labels.traceId')}: {task.traceId}</div>}
+                  {task.source === 'job' && <div className="mt-1 truncate font-mono text-[11px] text-[hsl(var(--muted-foreground))]">Job ID: {task.id}</div>}
                 </div>
                 {task.route && (
                   <Link to={task.route} className="shrink-0 rounded-full px-3 py-1 text-[11px] font-medium text-[hsl(var(--google-blue))] transition-colors hover:bg-[hsl(var(--accent))]">

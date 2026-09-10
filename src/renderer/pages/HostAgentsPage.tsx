@@ -160,7 +160,7 @@ export function HostAgentsPage() {
   )
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" data-testid="host-agents-page">
       <PageHeader
         title={t('host-agents:pageTitle')}
         description={t('host-agents:description')}
@@ -210,7 +210,7 @@ export function HostAgentsPage() {
         </div>
       </SectionCard>
 
-      <SectionCard title={t('host-agents:list.title', { count: rows.length })} description={t('host-agents:list.description')}>
+      <SectionCard testId="host-agents-list" title={t('host-agents:list.title', { count: rows.length })} description={t('host-agents:list.description')}>
         {loading ? (
           <LoadingState message={t('host-agents:loading')} />
         ) : rows.length === 0 ? (

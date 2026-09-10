@@ -66,10 +66,10 @@ export function AgentActionsPage() {
   const selected = useMemo(() => rows.find(item => item.id === selectedId) || null, [rows, selectedId])
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" data-testid="agent-actions-page">
       <PageHeader title="Agent Actions" description={t('agent-actions:pageHeader.description')} />
 
-      <SectionCard title={t('agent-actions:filters.title')} description={t('agent-actions:filters.description')}>
+      <SectionCard testId="agent-actions-filters" title={t('agent-actions:filters.title')} description={t('agent-actions:filters.description')}>
         <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
           <ThemeInput value={filters.workspaceId} onChange={event => setFilters(prev => ({ ...prev, workspaceId: event.target.value }))} placeholder="Workspace ID" />
           <ThemeInput value={filters.targetId} onChange={event => setFilters(prev => ({ ...prev, targetId: event.target.value }))} placeholder="Target ID" />
@@ -83,7 +83,7 @@ export function AgentActionsPage() {
       </SectionCard>
 
       <div className="grid grid-cols-1 xl:grid-cols-[minmax(320px,1fr)_minmax(0,2fr)] gap-6">
-        <SectionCard title={t('agent-actions:actions.title', { count: rows.length })} description={t('agent-actions:actions.description')}>
+        <SectionCard testId="agent-actions-list" title={t('agent-actions:actions.title', { count: rows.length })} description={t('agent-actions:actions.description')}>
           <div className="space-y-3">
             {rows.map(row => (
               <button key={row.id} onClick={() => setSelectedId(row.id)} className={`w-full text-left p-4 rounded-md border ${selectedId === row.id ? 'border-[hsl(var(--primary))] bg-[hsl(var(--accent))]' : 'border-[hsl(var(--border))]'}`}>

@@ -102,7 +102,7 @@ export function HostAgentDetailPage() {
   )
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" data-testid="host-agent-detail-page">
       <PageHeader
         title={agentData.name}
         description={t('host-agent-detail:pageHeaderDescription', { hostname: agentData.hostname, status: agentData.status })}
