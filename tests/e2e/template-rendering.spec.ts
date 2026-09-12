@@ -52,7 +52,7 @@ test.describe('模板渲染稳定回归', () => {
       }, ticket.id)
       await expect(context.page).toHaveURL(new RegExp(`#\/tickets\/${ticket.id}`))
 
-      await context.page.getByText('Compose & Send').scrollIntoViewIfNeeded()
+      await context.page.getByText(/Compose & Send|撰写与发送/).scrollIntoViewIfNeeded()
 
       const templateOptionLabel = `${templateName} / CUSTOM`
       const templateSelect = context.page.locator('select').filter({
@@ -62,12 +62,12 @@ test.describe('模板渲染稳定回归', () => {
 
       await context.page.getByPlaceholder('联系人').fill('E2E客户')
       await context.page.getByPlaceholder('工单标题').fill(ticketTitle)
-      await context.page.getByPlaceholder('收件人 / 频道 ID').fill('e2e-channel')
+      await context.page.getByPlaceholder('收件人').fill('e2e-channel')
       await context.page.getByRole('button', { name: '生成草稿（DRAFT）' }).click()
 
       await expect(context.page.getByText('模板预览')).toBeVisible({ timeout: 10000 })
 
-      const bodyTextarea = context.page.getByPlaceholder('外发正文（支持 Markdown）')
+      const bodyTextarea = context.page.getByTestId('ticket-outbound-body-input')
       await expect(bodyTextarea).toHaveValue(/E2E客户/)
     } finally {
       await closeElectronApp(context)

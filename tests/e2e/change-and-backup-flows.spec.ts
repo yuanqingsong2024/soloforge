@@ -76,6 +76,7 @@ test.describe('变更单与备份闭环', () => {
       await expect(context.page.getByTestId('backup-history')).toBeVisible()
 
       await context.page.getByRole('button', { name: '生成备份包' }).click()
+      await context.page.locator('dialog').getByRole('button', { name: /确认导出|导出/ }).click()
       
       // 等待 textarea 或错误提示出现
       const exportTextarea = context.page.locator('textarea').first()

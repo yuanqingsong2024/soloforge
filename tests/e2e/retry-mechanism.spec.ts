@@ -32,18 +32,14 @@ test.describe('失败重试验证', () => {
     const failedSection = page.getByTestId('outbound-message-section-FAILED')
     await expect(failedSection).toBeVisible()
 
-    const failedMessages = await page.locator('[data-testid^="message-card-"]').count()
-    expect(failedMessages).toBeGreaterThanOrEqual(0)
+    const failedCards = failedSection.locator('[data-testid^="message-card-"]')
+    const failedMessages = await failedCards.count()
+    expect(failedMessages).toBeGreaterThan(0)
+    await expect(failedCards.first()).toBeVisible()
 
-    if (failedMessages > 0) {
-      const firstFailed = page.locator('[data-testid^="message-card-"]').first()
-      await expect(firstFailed).toBeVisible()
-
-      const hasError = await firstFailed.locator('text=错误').or(firstFailed.locator('text=失败')).count() > 0
-      const hasRetry = await firstFailed.locator('button:has-text("重试")').count() > 0
-
-      expect(hasError || hasRetry).toBeTruthy()
-    }
+    const hasError = await failedCards.first().getByText(/错误|失败/).count() > 0
+    const hasRetry = await failedCards.first().getByRole('button', { name: /重试/ }).count() > 0
+    expect(hasError || hasRetry).toBe(true)
   })
 
   test('应该能通过 API 验证失败消息的重试字段', async () => {

@@ -32,7 +32,7 @@ test.describe('审批与外发中心稳定回归', () => {
       }, ticket.id)
       await expect(context.page).toHaveURL(new RegExp(`#\/tickets\/${ticket.id}`))
 
-      await context.page.getByText('Compose & Send').scrollIntoViewIfNeeded()
+      await context.page.getByText(/Compose & Send|撰写与发送/).scrollIntoViewIfNeeded()
       await context.page.getByTestId('ticket-outbound-to-input').fill(outboundTo)
       await context.page.getByTestId('ticket-outbound-body-input').fill('E2E UI 触发审批测试')
       await context.page.getByTestId('ticket-send-outbound').click()
@@ -82,6 +82,7 @@ test.describe('审批与外发中心稳定回归', () => {
       const approvalCard = context.page.getByTestId(`approval-card-${sendResult.approvalId}`)
       await expect(approvalCard).toBeVisible({ timeout: 10000 })
       await approvalCard.getByTestId(`approval-reject-${sendResult.approvalId}`).click()
+      await context.page.locator('dialog').getByRole('button', { name: /确认|Confirm/ }).click()
 
       await expect.poll(async () => {
         const approvals = await apiJson<Array<{ id: string; status: string }>>(context.page, '/api/approvals?status=REJECTED')
@@ -127,6 +128,7 @@ test.describe('审批与外发中心稳定回归', () => {
       const approvalCard = context.page.getByTestId(`approval-card-${sendResult.approvalId}`)
       await expect(approvalCard).toBeVisible({ timeout: 10000 })
       await approvalCard.getByTestId(`approval-approve-${sendResult.approvalId}`).click()
+      await context.page.locator('dialog').getByRole('button', { name: /确认|Confirm/ }).click()
 
       await expect.poll(async () => {
         const approvals = await apiJson<Array<{ id: string; status: string }>>(context.page, '/api/approvals?status=APPROVED')

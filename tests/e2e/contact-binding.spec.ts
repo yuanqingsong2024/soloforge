@@ -64,7 +64,7 @@ test.describe('联系人管理稳定回归', () => {
       }, ticket.id)
       await expect(context.page).toHaveURL(new RegExp(`#\/tickets\/${ticket.id}`))
 
-      await context.page.getByText('Compose & Send').scrollIntoViewIfNeeded()
+      await context.page.getByText(/Compose & Send|撰写与发送/).scrollIntoViewIfNeeded()
 
       const contactSelect = context.page.locator('select').filter({
         has: context.page.locator(`option[value="${contact.id}"]`)

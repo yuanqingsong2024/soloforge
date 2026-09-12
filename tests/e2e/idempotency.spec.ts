@@ -47,7 +47,7 @@ test.describe('幂等去重验证', () => {
     }, ticket.id)
     await expect(page).toHaveURL(new RegExp(`#\/tickets\/${ticket.id}`))
 
-    await page.locator('text=Compose & Send').scrollIntoViewIfNeeded()
+    await page.locator('text=/Compose & Send|撰写与发送/').scrollIntoViewIfNeeded()
 
     await page.getByTestId('ticket-outbound-channel-select').selectOption(testMessage.channel)
     await page.getByTestId('ticket-outbound-to-input').fill(testMessage.to)

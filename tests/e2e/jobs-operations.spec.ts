@@ -167,7 +167,7 @@ test.describe('Operations / Jobs 执行引擎', () => {
 
       const retryTask = context.page.getByTestId(`operations-task-job-${newJob.id}`)
       await expect(retryTask).toBeVisible()
-      await expect(retryTask).toContainText('PENDING')
+      await expect(retryTask).toContainText('需关注')
     } finally {
       await closeElectronApp(context)
     }
