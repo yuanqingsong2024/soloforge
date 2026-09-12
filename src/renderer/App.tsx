@@ -6,6 +6,7 @@ import { Layout } from './components/layout/Layout'
 import { ThemeProvider } from './contexts/ThemeContext'
 import { LanguageProvider } from './contexts/LanguageContext'
 import { PluginProvider } from './components/plugin'
+import { PluginPageLoader } from './components/plugin/PluginRouteRenderer'
 import { KeyboardShortcutsHelp, useKeyboardShortcuts } from './hooks/useKeyboardShortcuts'
 import { LoadingState } from './components/ui/LoadingState'
 import { ErrorBoundary } from './components/ui/ErrorBoundary'
@@ -137,6 +138,7 @@ function App() {
                 <Route path="/doctor" element={<DoctorPage />} />
                 <Route path="/hermes-workers" element={<HermesWorkers />} />
                 <Route path="/plugins" element={<PluginManagementPage />} />
+                <Route path="/plugins/:pluginId/*" element={<PluginPageLoader />} />
               </Routes>
               </Suspense>
             </ErrorBoundary>
