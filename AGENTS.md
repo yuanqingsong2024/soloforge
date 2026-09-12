@@ -558,9 +558,9 @@ server {
 - [x] E2E 测试覆盖（Jobs/Policy/HostAgents/Config/Deployments/Releases 31 tests）
 - [x] 多语言支持（50+ 页面完成 i18n 提取）
 - [x] 主题切换（已修复 FOUC、CSS 变量、color-scheme 支持）
-- [ ] 插件系统完善（动态加载器已实现）
-- [ ] 数据导入/导出 UI 统一
-- [ ] Windows/macOS 平台构建验证
+- [x] 插件系统完善（基础闭环：动态加载 + 管理页面 API 对接 + 动态路由接入）
+- [x] 数据导入/导出 UI 统一
+- [x] macOS 平台构建验证（DMG 产物已生成）；Windows NSIS 待对应平台 runner 验证
 
 ---
 
