@@ -1,6 +1,8 @@
 import WebSocket from 'ws'
 import { v4 as uuidv4 } from 'uuid'
 import crypto from 'node:crypto'
+import { withRetry, RetryPresets } from './retry-service'
+import { success, failure, ErrorType, type OperationResult } from './error-types'
 
 export interface ConnectionProfile {
   name: string
@@ -46,18 +48,27 @@ export class OpenClawClient {
   }
 
   async ping(): Promise<{ success: boolean; latency: number; error?: string }> {
-    const start = Date.now()
-    try {
-      const response = await fetch(`${this.profile.baseUrl}/health`, {
-        method: 'GET',
-        headers: this.getHeaders(),
-        signal: AbortSignal.timeout(5000)
-      })
-      const latency = Date.now() - start
-      return { success: response.ok, latency }
-    } catch (error) {
-      return { success: false, latency: Date.now() - start, error: String(error) }
+    const result = await withRetry(
+      async (): Promise<OperationResult<{ latency: number; ok: boolean }>> => {
+        const start = Date.now()
+        try {
+          const response = await fetch(`${this.profile.baseUrl}/health`, {
+            method: 'GET',
+            headers: this.getHeaders(),
+            signal: AbortSignal.timeout(5000)
+          })
+          return success({ latency: Date.now() - start, ok: response.ok })
+        } catch (error) {
+          return failure(ErrorType.NETWORK_ERROR, String(error), undefined, true)
+        }
+      },
+      RetryPresets.FAST,
+      'OpenClawClient.ping'
+    )
+    if (result.success && result.data?.ok) {
+      return { success: true, latency: result.data.latency }
     }
+    return { success: false, latency: 0, error: result.error?.message || 'ping failed' }
   }
 
   async connect(): Promise<void> {
@@ -180,22 +191,40 @@ export class OpenClawClient {
    */
   async getConfig(traceId?: string): Promise<unknown> {
     const resolvedTraceId = traceId || uuidv4()
-    const response = await fetch(`${this.profile.baseUrl}/config`, {
-      method: 'GET',
-      headers: {
-        ...this.getHeaders(),
-        'X-Trace-ID': resolvedTraceId
+    const result = await withRetry(
+      async (): Promise<OperationResult<unknown>> => {
+        const response = await fetch(`${this.profile.baseUrl}/config`, {
+          method: 'GET',
+          headers: {
+            ...this.getHeaders(),
+            'X-Trace-ID': resolvedTraceId
+          },
+          signal: AbortSignal.timeout(10000)
+        })
+        if (!response.ok) {
+          const message = `Failed to fetch config: ${response.status} ${response.statusText}`
+          return failure(
+            response.status >= 500 || response.status === 429 ? ErrorType.NETWORK_ERROR : ErrorType.INVALID_STATE,
+            message,
+            undefined,
+            response.status >= 500 || response.status === 429
+          )
+        }
+        return success(await response.json())
       },
-      signal: AbortSignal.timeout(10000)
-    })
-    if (!response.ok) {
-      const error = `Failed to fetch config: ${response.status} ${response.statusText}`
+      RetryPresets.NETWORK,
+      'OpenClawClient.getConfig',
+      resolvedTraceId
+    )
+
+    if (!result.success) {
+      const error = result.error?.message || 'Failed to fetch config'
       await this.emitAudit('GET_CONFIG', { traceId: resolvedTraceId }, null, error)
       throw new Error(error)
     }
-    const result = await response.json()
-    await this.emitAudit('GET_CONFIG', { traceId: resolvedTraceId }, result)
-    return result
+
+    await this.emitAudit('GET_CONFIG', { traceId: resolvedTraceId }, result.data)
+    return result.data
   }
 
   /**
