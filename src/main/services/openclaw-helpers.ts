@@ -17,6 +17,7 @@ import path from 'node:path'
 import { v4 as uuidv4 } from 'uuid'
 import { KeychainService } from './keychain'
 import { OpenClawClient } from './openclaw-client'
+import { PolicyGuard } from './policy-guard'
 import { writeAuditLog } from './audit-log-writer'
 import {
   prisma,
@@ -253,6 +254,12 @@ async function dispatchOutboundMessage(
   const allowlistedTarget = await resolveAllowlistedTarget(message.channel, message.to)
   if (!allowlistedTarget) {
     throw new Error('目标未加入 allowlist，禁止发送')
+  }
+
+  // workspace 通信策略强制（comms_policy.allowed_targets）；未配置时默认不限制
+  const commsCheck = await PolicyGuard.checkCommsTarget(message.workspaceId, allowlistedTarget.to)
+  if (!commsCheck.allowed) {
+    throw new Error(`发送被 workspace 通信策略拒绝: ${commsCheck.reason}`)
   }
 
   if (allowlistedTarget.commsProfile.provider !== 'openclaw' || !allowlistedTarget.commsProfile.claudeCodeProfileId) {

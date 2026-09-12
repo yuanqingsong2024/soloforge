@@ -208,9 +208,10 @@ export class PolicyGuard {
   /**
    * 获取 workspace 的 policy（内部辅助方法）。
    * 失败与缺失时会回退到 DEFAULT_POLICY（安全优先 + 不抛异常）。
+   * workspaceId 为空（null/undefined/空串）时视为无策略约束。
    */
-  private static async getPolicy(workspaceId: string): Promise<WorkspacePolicy> {
-    if (workspaceId.trim() === '') return DEFAULT_POLICY
+  private static async getPolicy(workspaceId: string | null | undefined): Promise<WorkspacePolicy> {
+    if (!workspaceId || workspaceId.trim() === '') return DEFAULT_POLICY
 
     try {
       const latest = await prisma.workspacePolicy.findFirst({

@@ -203,7 +203,20 @@ export class ApprovalGuard {
     executor: () => Promise<T>,
     ticketId?: string
   ): Promise<{ approvalId?: string; result?: T; needsApproval: boolean }> {
-    if (!this.requiresApproval(action)) {
+    const baseRequired = this.requiresApproval(action)
+
+    // workspace 策略（approval_policy.required_actions）可追加审批要求；未配置时行为不变
+    let policyRequired = false
+    if (!baseRequired) {
+      const workspaceId = extractWorkspaceIdFromPayload(payload)
+      if (workspaceId) {
+        const { PolicyGuard } = await import('./policy-guard')
+        const check = await PolicyGuard.checkApprovalRequired(workspaceId, action)
+        policyRequired = check.required
+      }
+    }
+
+    if (!baseRequired && !policyRequired) {
       // 不需要审批，直接执行
       const result = await executor()
       return { result, needsApproval: false }
@@ -219,6 +232,18 @@ export class ApprovalGuard {
 
     return { approvalId, needsApproval: true }
   }
+}
+
+/**
+ * 从审批 payload 中提取 workspaceId（用于 workspace 策略扩展审批）
+ */
+function extractWorkspaceIdFromPayload(payload: unknown): string | undefined {
+  if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) {
+    return undefined
+  }
+  const record = payload as Record<string, unknown>
+  const wsId = record['workspaceId'] ?? record['workspace_id']
+  return typeof wsId === 'string' && wsId.trim() !== '' ? wsId : undefined
 }
 
 // ==================== 静态方法兼容层 ====================
