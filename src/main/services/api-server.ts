@@ -28,6 +28,8 @@ import { registerPoliciesRoutes } from './routes/policies'
 import { registerDeploymentRoutes } from './routes/deployments'
 import { registerOpenClawRoutes } from './routes/openclaw'
 import { registerPluginRoutes } from './plugins/plugin-routes'
+import { loadPluginFromDisk, registerPlugin, loadPlugins } from './plugins/plugin-core'
+import { scanPluginDirectory } from './plugins/plugin-core'
 import { registerImportExportRoutes } from './routes/import-export'
 import { registerAuditExportRoutes } from './routes/audit-export'
 import { type FastifyError } from 'fastify'
@@ -44,6 +46,19 @@ import { dispatchOutboundMessage } from './openclaw-helpers'
 import { writeAuditLog } from './audit-log-writer'
 import { optimizeSqlite } from './db'
 
+/** 启动时扫描并加载文件系统中的插件 */
+async function loadFileSystemPlugins(): Promise<void> {
+  const discovered = await scanPluginDirectory()
+  await Promise.all(
+    discovered.map(async (pluginId) => {
+      const manifest = await loadPluginFromDisk(pluginId)
+      if (manifest) {
+        registerPlugin(manifest)
+      }
+    })
+  )
+  await loadPlugins()
+}
 
 export async function startServer(): Promise<number> {
   // 应用 SQLite PRAGMA 优化（处理网络驱动器延迟）
@@ -102,6 +117,10 @@ export async function startServer(): Promise<number> {
     registerDeploymentRoutes(fastify)
     registerOpenClawRoutes(fastify)
     registerPluginRoutes(fastify)
+
+    // 启动时加载文件系统插件
+    await loadFileSystemPlugins()
+
     registerImportExportRoutes(fastify)
     registerAuditExportRoutes(fastify)
     registerHermesRoutes(fastify)

@@ -237,7 +237,8 @@ export async function registerPluginRoutes(fastify: FastifyInstance): Promise<vo
     }
 
     try {
-      await enablePlugin(id)
+      // plugin.name 是 manifest ID，用于注册表 key
+      await enablePlugin(plugin.name)
       
       const traceId = uuidv4()
       await writeAuditLog({
@@ -267,7 +268,7 @@ export async function registerPluginRoutes(fastify: FastifyInstance): Promise<vo
     }
 
     try {
-      await disablePlugin(id)
+      await disablePlugin(plugin.name)
       
       const traceId = uuidv4()
       await writeAuditLog({
@@ -302,7 +303,7 @@ export async function registerPluginRoutes(fastify: FastifyInstance): Promise<vo
     }
 
     try {
-      await updatePluginConfig(id, body.data.configJson)
+      await updatePluginConfig(plugin.name, body.data.configJson)
       
       const traceId = uuidv4()
       await writeAuditLog({
@@ -377,13 +378,14 @@ export async function registerPluginRoutes(fastify: FastifyInstance): Promise<vo
     const { id } = request.params as { id: string }
     const { method, args } = request.body as { method: string; args?: unknown[] }
 
-    if (!method) {
-      reply.code(400)
-      return { success: false, error: '缺少 method 参数' }
+    const plugin = await prisma.plugin.findUnique({ where: { id } })
+    if (!plugin) {
+      reply.code(404)
+      return { success: false, error: '插件不存在' }
     }
 
     try {
-      const result = await invokePluginMethod(id, method, ...(args || []))
+      const result = await invokePluginMethod(plugin.name, method, ...(args || []))
       return { success: true, data: result }
     } catch (error) {
       reply.code(500)

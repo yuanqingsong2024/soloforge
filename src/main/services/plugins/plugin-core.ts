@@ -366,6 +366,7 @@ export async function loadPluginFromDisk(pluginId: string): Promise<PluginInterf
   const manifestPath = path.join(pluginPath, 'manifest.json')
 
   if (!existsSync(manifestPath)) {
+    logger.warn(`[Plugin] 插件 ${pluginId} manifest.json 不存在`)
     return null
   }
 
@@ -373,10 +374,28 @@ export async function loadPluginFromDisk(pluginId: string): Promise<PluginInterf
     const manifestContent = await fs.readFile(manifestPath, 'utf-8')
     const manifest = JSON.parse(manifestContent) as PluginInterface
 
-    // 验证必需字段
     if (!manifest.id || !manifest.name || !manifest.version) {
-      logger.warn(`[Plugin] 插件 ${pluginId} 清单缺少必需字段`)
+      logger.warn(`[Plugin] 插件 ${pluginId} manifest 缺少必需字段`)
       return null
+    }
+
+    // 如果有 entryPoint，尝试动态导入并合并导出
+    const entryPoint = (manifest as { entryPoint?: string }).entryPoint
+    if (entryPoint) {
+      const entryPath = path.join(pluginPath, entryPoint)
+      try {
+        const mod = await import(entryPath)
+        // entryPoint 应导出 PluginInterface 或部分覆盖 manifest 的字段
+        const exported = mod.default || mod
+        return {
+          ...manifest,
+          ...exported,
+          id: manifest.id, // 确保 ID 不被覆盖
+        }
+      } catch (err) {
+        logger.error(`[Plugin] 加载插件 ${pluginId} entryPoint 失败:`, 'plugin-core', err instanceof Error ? err : new Error(String(err)))
+        // manifest 本身有效，仍返回基础 manifest
+      }
     }
 
     return manifest
