@@ -150,7 +150,7 @@ export default function HermesWorkersPage() {
         { method: 'POST' }
       )
       if (result.success) {
-        success(t('hermes:health.success'), `${t('hermes:health.success')}: ${result.latency}ms`)
+        success(t('hermes:health.success'), `延迟：${result.latency}ms`)
       } else {
         showError(t('hermes:health.failed'), result.error || t('hermes:health.noResponse'))
       }
