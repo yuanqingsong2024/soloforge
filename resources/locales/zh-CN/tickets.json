@@ -98,7 +98,8 @@
     "outboundSuccess": "外发消息发送成功",
     "optional": "可选",
     "sendWillCreateApproval": "发送会创建审批",
-    "targetMustAllow": "目标允许发送"
+    "targetMustAllow": "目标允许发送",
+    "sendBlocked": "发送被阻止"
   },
   "pipeline": {
     "title": "流水线",

@@ -8,6 +8,7 @@ import { LoadingState } from '../components/ui/LoadingState'
 import { EmptyState } from '../components/ui/EmptyState'
 import { StatusBadge } from '../components/ui/StatusBadge'
 import { getToneByStatus } from '../lib/status-badge'
+import { useToast } from '../components/ui/Toast'
 
 interface OutboxEvent {
   id: string
@@ -22,6 +23,7 @@ interface OutboxEvent {
 
 export function OutboxManagement() {
   const { t } = useTranslation(['common', 'outbox-management'])
+  const { success, error: toastError } = useToast()
   const [events, setEvents] = useState<OutboxEvent[]>([])
   const [loading, setLoading] = useState(true)
   const [statusFilter, setStatusFilter] = useState<string>('all')
@@ -56,11 +58,11 @@ export function OutboxManagement() {
       await apiFetch(`/api/outbox/${eventId}/retry`, {
         method: 'POST'
       })
-      alert(t('outbox-management:retrySubmitted'))
+      success(t('outbox-management:retrySubmitted'))
       await fetchEvents(statusFilter === 'all' ? undefined : statusFilter)
     } catch (error) {
       console.error('Failed to retry event:', error)
-      alert(t('outbox-management:retryFailed'))
+      toastError(t('outbox-management:retryFailed'))
     }
   }
 
@@ -76,11 +78,11 @@ export function OutboxManagement() {
       }
 
       const retriedCount = result.data?.retried ?? result.data?.processed ?? 0
-      alert(t('outbox-management:retriedCount', { count: retriedCount }))
+      success(t('outbox-management:retriedCount', { count: retriedCount }))
       await fetchEvents(statusFilter === 'all' ? undefined : statusFilter)
     } catch (error) {
       console.error('Failed to retry due events:', error)
-      alert(error instanceof Error ? error.message : t('outbox-management:bulkRetryFailed'))
+      toastError(t('outbox-management:bulkRetryFailed'), error instanceof Error ? error.message : undefined)
     }
   }
 

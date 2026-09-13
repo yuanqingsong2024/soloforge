@@ -11,6 +11,7 @@ import { EmptyState } from '../components/ui/EmptyState'
 import { StatusBadge } from '../components/ui/StatusBadge'
 import { ThemeInput, ThemeSelect, ThemeTextarea } from '../components/ui/FormFields'
 import { getToneByStatus } from '../lib/status-badge'
+import { useToast } from '../components/ui/Toast'
 interface Ticket {
   id: string
   title: string
@@ -139,6 +140,7 @@ export function TicketDetail() {
   const { t } = useTranslation(['tickets', 'common'])
   const getErrorMessage = useErrorMessage()
   const getConfirmMessage = useConfirmMessage()
+  const { success, error: toastError, info } = useToast()
   const [ticket, setTicket] = useState<Ticket | null>(null)
   const [loading, setLoading] = useState(true)
   const [newArtifactType, setNewArtifactType] = useState('PRD')
@@ -255,14 +257,14 @@ export function TicketDetail() {
         throw new Error(t('tickets:detail.pipeline.advanceFailed'))
       }
       if (result.data?.needsApproval) {
-        alert(t('tickets:detail.pipeline.needsApproval', { ids: (result.data?.approvalIds || []).join(', ') }))
+        info(t('tickets:detail.pipeline.needsApproval', { ids: (result.data?.approvalIds || []).join(', ') }))
       } else {
-        alert(t('tickets:detail.pipeline.advanceSuccess'))
+        success(t('tickets:detail.pipeline.advanceSuccess'))
       }
       await Promise.all([fetchPipelineState(), fetchTicket()])
     } catch (error) {
       console.error('Failed to advance pipeline:', error)
-      alert(getErrorMessage(error))
+      toastError(t('tickets:detail.pipeline.advanceFailed'), getErrorMessage(error))
     }
   }
   const handleRollbackPipeline = async () => {
@@ -275,11 +277,11 @@ export function TicketDetail() {
       if (!result.success) {
         throw new Error(t('tickets:detail.pipeline.rollbackFailed'))
       }
-      alert(t('tickets:detail.pipeline.rollbackSuccess'))
+      success(t('tickets:detail.pipeline.rollbackSuccess'))
       await Promise.all([fetchPipelineState(), fetchTicket()])
     } catch (error) {
       console.error('Failed to rollback pipeline:', error)
-      alert(getErrorMessage(error))
+      toastError(t('tickets:detail.pipeline.rollbackFailed'), getErrorMessage(error))
     }
   }
   const handleRetryJob = async (jobId: string) => {
@@ -290,11 +292,11 @@ export function TicketDetail() {
       if (!result.success) {
         throw new Error(t('tickets:detail.jobs.retryFailed'))
       }
-      alert(t('tickets:detail.jobs.retrySuccess'))
+      success(t('tickets:detail.jobs.retrySuccess'))
       await fetchJobs()
     } catch (error) {
       console.error('Failed to retry job:', error)
-      alert(getErrorMessage(error))
+      toastError(t('tickets:detail.jobs.retryFailed'), getErrorMessage(error))
     }
   }
   const handleAddTag = async () => {
@@ -452,13 +454,13 @@ export function TicketDetail() {
       })
 
       if (sendResult.status === 'blocked_allowlist') {
-        alert(sendResult.message)
+        toastError(t('tickets:compose.sendBlocked', { defaultValue: '发送被阻止' }), sendResult.message)
         return
       }
       if (sendResult.status === 'pending_approval') {
-        alert(`${t('tickets:compose.outboundMessageCreated')}，${t('tickets:detail.approvals')} ID: ${sendResult.approvalId}`)
+        info(`${t('tickets:compose.outboundMessageCreated')}，${t('tickets:detail.approvals')} ID: ${sendResult.approvalId}`)
       } else if (sendResult.status === 'sent') {
-        alert(t('tickets:compose.outboundSuccess'))
+        success(t('tickets:compose.outboundSuccess'))
       }
 
       setOutboundDraft(prev => ({ ...prev, to: '' }))

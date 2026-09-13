@@ -10,6 +10,7 @@
   "attempts": "Attempts: {{count}}",
   "nextRetry": "Next retry: {{time}}",
   "error": "Error: {{message}}",
+  "sendBlocked": "Send blocked",
   "sendButton": "Send (requires approval)",
   "retryButton": "Retry send",
   "sendPendingApproval": "Submitted for approval, approval ID: {{approvalId}}",

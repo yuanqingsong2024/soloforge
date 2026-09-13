@@ -9,6 +9,7 @@ import { StatusBadge } from '../components/ui/StatusBadge'
 import { useTranslation } from 'react-i18next'
 import { translateEnum } from '../lib/i18n-helpers'
 import { getToneByStatus } from '../lib/status-badge'
+import { useToast } from '../components/ui/Toast'
 
 interface OutboundMessage {
   id: string
@@ -33,6 +34,7 @@ interface OutboundMessage {
 
 export function OutboundMessageCenter() {
   const { t } = useTranslation(['common', 'outbound-message-center'])
+  const { success, error: toastError, info } = useToast()
   const [messages, setMessages] = useState<OutboundMessage[]>([])
   const [loading, setLoading] = useState(true)
   const [statusFilter, setStatusFilter] = useState<'all' | OutboundMessage['status']>('all')
@@ -64,11 +66,11 @@ export function OutboundMessageCenter() {
     })
 
     if (data.status === 'blocked_allowlist') {
-      alert(data.message)
+      toastError(t('outbound-message-center:sendBlocked'), data.message)
     } else if (data.status === 'pending_approval') {
-      alert(t('outbound-message-center:sendPendingApproval', { approvalId: data.approvalId }))
+      info(t('outbound-message-center:sendPendingApproval', { approvalId: data.approvalId }))
     } else if (data.status === 'sent') {
-      alert(t('outbound-message-center:sendSuccess'))
+      success(t('outbound-message-center:sendSuccess'))
     }
 
     await fetchMessages()
@@ -80,9 +82,9 @@ export function OutboundMessageCenter() {
     })
 
     if (data.status === 'sent') {
-      alert(t('outbound-message-center:retrySuccess'))
+      success(t('outbound-message-center:retrySuccess'))
     } else {
-      alert(data.message || t('outbound-message-center:retryNotExecuted'))
+      toastError(t('outbound-message-center:retryNotExecuted'), data.message)
     }
 
     await fetchMessages()

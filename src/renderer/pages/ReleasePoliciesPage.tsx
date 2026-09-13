@@ -5,6 +5,7 @@ import { PageHeader } from '../components/ui/PageHeader'
 import { SectionCard } from '../components/ui/SectionCard'
 import { ThemeCheckbox, ThemeInput, ThemeTextarea } from '../components/ui/FormFields'
 import { readWorkspaceId } from '../lib/storage'
+import { useToast } from '../components/ui/Toast'
 
 interface UpgradePolicy {
   id: string
@@ -23,6 +24,7 @@ const DEFAULT_WORKSPACE_ID = readWorkspaceId()
 
 export function ReleasePoliciesPage() {
   const { t } = useTranslation('release-policies')
+  const { error: toastError } = useToast()
   const [policies, setPolicies] = useState<UpgradePolicy[]>([])
   const [form, setForm] = useState({
     name: '',
@@ -53,7 +55,7 @@ export function ReleasePoliciesPage() {
       body: JSON.stringify({ workspaceId: DEFAULT_WORKSPACE_ID, ...form })
     })
     if (!response.success) {
-      alert(response.error ?? t('release-policies:saveFailed'))
+      toastError(t('release-policies:saveFailed'), response.error)
       return
     }
     await refresh()

@@ -6,6 +6,7 @@ import { apiFetch, ApiResponse } from '../lib/api'
 import { PageHeader } from '../components/ui/PageHeader'
 import { SectionCard } from '../components/ui/SectionCard'
 import { LoadingState } from '../components/ui/LoadingState'
+import { useToast } from '../components/ui/Toast'
 import { EmptyState } from '../components/ui/EmptyState'
 import { ThemeInput, ThemeSelect } from '../components/ui/FormFields'
 import { readWorkspaceId } from '../lib/storage'
@@ -56,7 +57,8 @@ interface UpgradePlan {
 }
 
 export function UpgradePlansPage() {
-  const { t } = useTranslation('upgrade-plans')
+  const { t } = useTranslation(['upgrade-plans', 'common'])
+  const { error: toastError, info } = useToast()
   const location = useLocation()
   const navigate = useNavigate()
   const initialQuery = useMemo(() => {
@@ -136,7 +138,7 @@ export function UpgradePlansPage() {
       })
     })
     if (!response.success) {
-      alert(response.error)
+      toastError(t('common:errors.saveFailed'), response.error)
       return
     }
     await refreshAll()
@@ -152,11 +154,11 @@ export function UpgradePlansPage() {
       body: JSON.stringify({ actor: 'admin' })
     })
     if (!response.success) {
-      alert(response.error)
+      toastError(t('common:errors.saveFailed'), response.error)
       return
     }
     await refreshAll()
-    alert(t('upgrade-plans:approvalPendingAlert'))
+    info(t('upgrade-plans:approvalPendingAlert'))
   }
 
   if (loading) {

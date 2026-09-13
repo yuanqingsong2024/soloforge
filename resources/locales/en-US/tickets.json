@@ -98,7 +98,8 @@
     "outboundSuccess": "Outbound message sent successfully",
     "optional": "Optional",
     "sendWillCreateApproval": "Sending will create an approval",
-    "targetMustAllow": "Target must allow sending"
+    "targetMustAllow": "Target must allow sending",
+    "sendBlocked": "Send blocked"
   },
   "pipeline": {
     "title": "Pipeline",

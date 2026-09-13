@@ -5,6 +5,7 @@ import { PageHeader } from '../components/ui/PageHeader'
 import { SectionCard } from '../components/ui/SectionCard'
 import { ThemeCheckbox, ThemeInput, ThemeTextarea } from '../components/ui/FormFields'
 import { readWorkspaceId } from '../lib/storage'
+import { useToast } from '../components/ui/Toast'
 
 interface MaintenanceWindow {
   id: string
@@ -18,7 +19,8 @@ interface MaintenanceWindow {
 const DEFAULT_WORKSPACE_ID = readWorkspaceId()
 
 export function MaintenanceWindowsPage() {
-  const { t } = useTranslation(['maintenance-windows'])
+  const { t } = useTranslation(['maintenance-windows', 'common'])
+  const { error: toastError } = useToast()
   const [windows, setWindows] = useState<MaintenanceWindow[]>([])
   const [form, setForm] = useState({
     name: '',
@@ -43,7 +45,7 @@ export function MaintenanceWindowsPage() {
       body: JSON.stringify({ workspaceId: DEFAULT_WORKSPACE_ID, ...form })
     })
     if (!json.success) {
-      alert(json.error)
+      toastError(t('common:errors.saveFailed'), json.error)
       return
     }
     await refresh()

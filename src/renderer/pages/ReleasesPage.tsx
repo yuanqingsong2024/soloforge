@@ -6,6 +6,7 @@ import { SectionCard } from '../components/ui/SectionCard'
 import { LoadingState } from '../components/ui/LoadingState'
 import { ThemeInput, ThemeSelect, ThemeTextarea } from '../components/ui/FormFields'
 import { readWorkspaceId } from '../lib/storage'
+import { useToast } from '../components/ui/Toast'
 
 interface VersionCatalogItem {
   id: string
@@ -45,7 +46,8 @@ interface DeploymentTarget {
 const DEFAULT_WORKSPACE_ID = readWorkspaceId()
 
 export function ReleasesPage() {
-  const { t } = useTranslation('releases')
+  const { t } = useTranslation(['releases', 'common'])
+  const { success, error: toastError } = useToast()
   const [loading, setLoading] = useState(true)
   const [catalog, setCatalog] = useState<VersionCatalogItem[]>([])
   const [installed, setInstalled] = useState<InstalledVersionItem[]>([])
@@ -175,7 +177,7 @@ export function ReleasesPage() {
       })
     })
     if (!response.success) {
-      alert(response.error)
+      toastError(t('common:errors.saveFailed'), response.error)
       return
     }
     setCatalogForm(prev => ({ ...prev, version: '', releaseNotesSummary: '' }))
@@ -190,13 +192,13 @@ export function ReleasesPage() {
         body: JSON.stringify({ workspaceId: DEFAULT_WORKSPACE_ID, items: parsed })
       })
       if (!response.success) {
-        alert(response.error)
+        toastError(t('common:errors.saveFailed'), response.error)
         return
       }
       await refreshAll()
-      alert(t('releases:importedCount', { count: response.data?.count ?? 0 }))
+      success(t('releases:importedCount', { count: response.data?.count ?? 0 }))
     } catch (error) {
-      alert(error instanceof Error ? error.message : t('releases:manifestParseFailed'))
+      toastError(t('releases:manifestParseFailed'), error instanceof Error ? error.message : undefined)
     }
   }
 
@@ -206,7 +208,7 @@ export function ReleasesPage() {
       body: JSON.stringify({ workspaceId: DEFAULT_WORKSPACE_ID, targetId })
     })
     if (!response.success) {
-      alert(response.error)
+      toastError(t('common:errors.loadFailed'), response.error)
       return
     }
     await refreshAll()
