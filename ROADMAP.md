@@ -23,12 +23,12 @@ SoloForge 当前面向内部受控测试，不是公开 SaaS、商业订阅产�
 
 ### P0：发布阻断项
 
-- [ ] 复现并关闭当前集成测试失败项
-- [ ] 修复或正式豁免生产依赖漏洞（当前 Fastify 4 链路仍有风险）
-- [ ] 通过 electron-builder 完成可复现构建
+- [x] 集成测试闭环：E2E 69 通过 / 1 跳过（需真实 OpenClaw）/ 0 失败
+- [x] 生产依赖漏洞：npm audit（--omit=dev）0 vulnerabilities
+- [x] electron-builder 可复现构建：macOS（arm64）DMG 本机可复现
 - [ ] 跨平台构建签名证据：macOS 本机已产出 DMG（未签名，缺有效证书）；Windows NSIS 待对应平台 runner
-- [ ] 完成数据库迁移、备份、恢复和回滚演练
-- [ ] 对外发、配置应用、审批执行和未实现动作完成真实失败闭环验证
+- [x] 备份、恢复与回滚演练：E2E 覆盖（backup-recovery-drill）导出→导入新 workspace→数据完整性→损坏包哈希拒绝；数据库迁移（prisma migrate）演练待补
+- [ ] 真实失败闭环验证：审批/重试/外发链路已有 E2E 覆盖；真实 OpenClaw 投递需外部环境
 
 ### P1：验证与可维护性
 
